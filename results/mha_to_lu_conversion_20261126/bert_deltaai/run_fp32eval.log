@@ -1,0 +1,34 @@
+PyTorch 2.12.0 for DeltaAI (CUDA 13.0, Python 3.12)
+Includes: transformers, accelerate, datasets, peft, lightning,
+          timm, bitsandbytes, diffusers, mpi4py, tensorboard,
+          wandb, jupyter, scipy, scikit-learn, opencv, nvitop
+Source-built for sm_90 (smoke-tested): flash-attn, xformers, apex,
+  mamba-ssm, triton, torch-scatter/sparse/geometric.
+Known: transformer_engine and cupy install but currently FAIL at import on
+  this stack — TE hits a cu13 libcublasLt symbol mismatch
+  (cublasLtGroupedMatrixLayoutInit_internal); cupy hits a numpy-2.x ABI
+  mismatch. Use the other attention paths (flash-attn, xformers) and stock
+  torch until an upstream fix lands.
+
+For documentation and examples:
+  https://docs.ncsa.illinois.edu/systems/deltaai/
+
+Run setup-kernel prior to launching OOD job.
+
+Quick start (on a compute node):
+  module load python/miniforge3_pytorch/2.12.0
+  conda activate base
+  python -c "import torch; print(torch.cuda.is_available())"
+
+CUDA extensions: CUDA_HOME, nvcc, and CMAKE_PREFIX_PATH come from the
+auto-loaded cuda/13.1.1 module.
+
+CUDA Toolkit 13.1.1 loaded
+Includes GPUDirect Storage (GDS) libraries
+Requires NVIDIA driver 590+
+Using gcc-native/14 (default in Cray PE 25.09)
+Skipping import of cpp extensions due to incompatible torch version 2.12.0+cu130 for torchao version 0.15.0             Please see https://github.com/pytorch/ao/issues/2919 for more info
+teacher_mha {"convert_seconds": 0.1325979232788086, "lu_lr_scale": 1.0, "mlm_loss": 2.0959480625949216, "mlm_accuracy": 0.599580866937946}
+lu_auto_groups {"convert_seconds": 157.80159974098206, "lu_lr_scale": 1.0, "mlm_loss": 2.2881162796330923, "mlm_accuracy": 0.5706233254492533, "mean_qk_relative_error": 0.07330678203270063, "mean_ov_relative_error": 0.3336743278966636, "mean_contiguous_qk_relative_error": 0.07419073332535128, "total_heads_needing_signs": 96, "total_negative_pivots": 2988, "max_factor_entry": 163.28041944005847, "max_metric_condition": 23796593303.56584}
+gqa_activation_aware {"convert_seconds": 8.996163368225098, "lu_lr_scale": 1.0, "mlm_loss": 2.2834230617612827, "mlm_accuracy": 0.5721726730941826, "mean_qk_relative_error": 0.060822373872595974, "mean_ov_relative_error": 0.3382955881068302}
+lu_auto_cap100 {"convert_seconds": 160.90033555030823, "lu_lr_scale": 1.0, "mlm_loss": 2.2872243992825516, "mlm_accuracy": 0.5712018901734415, "mean_qk_relative_error": 0.08031198218011526, "mean_ov_relative_error": 0.3338066694761847, "mean_contiguous_qk_relative_error": 0.08114837873435336, "total_heads_needing_signs": 96, "total_negative_pivots": 2638, "max_factor_entry": 172.6506583663717, "max_metric_condition": 3614.280696533342}

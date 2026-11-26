@@ -1,0 +1,45 @@
+srun: job 3680897 queued and waiting for resources
+srun: job 3680897 has been allocated resources
+PyTorch 2.12.0 for DeltaAI (CUDA 13.0, Python 3.12)
+Includes: transformers, accelerate, datasets, peft, lightning,
+          timm, bitsandbytes, diffusers, mpi4py, tensorboard,
+          wandb, jupyter, scipy, scikit-learn, opencv, nvitop
+Source-built for sm_90 (smoke-tested): flash-attn, xformers, apex,
+  mamba-ssm, triton, torch-scatter/sparse/geometric.
+Known: transformer_engine and cupy install but currently FAIL at import on
+  this stack — TE hits a cu13 libcublasLt symbol mismatch
+  (cublasLtGroupedMatrixLayoutInit_internal); cupy hits a numpy-2.x ABI
+  mismatch. Use the other attention paths (flash-attn, xformers) and stock
+  torch until an upstream fix lands.
+
+For documentation and examples:
+  https://docs.ncsa.illinois.edu/systems/deltaai/
+
+Run setup-kernel prior to launching OOD job.
+
+Quick start (on a compute node):
+  module load python/miniforge3_pytorch/2.12.0
+  conda activate base
+  python -c "import torch; print(torch.cuda.is_available())"
+
+CUDA extensions: CUDA_HOME, nvcc, and CMAKE_PREFIX_PATH come from the
+auto-loaded cuda/13.1.1 module.
+
+CUDA Toolkit 13.1.1 loaded
+Includes GPUDirect Storage (GDS) libraries
+Requires NVIDIA driver 590+
+Using gcc-native/14 (default in Cray PE 25.09)
+node gh136.hsn.cm.delta.internal.ncsa.edu gpu NVIDIA GH200 120GB
+...........                                                              [100%]
+11 passed in 36.33s
+Skipping import of cpp extensions due to incompatible torch version 2.12.0+cu130 for torchao version 0.15.0             Please see https://github.com/pytorch/ao/issues/2919 for more info
+teacher_mha {"convert_seconds": 0.1341242790222168, "lu_lr_scale": 1.0, "mlm_loss": 2.096054529433495, "mlm_accuracy": 0.5998040209645598, "mlm_loss_healed": 2.3049235732782036, "mlm_accuracy_healed": 0.5722679192596766, "heal_seconds": 12.8010573387146}
+lu_auto_groups {"convert_seconds": 77.31881666183472, "lu_lr_scale": 1.0, "mlm_loss": 5.467141261900605, "mlm_accuracy": 0.2128064280617402, "mlm_loss_healed": 6.986005603466442, "mlm_accuracy_healed": 0.06741936567026717, "heal_seconds": 20.587051391601562, "mean_qk_relative_error": 0.07330678203270063, "mean_ov_relative_error": 0.3336743278966636, "mean_contiguous_qk_relative_error": 0.07419073332535128, "total_heads_needing_signs": 96, "total_negative_pivots": 2988, "max_factor_entry": 163.28041944005847, "max_metric_condition": 23796593303.56584}
+lu_contiguous_groups {"convert_seconds": 37.586217403411865, "lu_lr_scale": 1.0, "mlm_loss": 5.409469611365171, "mlm_accuracy": 0.21309396253946208, "mlm_loss_healed": 7.084912851226878, "mlm_accuracy_healed": 0.06912099434199377, "heal_seconds": 18.97625494003296, "mean_qk_relative_error": 0.07447774040595588, "mean_ov_relative_error": 0.33819658637271427, "mean_contiguous_qk_relative_error": 0.07447774040595588, "total_heads_needing_signs": 96, "total_negative_pivots": 3030, "max_factor_entry": 175.83020408155437, "max_metric_condition": 80687757389.08858}
+gqa_activation_aware {"convert_seconds": 6.964089632034302, "lu_lr_scale": 1.0, "mlm_loss": 2.2836899434887883, "mlm_accuracy": 0.5718365981743021, "mlm_loss_healed": 2.407778840072833, "mlm_accuracy_healed": 0.5576615478676709, "heal_seconds": 14.00950813293457, "mean_qk_relative_error": 0.060822373872595974, "mean_ov_relative_error": 0.3382955881068302}
+gqa_mean_pool {"convert_seconds": 0.18908238410949707, "lu_lr_scale": 1.0, "mlm_loss": 5.558977538991793, "mlm_accuracy": 0.2125273017474212, "mlm_loss_healed": 3.010642207685626, "mlm_accuracy_healed": 0.4714502664020746, "heal_seconds": 14.048928499221802}
+lu_auto_no_whitening {"convert_seconds": 292.239953994751, "lu_lr_scale": 1.0, "mlm_loss": 5.039618126337623, "mlm_accuracy": 0.24046261229356303, "mlm_loss_healed": 6.492945143121994, "mlm_accuracy_healed": 0.11722480201882908, "heal_seconds": 18.664233922958374, "mean_qk_relative_error": 0.5157300216558816, "mean_ov_relative_error": 0.590695113493139, "mean_contiguous_qk_relative_error": 0.5168294977427744, "total_heads_needing_signs": 96, "total_negative_pivots": 2894, "max_factor_entry": 130.78065010094878, "max_metric_condition": 328840410154.34753}
+lu_auto_cap100 {"convert_seconds": 141.93423557281494, "lu_lr_scale": 1.0, "mlm_loss": 2.287371518233975, "mlm_accuracy": 0.5708467490350072, "mlm_loss_healed": 2.4807045104780245, "mlm_accuracy_healed": 0.5484772336580621, "heal_seconds": 18.994876861572266, "mean_qk_relative_error": 0.08031198218011526, "mean_ov_relative_error": 0.3338066694761847, "mean_contiguous_qk_relative_error": 0.08114837873435336, "total_heads_needing_signs": 96, "total_negative_pivots": 2638, "max_factor_entry": 172.6506583663717, "max_metric_condition": 3614.280696533342}
+lu_auto_cap30 {"convert_seconds": 81.37120819091797, "lu_lr_scale": 1.0, "mlm_loss": 2.2918336075464008, "mlm_accuracy": 0.5703247033542368, "mlm_loss_healed": 2.4406101647070506, "mlm_accuracy_healed": 0.5538383949550825, "heal_seconds": 18.59497857093811, "mean_qk_relative_error": 0.14133011990877872, "mean_ov_relative_error": 0.3344604282484893, "mean_contiguous_qk_relative_error": 0.14209735665929468, "total_heads_needing_signs": 96, "total_negative_pivots": 2397, "max_factor_entry": 157.55772246839015, "max_metric_condition": 431.7491491240213}
+lu_auto_cap100_lulr0.1 {"convert_seconds": 77.71835446357727, "lu_lr_scale": 0.1, "mlm_loss": 2.287371518233975, "mlm_accuracy": 0.5708467490350072, "mlm_loss_healed": 2.4408045802769363, "mlm_accuracy_healed": 0.55268039273952, "heal_seconds": 18.587873697280884, "mean_qk_relative_error": 0.08031198218011526, "mean_ov_relative_error": 0.3338066694761847, "mean_contiguous_qk_relative_error": 0.08114837873435336, "total_heads_needing_signs": 96, "total_negative_pivots": 2638, "max_factor_entry": 172.6506583663717, "max_metric_condition": 3614.280696533342}
+lu_auto_lulr0.1 {"convert_seconds": 76.37116694450378, "lu_lr_scale": 0.1, "mlm_loss": 5.467141261900605, "mlm_accuracy": 0.2128064280617402, "mlm_loss_healed": 6.466179744047612, "mlm_accuracy_healed": 0.11649158309061165, "heal_seconds": 18.12731122970581, "mean_qk_relative_error": 0.07330678203270063, "mean_ov_relative_error": 0.3336743278966636, "mean_contiguous_qk_relative_error": 0.07419073332535128, "total_heads_needing_signs": 96, "total_negative_pivots": 2988, "max_factor_entry": 163.28041944005847, "max_metric_condition": 23796593303.56584}

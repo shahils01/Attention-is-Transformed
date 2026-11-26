@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+module load python/miniforge3_pytorch/2.12.0
+export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/work/hdd/biad/sshaik4/lgma_jobs/mha_to_lu_conversion_20261126/code/src
+cd /work/hdd/biad/sshaik4/lgma_jobs/mha_to_lu_conversion_20261126
+python -W ignore -u measure_bert_fp32eval.py --checkpoint /work/hdd/biad/sshaik4/lgma_jobs/mha_to_lu_conversion_20261126/bert_mha_seed44 --inputs /work/hdd/biad/sshaik4/lgma_jobs/bert_full_mlm_inputs_20261104 --out /work/hdd/biad/sshaik4/lgma_jobs/mha_to_lu_conversion_20261126/bert_conversion_c4_fp32eval.json --groups 4 --heal-steps 0 --eval-dtype fp32 --variants teacher_mha,lu_auto_groups,gqa_activation_aware,lu_auto_cap100

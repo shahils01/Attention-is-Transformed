@@ -1,0 +1,45 @@
+{
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "original": {
+  "parameters": {
+   "total": 879482456,
+   "attention_by_kind": {
+    "vision": 55884800,
+    "text": 50380800,
+    "policy": 100761600
+   },
+   "attention": 207027200
+  },
+  "latency_fp32": {
+   "median_ms": 114.89668302237988,
+   "p10_ms": 114.7712767124176,
+   "p90_ms": 117.63670481741428
+  },
+  "latency_bf16_autocast": {
+   "median_ms": 62.91395612061024,
+   "p10_ms": 62.631940469145775,
+   "p90_ms": 64.7684708237648
+  }
+ },
+ "lu": {
+  "parameters": {
+   "total": 765087896,
+   "attention_by_kind": {
+    "vision": 24738368,
+    "text": 22631424,
+    "policy": 45262848
+   },
+   "attention": 92632640
+  },
+  "latency_fp32": {
+   "median_ms": 163.2493920624256,
+   "p10_ms": 161.61690093576908,
+   "p90_ms": 178.6009781062603
+  },
+  "latency_bf16_autocast": {
+   "median_ms": 152.85873971879482,
+   "p10_ms": 152.05375105142593,
+   "p90_ms": 168.16184110939503
+  }
+ }
+}

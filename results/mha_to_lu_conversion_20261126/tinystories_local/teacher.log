@@ -1,0 +1,13 @@
+step 250 loss 2.0411 109s
+step 500 loss 1.3403 217s
+step 750 loss 1.1501 332s
+step 1000 loss 1.0989 452s
+step 1250 loss 1.0327 560s
+step 1500 loss 0.9829 666s
+step 1750 loss 0.9106 771s
+step 2000 loss 0.8499 878s
+step 2250 loss 0.7797 983s
+step 2500 loss 0.8370 1089s
+step 2750 loss 0.8122 1198s
+step 3000 loss 0.8110 1312s
+saved
