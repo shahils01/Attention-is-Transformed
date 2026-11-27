@@ -1,8 +1,9 @@
 #!/bin/bash -l
 # LIBERO evaluation of one X-VLA variant on one GPU node.
-# Usage: [FAST=1] eval_screen.sh NAME TRIALS_PER_TASK [CONVERTED_PT] [RECORD_DIR]
+# Usage: [FAST=1] [SUITES="libero_10 ..."] eval_screen.sh NAME TRIALS_PER_TASK [CONVERTED_PT] [RECORD_DIR]
 set -euo pipefail
 NAME=$1; TRIALS=$2; CONVERTED=${3:-}; RECORD=${4:-}
+SUITES=${SUITES:-"libero_spatial libero_object libero_goal libero_10"}
 W=/scratch/shahils/xvla_lu
 NODE=$(hostname -s)
 if grep -qx "$NODE" $W/config/bad_render_nodes.txt 2>/dev/null; then
@@ -26,7 +27,7 @@ for i in $(seq 1 180); do
 done
 cd $W/X-VLA/evaluation/libero
 PIDS=()
-for SUITE in libero_spatial libero_object libero_goal libero_10; do
+for SUITE in $SUITES; do
   $W/envs/libero/bin/python -u libero_client.py --task_suites $SUITE --server_ip 127.0.0.1 \
     --server_port $PORT --eval_time $TRIALS --output_dir $OUT/$SUITE > $OUT/client_$SUITE.log 2>&1 &
   PIDS+=($!)
@@ -34,7 +35,7 @@ done
 STATUS=0
 for pid in "${PIDS[@]}"; do wait $pid || STATUS=1; done
 kill -TERM $SERVER 2>/dev/null || true; wait $SERVER 2>/dev/null || true
-for SUITE in libero_spatial libero_object libero_goal libero_10; do
+for SUITE in $SUITES; do
   f=$(find $OUT/$SUITE -name results.json 2>/dev/null | head -1)
   [ -n "$f" ] && grep -o '"sim/[^"]*": [0-9.]*' $f | awk -v s=$SUITE '{n++; t+=$NF} END {printf "RESULT %s %d/%d\n", s, t, n}'
 done

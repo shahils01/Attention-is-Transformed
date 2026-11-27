@@ -1,0 +1,82 @@
+{
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "torch": "2.5.1+cu124",
+ "original": {
+  "batch1_fp32_compiled": {
+   "median_ms": 95.60461598448455,
+   "p10_ms": 95.42920999228954,
+   "p90_ms": 95.94234800897539,
+   "warmup_and_compile_s": 11.079178094863892
+  },
+  "batch8_fp32_compiled": {
+   "median_ms": 420.6221119966358,
+   "p10_ms": 417.6456700079143,
+   "p90_ms": 421.1217719130218,
+   "warmup_and_compile_s": 26.68167757987976
+  },
+  "batch1_bf16_autocast_compiled": {
+   "median_ms": 43.71025995351374,
+   "p10_ms": 43.63868082873523,
+   "p90_ms": 43.94546104595065,
+   "warmup_and_compile_s": 6.757450580596924
+  },
+  "batch8_bf16_autocast_compiled": {
+   "median_ms": 83.59858393669128,
+   "p10_ms": 83.36752490140498,
+   "p90_ms": 84.2263400554657,
+   "warmup_and_compile_s": 8.554900884628296
+  }
+ },
+ "lu_compact_repeatkv": {
+  "batch1_fp32_compiled": {
+   "median_ms": 89.53645010478795,
+   "p10_ms": 89.40391382202506,
+   "p90_ms": 90.16111795790493,
+   "warmup_and_compile_s": 14.663804292678833
+  },
+  "batch8_fp32_compiled": {
+   "median_ms": 343.76713004894555,
+   "p10_ms": 343.6458269134164,
+   "p90_ms": 345.4222180880606,
+   "warmup_and_compile_s": 27.85505986213684
+  },
+  "batch1_bf16_autocast_compiled": {
+   "median_ms": 44.785990146920085,
+   "p10_ms": 44.70648313872516,
+   "p90_ms": 44.84921507537365,
+   "warmup_and_compile_s": 14.161171913146973
+  },
+  "batch8_bf16_autocast_compiled": {
+   "median_ms": 73.35479487664998,
+   "p10_ms": 73.30573187209666,
+   "p90_ms": 73.44219204969704,
+   "warmup_and_compile_s": 15.223268747329712
+  }
+ },
+ "lu_folded_repeatkv": {
+  "batch1_fp32_compiled": {
+   "median_ms": 90.83759202621877,
+   "p10_ms": 90.74717201292515,
+   "p90_ms": 90.99151706323028,
+   "warmup_and_compile_s": 13.943214416503906
+  },
+  "batch8_fp32_compiled": {
+   "median_ms": 372.90840200148523,
+   "p10_ms": 372.179338010028,
+   "p90_ms": 375.5923369899392,
+   "warmup_and_compile_s": 28.870798587799072
+  },
+  "batch1_bf16_autocast_compiled": {
+   "median_ms": 42.51640709117055,
+   "p10_ms": 42.428163811564445,
+   "p90_ms": 42.662424966692924,
+   "warmup_and_compile_s": 12.829488754272461
+  },
+  "batch8_bf16_autocast_compiled": {
+   "median_ms": 74.30390105582774,
+   "p10_ms": 74.20952199026942,
+   "p90_ms": 74.41307487897575,
+   "warmup_and_compile_s": 13.816159009933472
+  }
+ }
+}

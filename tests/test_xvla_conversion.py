@@ -19,7 +19,7 @@ from lgma.xvla_conversion import (
     export_fast,
     find_attention_sites,
 )
-from test_mha_conversion import plant_linears
+from test_mha_conversion import _orthogonal, plant_linears
 
 D, H, DIM = 24, 8, 3  # 8 heads of width 3; 2 bases of 4 heads each
 
@@ -223,3 +223,100 @@ def test_fast_inference_form_matches_converted_model():
             fast = export_fast(copy.deepcopy(converted), fold_queries=fold, kv_repeat=repeat)
             assert isinstance(fast.transformer.blocks[0].attn.lu, FastLUAttention)
             torch.testing.assert_close(fast(*probe), expected, rtol=1e-9, atol=1e-9)
+
+
+def test_heads_per_base_is_capped_at_the_layer_head_count():
+    model = TinyXVLA(torch.Generator().manual_seed(4))
+    assert [s.num_base_heads for s in find_attention_sites(model, heads_per_base=8)] == [1, 1, 1]
+    assert [s.num_base_heads for s in find_attention_sites(model, heads_per_base=16)] == [1, 1, 1]
+    assert [s.num_base_heads for s in find_attention_sites(model, heads_per_base=2)] == [4, 4, 4]
+
+
+def _run_fns(batches):
+    def run_vlm(m):
+        for b in batches:
+            m.vlm_forward(*b)
+
+    def run_full(m):
+        for b in batches:
+            m(*b)
+
+    return run_vlm, run_full
+
+
+def test_gqa_target_is_exact_for_grouped_structure_and_round_trips():
+    from lgma.baselines import GroupedQueryAttention
+    generator = torch.Generator().manual_seed(7)
+    model = TinyXVLA(generator)  # planted keys/values are shared per contiguous group
+    batches = [_batch(generator) for _ in range(4)]
+    probe = _batch(generator, batch=3)
+    with torch.no_grad():
+        expected = model(*probe)
+    converted, sites, reports = convert_xvla(model, *_run_fns(batches), target="gqa", log=lambda _: None)
+    assert all(s["target"] == "gqa" for s in sites)
+    assert isinstance(converted.transformer.blocks[0].attn.lu, GroupedQueryAttention)
+    assert all(r["qk_relative_error"] < 1e-6 and r["ov_relative_error"] < 1e-6 for r in reports)
+    with torch.no_grad():
+        actual = converted(*probe)
+    torch.testing.assert_close(actual, expected, rtol=1e-6, atol=1e-6)
+    fresh = apply_lu_structure(TinyXVLA(torch.Generator().manual_seed(8)), sites)
+    fresh.load_state_dict(converted.state_dict())
+    export_fast(fresh)  # skips non-LU layers
+    with torch.no_grad():
+        torch.testing.assert_close(fresh.eval()(*probe), actual)
+
+
+@torch.no_grad()
+def _plant_collaborative(q_proj, k_proj, generator, rank, dim=DIM):
+    """Heads whose bilinear forms share a rank-`rank` CP structure U diag(m_h) V^T."""
+    width = q_proj.in_features
+    heads = q_proj.out_features // dim
+    u = torch.randn(width, rank, generator=generator, dtype=torch.float64)
+    v = torch.randn(width, rank, generator=generator, dtype=torch.float64)
+    for h in range(heads):
+        support = torch.randperm(rank, generator=generator)[:dim]
+        m = torch.randn(dim, generator=generator, dtype=torch.float64) + 1.5
+        basis = _orthogonal(dim, generator)
+        rows = slice(h * dim, (h + 1) * dim)
+        q_proj.weight[rows] = (u[:, support] * m @ basis).T
+        k_proj.weight[rows] = (v[:, support] @ basis).T
+        if q_proj.bias is not None:
+            q_proj.bias[rows] = 0.0
+            k_proj.bias[rows] = torch.randn(dim, generator=generator, dtype=torch.float64)
+
+
+def test_collaborative_fit_recovers_planted_cp_structure():
+    from lgma.baselines import StandardMultiheadAttention
+    from lgma.mha_conversion import _build_collaborative_module, fit_collaborative_heads, mha_head_weights
+    generator = torch.Generator().manual_seed(11)
+    rank = 2 * DIM
+    mha = StandardMultiheadAttention(D, H, DIM, bias=True).double().eval()
+    _plant_collaborative(mha.q_proj, mha.k_proj, generator, rank)
+    calibration = _batch(generator, batch=16)[0].reshape(-1, D)
+    fit = fit_collaborative_heads(mha_head_weights(mha), calibration, rank, iters=2000, tol=1e-14)
+    assert fit["report"]["qk_relative_error"] < 1e-5, fit["report"]
+    module = _build_collaborative_module(fit, d_model=D, num_heads=H, head_dim=DIM, rank=rank,
+                                         dropout=0.0, causal=False, bias=True,
+                                         device="cpu", dtype=torch.float64).eval()
+    x = _batch(generator, batch=3)[0]
+    with torch.no_grad():
+        torch.testing.assert_close(module(x), mha(x), rtol=1e-4, atol=1e-4)
+
+
+def test_collaborative_target_converts_and_round_trips():
+    from lgma.baselines import CollaborativeAttention
+    generator = torch.Generator().manual_seed(12)
+    model = TinyXVLA(generator)
+    batches = [_batch(generator) for _ in range(3)]
+    probe = _batch(generator, batch=2)
+    converted, sites, reports = convert_xvla(model, *_run_fns(batches), target="collaborative",
+                                             log=lambda _: None)
+    assert [s["rank"] for s in sites] == [2 * DIM] * 3
+    assert isinstance(converted.transformer.blocks[0].attn.lu, CollaborativeAttention)
+    assert all(0 <= r["qk_relative_error"] < 1 for r in reports)
+    with torch.no_grad():
+        actual = converted(*probe)
+    fresh = apply_lu_structure(TinyXVLA(torch.Generator().manual_seed(13)), sites)
+    fresh.load_state_dict(converted.state_dict())
+    with torch.no_grad():
+        torch.testing.assert_close(fresh.eval()(*probe), actual)

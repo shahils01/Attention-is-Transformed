@@ -69,6 +69,7 @@ def main():
     p.add_argument("--heads_per_base", type=int, default=4)
     p.add_argument("--max_core_condition", type=float, default=100.0)
     p.add_argument("--kinds", default="vision,text,policy")
+    p.add_argument("--target", choices=("lu", "gqa", "collaborative"), default="lu")
     p.add_argument("--max_tokens", type=int, default=131072)
     args = p.parse_args()
     torch.backends.cuda.matmul.allow_tf32 = False
@@ -96,7 +97,7 @@ def main():
 
     kinds = [k for k in args.kinds.split(",") if k]
     model, sites, reports = convert_xvla(
-        model, run_vlm, run_full, heads_per_base=args.heads_per_base, kinds=kinds,
+        model, run_vlm, run_full, heads_per_base=args.heads_per_base, kinds=kinds, target=args.target,
         max_tokens=args.max_tokens, fit_device="cuda",
         max_core_condition=None if args.max_core_condition <= 0 else args.max_core_condition,
     )

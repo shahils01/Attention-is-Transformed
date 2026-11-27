@@ -1,0 +1,56 @@
+{
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "torch": "2.5.1+cu124",
+ "original": {
+  "batch1_fp32_compiled": {
+   "median_ms": 96.83766774833202,
+   "p10_ms": 96.4279118925333,
+   "p90_ms": 97.42628410458565,
+   "warmup_and_compile_s": 13.02492380142212
+  },
+  "batch8_fp32_compiled": {
+   "median_ms": 419.73141208291054,
+   "p10_ms": 417.6249708980322,
+   "p90_ms": 420.46323604881763,
+   "warmup_and_compile_s": 26.630457401275635
+  },
+  "batch1_bf16_autocast_compiled": {
+   "median_ms": 43.703315779566765,
+   "p10_ms": 43.54126751422882,
+   "p90_ms": 43.77269931137562,
+   "warmup_and_compile_s": 6.698748826980591
+  },
+  "batch8_bf16_autocast_compiled": {
+   "median_ms": 83.42206105589867,
+   "p10_ms": 83.33267085254192,
+   "p90_ms": 83.8922131806612,
+   "warmup_and_compile_s": 8.523480653762817
+  }
+ },
+ "converted": {
+  "batch1_fp32_compiled": {
+   "median_ms": 99.31482002139091,
+   "p10_ms": 99.14190322160721,
+   "p90_ms": 99.64204579591751,
+   "warmup_and_compile_s": 15.162089109420776
+  },
+  "batch8_fp32_compiled": {
+   "median_ms": 395.203547552228,
+   "p10_ms": 394.9058875441551,
+   "p90_ms": 395.845515653491,
+   "warmup_and_compile_s": 31.135376691818237
+  },
+  "batch1_bf16_autocast_compiled": {
+   "median_ms": 50.37200078368187,
+   "p10_ms": 50.31179077923298,
+   "p90_ms": 50.48533156514168,
+   "warmup_and_compile_s": 14.54062533378601
+  },
+  "batch8_bf16_autocast_compiled": {
+   "median_ms": 92.7949957549572,
+   "p10_ms": 92.68881939351559,
+   "p90_ms": 93.04997883737087,
+   "warmup_and_compile_s": 16.92836833000183
+  }
+ }
+}

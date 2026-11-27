@@ -20,6 +20,7 @@ def main():
     p.add_argument("--record_dir", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--repeats", type=int, default=50)
+    p.add_argument("--plain", action="store_true", help="time original vs converted only (baselines)")
     args = p.parse_args()
     torch.backends.cuda.matmul.allow_tf32 = False
     records = load_records(Path(args.record_dir))[:8]
@@ -31,11 +32,13 @@ def main():
     from lgma.xvla_conversion import export_fast
     ckpt = str(WORK / "checkpoints" / "X-VLA-Libero")
     result = {"gpu": torch.cuda.get_device_name(), "torch": torch.__version__}
-    for name, fold in (("original", None), ("lu_compact_repeatkv", False), ("lu_folded_repeatkv", True)):
+    variants = (("original", None), ("converted", "plain")) if args.plain else \
+        (("original", None), ("lu_compact_repeatkv", False), ("lu_folded_repeatkv", True))
+    for name, fold in variants:
         for dtype_name, dtype in (("fp32", None), ("bf16_autocast", torch.bfloat16)):
             torch._dynamo.reset()
             model = load_model(ckpt, converted=None if fold is None else args.converted).eval()
-            if fold is not None:
+            if fold not in (None, "plain"):
                 export_fast(model, fold_queries=fold, kv_repeat=True)
             model.transformer = torch.compile(model.transformer, mode="reduce-overhead", dynamic=False)
             for size, batch in batches.items():

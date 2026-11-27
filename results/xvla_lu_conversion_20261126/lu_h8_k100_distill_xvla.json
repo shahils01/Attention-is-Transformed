@@ -1,0 +1,2876 @@
+{
+ "args": {
+  "converted": "/scratch/shahils/xvla_lu/converted/lu_h8_k100.pt",
+  "record_dir": "/scratch/shahils/xvla_lu/records/baseline",
+  "extra_record_dirs": "",
+  "out": "/scratch/shahils/xvla_lu/converted/lu_h8_k100_distill_xvla.pt",
+  "steps": 4000,
+  "batch_size": 16,
+  "lr": 2e-05,
+  "lu_lr_scale": 0.1,
+  "heldout": 256,
+  "calibration": 256,
+  "eval_every": 500,
+  "bf16": true,
+  "loss": "xvla",
+  "grad_steps": 3
+ },
+ "history": [
+  {
+   "step": 0,
+   "relative_l2": 0.0708124190568924,
+   "relative_l2_position": 0.027407076209783554,
+   "relative_l2_rotation6d": 0.057740021497011185,
+   "gripper_mae": 0.01783761754631996,
+   "mse": 0.0008068456663750112
+  },
+  {
+   "step": 500,
+   "relative_l2": 0.07051035761833191,
+   "relative_l2_position": 0.022236967459321022,
+   "relative_l2_rotation6d": 0.037468984723091125,
+   "gripper_mae": 0.028080618008971214,
+   "mse": 0.0007999890949577093
+  },
+  {
+   "step": 1000,
+   "relative_l2": 0.07328275591135025,
+   "relative_l2_position": 0.0200154110789299,
+   "relative_l2_rotation6d": 0.03763742744922638,
+   "gripper_mae": 0.02911837212741375,
+   "mse": 0.0008641307358630002
+  },
+  {
+   "step": 1500,
+   "relative_l2": 0.06826864182949066,
+   "relative_l2_position": 0.020191505551338196,
+   "relative_l2_rotation6d": 0.03540351241827011,
+   "gripper_mae": 0.026674607768654823,
+   "mse": 0.000749925384297967
+  },
+  {
+   "step": 2000,
+   "relative_l2": 0.068763867020607,
+   "relative_l2_position": 0.01769740879535675,
+   "relative_l2_rotation6d": 0.03496365621685982,
+   "gripper_mae": 0.02568337507545948,
+   "mse": 0.0007608423475176096
+  },
+  {
+   "step": 2500,
+   "relative_l2": 0.06904520839452744,
+   "relative_l2_position": 0.02028253860771656,
+   "relative_l2_rotation6d": 0.03344593569636345,
+   "gripper_mae": 0.02451571822166443,
+   "mse": 0.0007670814520679414
+  },
+  {
+   "step": 3000,
+   "relative_l2": 0.06790144741535187,
+   "relative_l2_position": 0.019926995038986206,
+   "relative_l2_rotation6d": 0.03316444903612137,
+   "gripper_mae": 0.024152468889951706,
+   "mse": 0.0007418766617774963
+  },
+  {
+   "step": 3500,
+   "relative_l2": 0.06613132357597351,
+   "relative_l2_position": 0.018512822687625885,
+   "relative_l2_rotation6d": 0.03288986161351204,
+   "gripper_mae": 0.02319268509745598,
+   "mse": 0.0007037005270831287
+  },
+  {
+   "step": 4000,
+   "relative_l2": 0.06625038385391235,
+   "relative_l2_position": 0.018418878316879272,
+   "relative_l2_rotation6d": 0.03281062841415405,
+   "gripper_mae": 0.02323729172348976,
+   "mse": 0.0007062357617542148
+  }
+ ],
+ "train_seconds": 3621.636511325836,
+ "conversion_summary": {
+  "args": {
+   "record_dir": "/scratch/shahils/xvla_lu/records/baseline",
+   "out": "/scratch/shahils/xvla_lu/converted/lu_h8_k100.pt",
+   "calibration": 256,
+   "heldout": 256,
+   "batch_size": 16,
+   "heads_per_base": 8,
+   "max_core_condition": 100.0,
+   "kinds": "vision,text,policy",
+   "max_tokens": 131072
+  },
+  "sites": [
+   {
+    "path": "vlm.vision_tower.blocks.0.0.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "d_model": 256,
+    "num_heads": 8,
+    "head_dim": 32,
+    "num_base_heads": 1,
+    "dropout": 0.0,
+    "window_size": 12
+   },
+   {
+    "path": "vlm.vision_tower.blocks.1.0.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "d_model": 512,
+    "num_heads": 16,
+    "head_dim": 32,
+    "num_base_heads": 2,
+    "dropout": 0.0,
+    "window_size": 12
+   },
+   {
+    "path": "vlm.vision_tower.blocks.2.0.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "d_model": 1024,
+    "num_heads": 32,
+    "head_dim": 32,
+    "num_base_heads": 4,
+    "dropout": 0.0,
+    "window_size": 12
+   },
+   {
+    "path": "vlm.vision_tower.blocks.2.1.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "d_model": 1024,
+    "num_heads": 32,
+    "head_dim": 32,
+    "num_base_heads": 4,
+    "dropout": 0.0,
+    "window_size": 12
+   },
+   {
+    "path": "vlm.vision_tower.blocks.2.2.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "d_model": 1024,
+    "num_heads": 32,
+    "head_dim": 32,
+    "num_base_heads": 4,
+    "dropout": 0.0,
+    "window_size": 12
+   },
+   {
+    "path": "vlm.vision_tower.blocks.2.3.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "d_model": 1024,
+    "num_heads": 32,
+    "head_dim": 32,
+    "num_base_heads": 4,
+    "dropout": 0.0,
+    "window_size": 12
+   },
+   {
+    "path": "vlm.vision_tower.blocks.2.4.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "d_model": 1024,
+    "num_heads": 32,
+    "head_dim": 32,
+    "num_base_heads": 4,
+    "dropout": 0.0,
+    "window_size": 12
+   },
+   {
+    "path": "vlm.vision_tower.blocks.2.5.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "d_model": 1024,
+    "num_heads": 32,
+    "head_dim": 32,
+    "num_base_heads": 4,
+    "dropout": 0.0,
+    "window_size": 12
+   },
+   {
+    "path": "vlm.vision_tower.blocks.2.6.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "d_model": 1024,
+    "num_heads": 32,
+    "head_dim": 32,
+    "num_base_heads": 4,
+    "dropout": 0.0,
+    "window_size": 12
+   },
+   {
+    "path": "vlm.vision_tower.blocks.2.7.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "d_model": 1024,
+    "num_heads": 32,
+    "head_dim": 32,
+    "num_base_heads": 4,
+    "dropout": 0.0,
+    "window_size": 12
+   },
+   {
+    "path": "vlm.vision_tower.blocks.2.8.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "d_model": 1024,
+    "num_heads": 32,
+    "head_dim": 32,
+    "num_base_heads": 4,
+    "dropout": 0.0,
+    "window_size": 12
+   },
+   {
+    "path": "vlm.vision_tower.blocks.3.0.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "d_model": 2048,
+    "num_heads": 64,
+    "head_dim": 32,
+    "num_base_heads": 8,
+    "dropout": 0.0,
+    "window_size": 12
+   },
+   {
+    "path": "vlm.language_model.model.encoder.layers.0.self_attn",
+    "kind": "text",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "vlm.language_model.model.encoder.layers.1.self_attn",
+    "kind": "text",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "vlm.language_model.model.encoder.layers.2.self_attn",
+    "kind": "text",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "vlm.language_model.model.encoder.layers.3.self_attn",
+    "kind": "text",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "vlm.language_model.model.encoder.layers.4.self_attn",
+    "kind": "text",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "vlm.language_model.model.encoder.layers.5.self_attn",
+    "kind": "text",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "vlm.language_model.model.encoder.layers.6.self_attn",
+    "kind": "text",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "vlm.language_model.model.encoder.layers.7.self_attn",
+    "kind": "text",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "vlm.language_model.model.encoder.layers.8.self_attn",
+    "kind": "text",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "vlm.language_model.model.encoder.layers.9.self_attn",
+    "kind": "text",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "vlm.language_model.model.encoder.layers.10.self_attn",
+    "kind": "text",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "vlm.language_model.model.encoder.layers.11.self_attn",
+    "kind": "text",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.0.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.1.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.2.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.3.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.4.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.5.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.6.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.7.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.8.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.9.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.10.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.11.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.12.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.13.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.14.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.15.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.16.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.17.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.18.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.19.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.20.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.21.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.22.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   },
+   {
+    "path": "transformer.blocks.23.attn",
+    "kind": "policy",
+    "d_model": 1024,
+    "num_heads": 16,
+    "head_dim": 64,
+    "num_base_heads": 2,
+    "dropout": 0.1,
+    "window_size": null
+   }
+  ],
+  "reports": [
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    ],
+    "anchors": [
+     7
+    ],
+    "qk_relative_error": 0.04949517666732908,
+    "ov_relative_error": 0.26090604402716994,
+    "contiguous_qk_relative_error": 0.04949517666732908,
+    "contiguous_ov_relative_error": 0.26090604402716994,
+    "negative_pivots": 82,
+    "heads_needing_signs": 7,
+    "max_factor_entry": 113.21617197943858,
+    "max_metric_condition": 169.04660766017616,
+    "hooi_iterations": 6,
+    "extra": {},
+    "path": "vlm.vision_tower.blocks.0.0.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "tokens": 131072,
+    "tokens_seen": 1605632
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     2,
+     11
+    ],
+    "qk_relative_error": 0.20718459657604943,
+    "ov_relative_error": 0.42966344379238586,
+    "contiguous_qk_relative_error": 0.20718459657604943,
+    "contiguous_ov_relative_error": 0.42966344379238586,
+    "negative_pivots": 203,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 113.72184094130657,
+    "max_metric_condition": 937.2817288448115,
+    "hooi_iterations": 14,
+    "extra": {},
+    "path": "vlm.vision_tower.blocks.1.0.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "tokens": 131072,
+    "tokens_seen": 401408
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ],
+     [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+     ],
+     [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ]
+    ],
+    "anchors": [
+     1,
+     13,
+     22,
+     24
+    ],
+    "qk_relative_error": 0.12241954144758721,
+    "ov_relative_error": 0.31778473618597153,
+    "contiguous_qk_relative_error": 0.12241954144758721,
+    "contiguous_ov_relative_error": 0.31778473618597153,
+    "negative_pivots": 436,
+    "heads_needing_signs": 28,
+    "max_factor_entry": 164.7645906417466,
+    "max_metric_condition": 4896.5734375122565,
+    "hooi_iterations": 28,
+    "extra": {},
+    "path": "vlm.vision_tower.blocks.2.0.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "tokens": 100352,
+    "tokens_seen": 100352
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ],
+     [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+     ],
+     [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ]
+    ],
+    "anchors": [
+     3,
+     11,
+     17,
+     28
+    ],
+    "qk_relative_error": 0.2910621587293787,
+    "ov_relative_error": 0.4186520866846759,
+    "contiguous_qk_relative_error": 0.2910621587293787,
+    "contiguous_ov_relative_error": 0.4186520866846759,
+    "negative_pivots": 437,
+    "heads_needing_signs": 28,
+    "max_factor_entry": 154.93657908490422,
+    "max_metric_condition": 3394.670810356102,
+    "hooi_iterations": 34,
+    "extra": {},
+    "path": "vlm.vision_tower.blocks.2.1.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "tokens": 100352,
+    "tokens_seen": 100352
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ],
+     [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+     ],
+     [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ]
+    ],
+    "anchors": [
+     1,
+     8,
+     21,
+     29
+    ],
+    "qk_relative_error": 0.3175159760643749,
+    "ov_relative_error": 0.5236837789161831,
+    "contiguous_qk_relative_error": 0.3175159760643749,
+    "contiguous_ov_relative_error": 0.5236837789161831,
+    "negative_pivots": 420,
+    "heads_needing_signs": 28,
+    "max_factor_entry": 193.17020359607258,
+    "max_metric_condition": 3801.6515332043864,
+    "hooi_iterations": 42,
+    "extra": {},
+    "path": "vlm.vision_tower.blocks.2.2.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "tokens": 100352,
+    "tokens_seen": 100352
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ],
+     [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+     ],
+     [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ]
+    ],
+    "anchors": [
+     6,
+     11,
+     22,
+     29
+    ],
+    "qk_relative_error": 0.34380563130906233,
+    "ov_relative_error": 0.5778717449907624,
+    "contiguous_qk_relative_error": 0.34380563130906233,
+    "contiguous_ov_relative_error": 0.5778717449907624,
+    "negative_pivots": 446,
+    "heads_needing_signs": 28,
+    "max_factor_entry": 170.39470618931213,
+    "max_metric_condition": 2886.957459521056,
+    "hooi_iterations": 31,
+    "extra": {},
+    "path": "vlm.vision_tower.blocks.2.3.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "tokens": 100352,
+    "tokens_seen": 100352
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ],
+     [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+     ],
+     [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ]
+    ],
+    "anchors": [
+     6,
+     12,
+     18,
+     25
+    ],
+    "qk_relative_error": 0.2498352366758146,
+    "ov_relative_error": 0.5236940617407352,
+    "contiguous_qk_relative_error": 0.2498352366758146,
+    "contiguous_ov_relative_error": 0.5236940617407352,
+    "negative_pivots": 427,
+    "heads_needing_signs": 28,
+    "max_factor_entry": 135.56632515491086,
+    "max_metric_condition": 1637.5221532182609,
+    "hooi_iterations": 18,
+    "extra": {},
+    "path": "vlm.vision_tower.blocks.2.4.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "tokens": 100352,
+    "tokens_seen": 100352
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ],
+     [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+     ],
+     [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ]
+    ],
+    "anchors": [
+     7,
+     12,
+     23,
+     31
+    ],
+    "qk_relative_error": 0.1915373044613675,
+    "ov_relative_error": 0.5107581195419026,
+    "contiguous_qk_relative_error": 0.1915373044613675,
+    "contiguous_ov_relative_error": 0.5107581195419026,
+    "negative_pivots": 413,
+    "heads_needing_signs": 28,
+    "max_factor_entry": 179.49653824150448,
+    "max_metric_condition": 1248.447727326473,
+    "hooi_iterations": 21,
+    "extra": {},
+    "path": "vlm.vision_tower.blocks.2.5.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "tokens": 100352,
+    "tokens_seen": 100352
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ],
+     [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+     ],
+     [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ]
+    ],
+    "anchors": [
+     1,
+     11,
+     20,
+     28
+    ],
+    "qk_relative_error": 0.15502096455478304,
+    "ov_relative_error": 0.5370673413734193,
+    "contiguous_qk_relative_error": 0.15502096455478304,
+    "contiguous_ov_relative_error": 0.5370673413734193,
+    "negative_pivots": 385,
+    "heads_needing_signs": 28,
+    "max_factor_entry": 139.31563494854808,
+    "max_metric_condition": 909.9712724324663,
+    "hooi_iterations": 7,
+    "extra": {},
+    "path": "vlm.vision_tower.blocks.2.6.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "tokens": 100352,
+    "tokens_seen": 100352
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ],
+     [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+     ],
+     [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ]
+    ],
+    "anchors": [
+     3,
+     11,
+     22,
+     27
+    ],
+    "qk_relative_error": 0.10850603444001936,
+    "ov_relative_error": 0.5782969454740182,
+    "contiguous_qk_relative_error": 0.10850603444001936,
+    "contiguous_ov_relative_error": 0.5782969454740182,
+    "negative_pivots": 362,
+    "heads_needing_signs": 28,
+    "max_factor_entry": 155.88963952829678,
+    "max_metric_condition": 741.8767879771024,
+    "hooi_iterations": 12,
+    "extra": {},
+    "path": "vlm.vision_tower.blocks.2.7.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "tokens": 100352,
+    "tokens_seen": 100352
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ],
+     [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+     ],
+     [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ]
+    ],
+    "anchors": [
+     6,
+     11,
+     20,
+     28
+    ],
+    "qk_relative_error": 0.08895007567103154,
+    "ov_relative_error": 0.6006428000615811,
+    "contiguous_qk_relative_error": 0.08895007567103154,
+    "contiguous_ov_relative_error": 0.6006428000615811,
+    "negative_pivots": 354,
+    "heads_needing_signs": 28,
+    "max_factor_entry": 169.36402398322923,
+    "max_metric_condition": 531.7404060389883,
+    "hooi_iterations": 9,
+    "extra": {},
+    "path": "vlm.vision_tower.blocks.2.8.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "tokens": 100352,
+    "tokens_seen": 100352
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ],
+     [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+     ],
+     [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ],
+     [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     [
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+     ],
+     [
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55
+     ],
+     [
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63
+     ]
+    ],
+    "anchors": [
+     5,
+     9,
+     16,
+     29,
+     32,
+     40,
+     53,
+     59
+    ],
+    "qk_relative_error": 0.14429571411133918,
+    "ov_relative_error": 0.5973056629778487,
+    "contiguous_qk_relative_error": 0.14429571411133918,
+    "contiguous_ov_relative_error": 0.5973056629778487,
+    "negative_pivots": 837,
+    "heads_needing_signs": 56,
+    "max_factor_entry": 219.17639707682596,
+    "max_metric_condition": 1458.2528349321422,
+    "hooi_iterations": 38,
+    "extra": {},
+    "path": "vlm.vision_tower.blocks.3.0.spatial_block.window_attn.fn",
+    "kind": "vision",
+    "tokens": 25088,
+    "tokens_seen": 25088
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     2,
+     11
+    ],
+    "qk_relative_error": 0.052360112769171276,
+    "ov_relative_error": 0.19994566803316743,
+    "contiguous_qk_relative_error": 0.052360112769171276,
+    "contiguous_ov_relative_error": 0.19994566803316743,
+    "negative_pivots": 469,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 294.68090716801146,
+    "max_metric_condition": 1537.8438370858698,
+    "hooi_iterations": 33,
+    "extra": {},
+    "path": "vlm.language_model.model.encoder.layers.0.self_attn",
+    "kind": "text",
+    "tokens": 25600,
+    "tokens_seen": 25600
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     1,
+     15
+    ],
+    "qk_relative_error": 0.0657648152230708,
+    "ov_relative_error": 0.18631793893183174,
+    "contiguous_qk_relative_error": 0.0657648152230708,
+    "contiguous_ov_relative_error": 0.18631793893183174,
+    "negative_pivots": 443,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 378.32433271046284,
+    "max_metric_condition": 646.4868826474099,
+    "hooi_iterations": 6,
+    "extra": {},
+    "path": "vlm.language_model.model.encoder.layers.1.self_attn",
+    "kind": "text",
+    "tokens": 25600,
+    "tokens_seen": 25600
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     5,
+     14
+    ],
+    "qk_relative_error": 0.06853095795664438,
+    "ov_relative_error": 0.24757874644656097,
+    "contiguous_qk_relative_error": 0.06853095795664438,
+    "contiguous_ov_relative_error": 0.24757874644656097,
+    "negative_pivots": 401,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 286.80384879163523,
+    "max_metric_condition": 347.9919903281763,
+    "hooi_iterations": 6,
+    "extra": {},
+    "path": "vlm.language_model.model.encoder.layers.2.self_attn",
+    "kind": "text",
+    "tokens": 25600,
+    "tokens_seen": 25600
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     7,
+     11
+    ],
+    "qk_relative_error": 0.06625066830374063,
+    "ov_relative_error": 0.2067343398346826,
+    "contiguous_qk_relative_error": 0.06625066830374063,
+    "contiguous_ov_relative_error": 0.2067343398346826,
+    "negative_pivots": 392,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 505.8181021444962,
+    "max_metric_condition": 705.9533938908324,
+    "hooi_iterations": 5,
+    "extra": {},
+    "path": "vlm.language_model.model.encoder.layers.3.self_attn",
+    "kind": "text",
+    "tokens": 25600,
+    "tokens_seen": 25600
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     2,
+     13
+    ],
+    "qk_relative_error": 0.06287916328792544,
+    "ov_relative_error": 0.2259321501003199,
+    "contiguous_qk_relative_error": 0.06287916328792544,
+    "contiguous_ov_relative_error": 0.2259321501003199,
+    "negative_pivots": 374,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 271.62589535381267,
+    "max_metric_condition": 451.7571768647293,
+    "hooi_iterations": 4,
+    "extra": {},
+    "path": "vlm.language_model.model.encoder.layers.4.self_attn",
+    "kind": "text",
+    "tokens": 25600,
+    "tokens_seen": 25600
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     1,
+     8
+    ],
+    "qk_relative_error": 0.06538163089924377,
+    "ov_relative_error": 0.19008863171264856,
+    "contiguous_qk_relative_error": 0.06538163089924377,
+    "contiguous_ov_relative_error": 0.19008863171264856,
+    "negative_pivots": 367,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 282.81761307454775,
+    "max_metric_condition": 331.3395184425,
+    "hooi_iterations": 4,
+    "extra": {},
+    "path": "vlm.language_model.model.encoder.layers.5.self_attn",
+    "kind": "text",
+    "tokens": 25600,
+    "tokens_seen": 25600
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     0,
+     14
+    ],
+    "qk_relative_error": 0.06402093975059737,
+    "ov_relative_error": 0.23000874540048027,
+    "contiguous_qk_relative_error": 0.06402093975059737,
+    "contiguous_ov_relative_error": 0.23000874540048027,
+    "negative_pivots": 351,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 385.2425022363301,
+    "max_metric_condition": 326.00361662634083,
+    "hooi_iterations": 5,
+    "extra": {},
+    "path": "vlm.language_model.model.encoder.layers.6.self_attn",
+    "kind": "text",
+    "tokens": 25600,
+    "tokens_seen": 25600
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     7,
+     15
+    ],
+    "qk_relative_error": 0.06575793846314228,
+    "ov_relative_error": 0.22357804139396337,
+    "contiguous_qk_relative_error": 0.06575793846314228,
+    "contiguous_ov_relative_error": 0.22357804139396337,
+    "negative_pivots": 448,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 397.3175779087503,
+    "max_metric_condition": 281.62417994688536,
+    "hooi_iterations": 5,
+    "extra": {},
+    "path": "vlm.language_model.model.encoder.layers.7.self_attn",
+    "kind": "text",
+    "tokens": 25600,
+    "tokens_seen": 25600
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     7,
+     13
+    ],
+    "qk_relative_error": 0.07117361278634969,
+    "ov_relative_error": 0.20738312371279857,
+    "contiguous_qk_relative_error": 0.07117361278634969,
+    "contiguous_ov_relative_error": 0.20738312371279857,
+    "negative_pivots": 433,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 230.5898075337255,
+    "max_metric_condition": 259.8109405845507,
+    "hooi_iterations": 6,
+    "extra": {},
+    "path": "vlm.language_model.model.encoder.layers.8.self_attn",
+    "kind": "text",
+    "tokens": 25600,
+    "tokens_seen": 25600
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     7,
+     9
+    ],
+    "qk_relative_error": 0.07074209758666988,
+    "ov_relative_error": 0.2392455731772841,
+    "contiguous_qk_relative_error": 0.07074209758666988,
+    "contiguous_ov_relative_error": 0.2392455731772841,
+    "negative_pivots": 366,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 287.7259659181625,
+    "max_metric_condition": 343.3209747576691,
+    "hooi_iterations": 4,
+    "extra": {},
+    "path": "vlm.language_model.model.encoder.layers.9.self_attn",
+    "kind": "text",
+    "tokens": 25600,
+    "tokens_seen": 25600
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     0,
+     10
+    ],
+    "qk_relative_error": 0.07764610817934124,
+    "ov_relative_error": 0.2165005880813723,
+    "contiguous_qk_relative_error": 0.07764610817934124,
+    "contiguous_ov_relative_error": 0.2165005880813723,
+    "negative_pivots": 386,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 411.484994104879,
+    "max_metric_condition": 371.65413212868987,
+    "hooi_iterations": 9,
+    "extra": {},
+    "path": "vlm.language_model.model.encoder.layers.10.self_attn",
+    "kind": "text",
+    "tokens": 25600,
+    "tokens_seen": 25600
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     5,
+     8
+    ],
+    "qk_relative_error": 0.07490681608954661,
+    "ov_relative_error": 0.23377609175337202,
+    "contiguous_qk_relative_error": 0.07490681608954661,
+    "contiguous_ov_relative_error": 0.23377609175337202,
+    "negative_pivots": 382,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 416.0422137022354,
+    "max_metric_condition": 468.87249168107246,
+    "hooi_iterations": 4,
+    "extra": {},
+    "path": "vlm.language_model.model.encoder.layers.11.self_attn",
+    "kind": "text",
+    "tokens": 25600,
+    "tokens_seen": 25600
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     1,
+     10
+    ],
+    "qk_relative_error": 0.25991176908704927,
+    "ov_relative_error": 0.2501165266046288,
+    "contiguous_qk_relative_error": 0.25991176908704927,
+    "contiguous_ov_relative_error": 0.2501165266046288,
+    "negative_pivots": 460,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 431.48089183445825,
+    "max_metric_condition": 2555.7796232680685,
+    "hooi_iterations": 8,
+    "extra": {},
+    "path": "transformer.blocks.0.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     4,
+     8
+    ],
+    "qk_relative_error": 0.23573842207838888,
+    "ov_relative_error": 0.2820973312613131,
+    "contiguous_qk_relative_error": 0.23573842207838888,
+    "contiguous_ov_relative_error": 0.2820973312613131,
+    "negative_pivots": 430,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 244.05724692678308,
+    "max_metric_condition": 1641.2707697584106,
+    "hooi_iterations": 8,
+    "extra": {},
+    "path": "transformer.blocks.1.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     6,
+     9
+    ],
+    "qk_relative_error": 0.3032188443325595,
+    "ov_relative_error": 0.3118559553015183,
+    "contiguous_qk_relative_error": 0.3032188443325595,
+    "contiguous_ov_relative_error": 0.3118559553015183,
+    "negative_pivots": 430,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 379.35338646843576,
+    "max_metric_condition": 2362.753405387859,
+    "hooi_iterations": 23,
+    "extra": {},
+    "path": "transformer.blocks.2.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     1,
+     10
+    ],
+    "qk_relative_error": 0.362777269202568,
+    "ov_relative_error": 0.33687457747484945,
+    "contiguous_qk_relative_error": 0.362777269202568,
+    "contiguous_ov_relative_error": 0.33687457747484945,
+    "negative_pivots": 440,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 345.516273243919,
+    "max_metric_condition": 2918.174677358183,
+    "hooi_iterations": 30,
+    "extra": {},
+    "path": "transformer.blocks.3.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     7,
+     10
+    ],
+    "qk_relative_error": 0.3448290468926959,
+    "ov_relative_error": 0.30041238243302326,
+    "contiguous_qk_relative_error": 0.3448290468926959,
+    "contiguous_ov_relative_error": 0.30041238243302326,
+    "negative_pivots": 425,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 192.6631171376537,
+    "max_metric_condition": 2378.5309873562205,
+    "hooi_iterations": 28,
+    "extra": {},
+    "path": "transformer.blocks.4.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     3,
+     12
+    ],
+    "qk_relative_error": 0.3850596580402729,
+    "ov_relative_error": 0.35566819688458073,
+    "contiguous_qk_relative_error": 0.3850596580402729,
+    "contiguous_ov_relative_error": 0.35566819688458073,
+    "negative_pivots": 449,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 432.78441622730605,
+    "max_metric_condition": 2763.0811653069186,
+    "hooi_iterations": 14,
+    "extra": {},
+    "path": "transformer.blocks.5.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     5,
+     9
+    ],
+    "qk_relative_error": 0.39869632678592387,
+    "ov_relative_error": 0.3683189076657658,
+    "contiguous_qk_relative_error": 0.39869632678592387,
+    "contiguous_ov_relative_error": 0.3683189076657658,
+    "negative_pivots": 435,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 354.8072885887858,
+    "max_metric_condition": 2536.794114411317,
+    "hooi_iterations": 21,
+    "extra": {},
+    "path": "transformer.blocks.6.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     5,
+     10
+    ],
+    "qk_relative_error": 0.39654928202932244,
+    "ov_relative_error": 0.3597362465319538,
+    "contiguous_qk_relative_error": 0.39654928202932244,
+    "contiguous_ov_relative_error": 0.3597362465319538,
+    "negative_pivots": 421,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 368.024784869473,
+    "max_metric_condition": 2539.3015402153,
+    "hooi_iterations": 17,
+    "extra": {},
+    "path": "transformer.blocks.7.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     2,
+     15
+    ],
+    "qk_relative_error": 0.3802825686436301,
+    "ov_relative_error": 0.3431853722546098,
+    "contiguous_qk_relative_error": 0.3802825686436301,
+    "contiguous_ov_relative_error": 0.3431853722546098,
+    "negative_pivots": 444,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 361.057533127441,
+    "max_metric_condition": 2734.4649687019883,
+    "hooi_iterations": 37,
+    "extra": {},
+    "path": "transformer.blocks.8.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     2,
+     14
+    ],
+    "qk_relative_error": 0.37356589587107225,
+    "ov_relative_error": 0.33167967681039734,
+    "contiguous_qk_relative_error": 0.37356589587107225,
+    "contiguous_ov_relative_error": 0.33167967681039734,
+    "negative_pivots": 435,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 283.39374364619886,
+    "max_metric_condition": 2522.522330419353,
+    "hooi_iterations": 20,
+    "extra": {},
+    "path": "transformer.blocks.9.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     1,
+     13
+    ],
+    "qk_relative_error": 0.2911735937274409,
+    "ov_relative_error": 0.287266554779186,
+    "contiguous_qk_relative_error": 0.2911735937274409,
+    "contiguous_ov_relative_error": 0.287266554779186,
+    "negative_pivots": 444,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 279.58382042100595,
+    "max_metric_condition": 2739.7971152668306,
+    "hooi_iterations": 12,
+    "extra": {},
+    "path": "transformer.blocks.10.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     0,
+     14
+    ],
+    "qk_relative_error": 0.1937266137900338,
+    "ov_relative_error": 0.20819486241877136,
+    "contiguous_qk_relative_error": 0.1937266137900338,
+    "contiguous_ov_relative_error": 0.20819486241877136,
+    "negative_pivots": 451,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 299.9195793696089,
+    "max_metric_condition": 3453.0814420227157,
+    "hooi_iterations": 9,
+    "extra": {},
+    "path": "transformer.blocks.11.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     1,
+     13
+    ],
+    "qk_relative_error": 0.08806482634345172,
+    "ov_relative_error": 0.12959873482233614,
+    "contiguous_qk_relative_error": 0.08806482634345172,
+    "contiguous_ov_relative_error": 0.12959873482233614,
+    "negative_pivots": 444,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 311.7661438325272,
+    "max_metric_condition": 3748.1721272721684,
+    "hooi_iterations": 6,
+    "extra": {},
+    "path": "transformer.blocks.12.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     0,
+     9
+    ],
+    "qk_relative_error": 0.07508886617422723,
+    "ov_relative_error": 0.12992710457776824,
+    "contiguous_qk_relative_error": 0.07508886617422723,
+    "contiguous_ov_relative_error": 0.12992710457776824,
+    "negative_pivots": 413,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 298.6311974192939,
+    "max_metric_condition": 3252.3911284674527,
+    "hooi_iterations": 6,
+    "extra": {},
+    "path": "transformer.blocks.13.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     6,
+     12
+    ],
+    "qk_relative_error": 0.07031328113971981,
+    "ov_relative_error": 0.09834924203401935,
+    "contiguous_qk_relative_error": 0.07031328113971981,
+    "contiguous_ov_relative_error": 0.09834924203401935,
+    "negative_pivots": 444,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 396.27118524834134,
+    "max_metric_condition": 2986.5500421411543,
+    "hooi_iterations": 3,
+    "extra": {},
+    "path": "transformer.blocks.14.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     2,
+     10
+    ],
+    "qk_relative_error": 0.07043367116870387,
+    "ov_relative_error": 0.06402700455106394,
+    "contiguous_qk_relative_error": 0.07043367116870387,
+    "contiguous_ov_relative_error": 0.06402700455106394,
+    "negative_pivots": 418,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 361.07728843519203,
+    "max_metric_condition": 3630.4765434001797,
+    "hooi_iterations": 3,
+    "extra": {},
+    "path": "transformer.blocks.15.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     6,
+     12
+    ],
+    "qk_relative_error": 0.07219444138713402,
+    "ov_relative_error": 0.05071818911197076,
+    "contiguous_qk_relative_error": 0.07219444138713402,
+    "contiguous_ov_relative_error": 0.05071818911197076,
+    "negative_pivots": 445,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 379.996618374662,
+    "max_metric_condition": 2406.705052722876,
+    "hooi_iterations": 3,
+    "extra": {},
+    "path": "transformer.blocks.16.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     4,
+     13
+    ],
+    "qk_relative_error": 0.07232605902908718,
+    "ov_relative_error": 0.049152922582348026,
+    "contiguous_qk_relative_error": 0.07232605902908718,
+    "contiguous_ov_relative_error": 0.049152922582348026,
+    "negative_pivots": 423,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 292.773392442806,
+    "max_metric_condition": 2891.385273286524,
+    "hooi_iterations": 2,
+    "extra": {},
+    "path": "transformer.blocks.17.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     6,
+     15
+    ],
+    "qk_relative_error": 0.07337963082702721,
+    "ov_relative_error": 0.048211593570140404,
+    "contiguous_qk_relative_error": 0.07337963082702721,
+    "contiguous_ov_relative_error": 0.048211593570140404,
+    "negative_pivots": 416,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 311.9760067644978,
+    "max_metric_condition": 3137.523385375788,
+    "hooi_iterations": 2,
+    "extra": {},
+    "path": "transformer.blocks.18.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     4,
+     13
+    ],
+    "qk_relative_error": 0.07551533269608265,
+    "ov_relative_error": 0.06325094666976334,
+    "contiguous_qk_relative_error": 0.07551533269608265,
+    "contiguous_ov_relative_error": 0.06325094666976334,
+    "negative_pivots": 412,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 298.4338690969444,
+    "max_metric_condition": 1169.0138696540823,
+    "hooi_iterations": 2,
+    "extra": {},
+    "path": "transformer.blocks.19.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     6,
+     14
+    ],
+    "qk_relative_error": 0.07332197741095148,
+    "ov_relative_error": 0.047823694334231184,
+    "contiguous_qk_relative_error": 0.07332197741095148,
+    "contiguous_ov_relative_error": 0.047823694334231184,
+    "negative_pivots": 389,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 348.6506638943437,
+    "max_metric_condition": 1478.060126092871,
+    "hooi_iterations": 2,
+    "extra": {},
+    "path": "transformer.blocks.20.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     3,
+     8
+    ],
+    "qk_relative_error": 0.075637222475213,
+    "ov_relative_error": 0.05053955137181001,
+    "contiguous_qk_relative_error": 0.075637222475213,
+    "contiguous_ov_relative_error": 0.05053955137181001,
+    "negative_pivots": 354,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 277.9438584549076,
+    "max_metric_condition": 1241.2851196870554,
+    "hooi_iterations": 2,
+    "extra": {},
+    "path": "transformer.blocks.21.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     4,
+     8
+    ],
+    "qk_relative_error": 0.0759362732858526,
+    "ov_relative_error": 0.048301169133910436,
+    "contiguous_qk_relative_error": 0.0759362732858526,
+    "contiguous_ov_relative_error": 0.048301169133910436,
+    "negative_pivots": 395,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 309.6883783967367,
+    "max_metric_condition": 872.9794715713878,
+    "hooi_iterations": 2,
+    "extra": {},
+    "path": "transformer.blocks.22.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   },
+   {
+    "groups": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "anchors": [
+     1,
+     13
+    ],
+    "qk_relative_error": 0.07562821308192004,
+    "ov_relative_error": 0.061339198849305346,
+    "contiguous_qk_relative_error": 0.07562821308192004,
+    "contiguous_ov_relative_error": 0.061339198849305346,
+    "negative_pivots": 373,
+    "heads_needing_signs": 14,
+    "max_factor_entry": 265.30854696763015,
+    "max_metric_condition": 465.43078268769546,
+    "hooi_iterations": 2,
+    "extra": {},
+    "path": "transformer.blocks.23.attn",
+    "kind": "policy",
+    "tokens": 131072,
+    "tokens_seen": 670720
+   }
+  ],
+  "offline_error": {
+   "relative_l2": 0.07081300765275955,
+   "relative_l2_position": 0.02740720845758915,
+   "relative_l2_rotation6d": 0.05773993209004402,
+   "gripper_mae": 0.01783880963921547,
+   "mse": 0.0008068594033829868
+  },
+  "teacher_noise_floor": {
+   "relative_l2": 0.0008250208920799196,
+   "relative_l2_position": 0.00010643781570252031,
+   "relative_l2_rotation6d": 0.0009455547551624477,
+   "gripper_mae": 8.691183757036924e-05,
+   "mse": 1.0952210516279592e-07
+  },
+  "convert_seconds": 1163.9146654605865,
+  "converted_attention_parameters": 73566880,
+  "recorded_observations": 2410
+ }
+}

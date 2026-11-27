@@ -35,7 +35,7 @@ import torch
 from torch import nn
 
 from lgma.attention import LieGeneratedMetricAttention
-from lgma.baselines import GroupedQueryAttention, StandardMultiheadAttention
+from lgma.baselines import CollaborativeAttention, GroupedQueryAttention, StandardMultiheadAttention
 from lgma.bert import BertGqaConfig, BertGqaSelfAttention, BertGtMhaSelfAttention, _bert_encoder_layers
 from lgma.transformer import TinyTransformerLM
 
@@ -545,6 +545,117 @@ def fit_gqa_heads(
     )
 
 
+@torch.no_grad()
+def fit_collaborative_heads(
+    weights: HeadWeights,
+    inputs: torch.Tensor,
+    rank: int,
+    *,
+    iters: int = 300,
+    tol: float = 1e-9,
+    ridge: float = 1e-6,
+    fit_device: str | torch.device | None = None,
+) -> dict:
+    """Activation-aware collaborative-attention fit (Cordonnier et al.).
+
+    Fits the whitened bilinear forms of all heads jointly as a rank-``rank``
+    CP decomposition, ``B_h ~ U diag(m_h) V^T``, by alternating least squares
+    in factored form, so no D x D matrix is formed. ``U`` and ``V`` become the
+    shared query and key projections and ``m_h`` the mixing vectors, rescaled
+    from the source ``1/sqrt(d)`` to the collaborative ``1/sqrt(rank)``. Values
+    and output projections are per head in collaborative attention, so they
+    are copied exactly. Query biases enter through the augmented input; key
+    biases are dropped because softmax cancels them.
+    """
+    if fit_device is not None:
+        weights, inputs = weights.to(fit_device), inputs.to(fit_device)
+    heads, dim = weights.heads, weights.dim
+    has_query_bias = weights.query_bias is not None
+    q, k, _, _, query_inv, key_inv = _whitened_factors(weights, inputs, ridge)
+    eye = torch.eye(rank, dtype=q.dtype, device=q.device)
+    query_side = q @ _sym_sqrt(k.transpose(-1, -2) @ k)
+    key_side = k @ _sym_sqrt(q.transpose(-1, -2) @ q)
+    u, _ = _top_subspace(torch.cat(list(query_side), dim=1), rank)
+    v, _ = _top_subspace(torch.cat(list(key_side), dim=1), rank)
+    total = _qk_total(q, k)
+
+    def mixing(u, v):
+        gram = (u.T @ u) * (v.T @ v)
+        rhs = torch.einsum("hrd,hrd->hr", u.T @ q, v.T @ k)  # diag(U^T B_h V) per head
+        scale = gram.diagonal().mean().clamp_min(1e-300)
+        return torch.linalg.solve(gram + 1e-10 * scale * eye, rhs.T).T, rhs
+
+    def residual(u, v, m, rhs):
+        approx = torch.einsum("hr,rs,hs->", m, (u.T @ u) * (v.T @ v), m)
+        return float(total - 2 * (rhs * m).sum() + approx)
+
+    m, rhs = mixing(u, v)
+    previous = residual(u, v, m, rhs)
+    iteration = 0
+    for iteration in range(1, iters + 1):
+        gram = (v.T @ v) * (m.T @ m)
+        u = torch.einsum("hie,her,hr->ir", q, k.transpose(-1, -2) @ v, m)
+        u = torch.linalg.solve(gram + 1e-10 * gram.diagonal().mean() * eye, u.T).T
+        m, _ = mixing(u, v)
+        gram = (u.T @ u) * (m.T @ m)
+        v = torch.einsum("hje,her,hr->jr", k, q.transpose(-1, -2) @ u, m)
+        v = torch.linalg.solve(gram + 1e-10 * gram.diagonal().mean() * eye, v.T).T
+        # Keep the factor columns unit-norm; the scale lives in the mixing vectors.
+        u = u / u.norm(dim=0, keepdim=True).clamp_min(1e-300)
+        v = v / v.norm(dim=0, keepdim=True).clamp_min(1e-300)
+        m, rhs = mixing(u, v)
+        current = residual(u, v, m, rhs)
+        if abs(previous - current) <= tol * total:
+            break
+        previous = current
+    error = max(0.0, residual(u, v, m, rhs) / total) ** 0.5 if total > 0 else 0.0
+    query_rows = query_inv @ u  # [D(+1), rank]
+    query_weight, query_bias = _split_query(query_rows, has_query_bias)
+    value_weight = weights.value.transpose(-1, -2).reshape(heads * dim, -1)
+    value_bias = None if weights.value_bias is None else weights.value_bias.reshape(-1)
+    output_weight = weights.output.reshape(heads * dim, -1).T
+    return dict(
+        query_weight=query_weight, query_bias=query_bias,
+        key_weight=(key_inv @ v).T,
+        mixing=m * (rank / dim) ** 0.5,
+        value_weight=value_weight, value_bias=value_bias,
+        output_weight=output_weight, output_bias=weights.output_bias,
+        report={"qk_relative_error": error, "ov_relative_error": 0.0, "als_iterations": iteration, "rank": rank},
+    )
+
+
+@torch.no_grad()
+def _build_collaborative_module(fit: dict, *, d_model, num_heads, head_dim, rank, dropout, causal,
+                                bias, device, dtype) -> CollaborativeAttention:
+    with torch.random.fork_rng(devices=[]):
+        target = CollaborativeAttention(d_model=d_model, num_heads=num_heads, head_dim=head_dim,
+                                        dropout=dropout, bias=bias, causal=causal, base_dim=rank)
+    target = target.to(device=device, dtype=dtype)
+    _copy(target.q_proj.weight, fit["query_weight"])
+    _copy(target.q_proj.bias, fit["query_bias"])
+    _copy(target.k_proj.weight, fit["key_weight"])
+    _copy(target.k_proj.bias, None)
+    _copy(target.v_proj.weight, fit["value_weight"])
+    _copy(target.v_proj.bias, fit["value_bias"])
+    _copy(target.out_proj.weight, fit["output_weight"])
+    _copy(target.out_proj.bias, fit["output_bias"])
+    _copy(target.mixing_vector, fit["mixing"])
+    return target
+
+
+@torch.no_grad()
+def _build_gqa_module(fit: dict, *, d_model, num_heads, head_dim, num_kv_heads, dropout, causal,
+                      bias, device, dtype) -> GroupedQueryAttention:
+    with torch.random.fork_rng(devices=[]):
+        target = GroupedQueryAttention(d_model=d_model, num_heads=num_heads, head_dim=head_dim,
+                                       num_kv_heads=num_kv_heads, dropout=dropout, causal=causal, bias=bias)
+    target = target.to(device=device, dtype=dtype)
+    _fill_gqa(target, fit)
+    _copy(target.out_proj.weight, fit["output_weight"])
+    _copy(target.out_proj.bias, fit["output_bias"])
+    return target
+
+
 def _copy(parameter: torch.Tensor | None, value: torch.Tensor | None) -> None:
     if parameter is None:
         return
@@ -803,6 +914,7 @@ __all__ = [
     "convert_mha_attention",
     "convert_mha_model",
     "convert_mha_to_gqa_attention",
+    "fit_collaborative_heads",
     "fit_gqa_heads",
     "fit_lu_heads",
     "group_heads",

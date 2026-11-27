@@ -28,15 +28,22 @@ from typing import Callable, Iterable
 import torch
 from torch import nn
 
+from lgma.baselines import CollaborativeAttention, GroupedQueryAttention
 from lgma.mha_conversion import (
     ConvertedLU,
     HeadWeights,
     SignedPivotLUAttention,
+    _build_collaborative_module,
+    _build_gqa_module,
     _build_lu_module,
     _linear_heads,
     _output_heads,
+    fit_collaborative_heads,
+    fit_gqa_heads,
     fit_lu_heads,
 )
+
+TARGETS = ("lu", "gqa", "collaborative")
 
 KINDS = ("vision", "text", "policy")
 
@@ -53,6 +60,8 @@ class AttentionSite:
     num_base_heads: int
     dropout: float
     window_size: int | None = None
+    target: str = "lu"  # lu | gqa | collaborative
+    rank: int | None = None  # collaborative shared Q/K width
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -220,9 +229,8 @@ def export_fast(model: nn.Module, dtype: torch.dtype | None = None, fold_queries
     ``True`` folds the metrics into full-width query weights (fewest kernels).
     """
     for module in model.modules():
-        if isinstance(module, (LUSelfAttention, LUWindowAttention, LUFlorenceAttention)) and not isinstance(
-            module.lu, FastLUAttention
-        ):
+        if (isinstance(module, (LUSelfAttention, LUWindowAttention, LUFlorenceAttention))
+                and getattr(module.lu, "metric_mode", None) == "lu"):  # baselines have no fast form
             module.lu = FastLUAttention(module.lu, dtype=dtype, fold_queries=fold_queries,
                                         kv_repeat=kv_repeat).eval()
     return model
@@ -266,8 +274,15 @@ def _classify(name: str, module: nn.Module) -> str | None:
 
 
 def find_attention_sites(model: nn.Module, heads_per_base: int = 4,
-                         kinds: Iterable[str] = KINDS) -> list[AttentionSite]:
-    """List convertible attention modules in dataflow order (vision, text, policy)."""
+                         kinds: Iterable[str] = KINDS, target: str = "lu") -> list[AttentionSite]:
+    """List convertible attention modules in dataflow order (vision, text, policy).
+
+    ``heads_per_base`` sets LU bases and GQA key/value groups per layer; the
+    collaborative shared width is ``bases * head_dim``, the same width as the
+    LU shared projections at that compression level.
+    """
+    if target not in TARGETS:
+        raise ValueError(f"target must be one of {TARGETS}")
     kinds = set(kinds)
     sites = []
     for name, module in model.named_modules():
@@ -284,10 +299,13 @@ def find_attention_sites(model: nn.Module, heads_per_base: int = 4,
             drop = getattr(module, "attn_drop", None)
             dropout = float(drop.p) if drop is not None else 0.0
             window = getattr(module, "window_size", None) if kind == "vision" else None
-        if heads % heads_per_base:
-            raise ValueError(f"{name}: {heads} heads not divisible by {heads_per_base}")
-        sites.append(AttentionSite(name, kind, d_model, heads, head_dim,
-                                   heads // heads_per_base, dropout, window))
+        # Layers with fewer heads than heads_per_base use a single base (maximum sharing).
+        per_base = min(heads_per_base, heads)
+        if heads % per_base:
+            raise ValueError(f"{name}: {heads} heads not divisible by {per_base}")
+        bases = heads // per_base
+        sites.append(AttentionSite(name, kind, d_model, heads, head_dim, bases, dropout, window,
+                                   target, bases * head_dim if target == "collaborative" else None))
     order = {kind: index for index, kind in enumerate(KINDS)}
     return sorted(sites, key=lambda site: order[site.kind])
 
@@ -310,13 +328,25 @@ def _wrap(site: AttentionSite, lu: nn.Module, source: nn.Module) -> nn.Module:
 
 
 def _empty_lu(site: AttentionSite, device, dtype) -> nn.Module:
+    """An uninitialised replacement of the site's target type (for loading)."""
     with torch.random.fork_rng(devices=[]):
-        lu = SignedPivotLUAttention(
-            d_model=site.d_model, num_heads=site.num_heads, head_dim=site.head_dim,
-            num_generators=0, dropout=site.dropout, bias=True, causal=False,
-            metric_mode="lu", num_base_heads=site.num_base_heads, value_transform="none",
-        )
-    return lu.to(device=device, dtype=dtype)
+        if site.target == "gqa":
+            module = GroupedQueryAttention(
+                d_model=site.d_model, num_heads=site.num_heads, head_dim=site.head_dim,
+                num_kv_heads=site.num_base_heads, dropout=site.dropout, causal=False, bias=True,
+            )
+        elif site.target == "collaborative":
+            module = CollaborativeAttention(
+                d_model=site.d_model, num_heads=site.num_heads, head_dim=site.head_dim,
+                dropout=site.dropout, bias=True, causal=False, base_dim=site.rank,
+            )
+        else:
+            module = SignedPivotLUAttention(
+                d_model=site.d_model, num_heads=site.num_heads, head_dim=site.head_dim,
+                num_generators=0, dropout=site.dropout, bias=True, causal=False,
+                metric_mode="lu", num_base_heads=site.num_base_heads, value_transform="none",
+            )
+    return module.to(device=device, dtype=dtype)
 
 
 def apply_lu_structure(model: nn.Module, sites: list[AttentionSite | dict]) -> nn.Module:
@@ -370,6 +400,7 @@ def convert_xvla(
     *,
     heads_per_base: int = 4,
     kinds: Iterable[str] = KINDS,
+    target: str = "lu",
     max_tokens: int = 131072,
     fit_device: str | torch.device | None = None,
     log: Callable[[str], None] = print,
@@ -383,9 +414,10 @@ def convert_xvla(
     receives from the already-converted earlier layers. Returns the model, the
     site specs for :func:`apply_lu_structure`, and per-layer reports.
     """
-    fit_options.setdefault("grouping", "contiguous")
-    fit_options.setdefault("max_core_condition", 100.0)
-    sites = find_attention_sites(model, heads_per_base, kinds)
+    if target == "lu":
+        fit_options.setdefault("grouping", "contiguous")
+        fit_options.setdefault("max_core_condition", 100.0)
+    sites = find_attention_sites(model, heads_per_base, kinds, target)
     reports = []
     was_training = model.training
     model.eval()
@@ -400,18 +432,28 @@ def convert_xvla(
                 handle.remove()
             inputs = capture.tokens()
             weights = _site_weights(site, source)
-            converted: ConvertedLU = fit_lu_heads(
-                weights, inputs, site.num_base_heads, fit_device=fit_device, **fit_options,
-            )
             parameter = next(source.parameters())
-            lu = _build_lu_module(
-                converted, d_model=site.d_model, num_heads=site.num_heads,
-                head_dim=site.head_dim, num_base_heads=site.num_base_heads,
-                dropout=site.dropout, causal=False, bias=True, signed_pivots=True,
-                device=parameter.device, dtype=parameter.dtype,
-            ).eval()
-            _set(model, site.path, _wrap(site, lu, source))
-            report = converted.report.to_dict()
+            shape = dict(d_model=site.d_model, num_heads=site.num_heads, head_dim=site.head_dim,
+                         dropout=site.dropout, causal=False, bias=True,
+                         device=parameter.device, dtype=parameter.dtype)
+            if target == "gqa":
+                fit = fit_gqa_heads(weights, inputs, site.num_base_heads, fit_device=fit_device,
+                                    ridge=fit_options.get("ridge", 1e-6))
+                module = _build_gqa_module(fit, num_kv_heads=site.num_base_heads, **shape)
+                report = {**fit["report"], "max_metric_condition": float("nan")}
+            elif target == "collaborative":
+                fit = fit_collaborative_heads(weights, inputs, site.rank, fit_device=fit_device,
+                                              **{k: v for k, v in fit_options.items() if k in ("iters", "tol", "ridge")})
+                module = _build_collaborative_module(fit, rank=site.rank, **shape)
+                report = {**fit["report"], "max_metric_condition": float("nan")}
+            else:
+                converted: ConvertedLU = fit_lu_heads(
+                    weights, inputs, site.num_base_heads, fit_device=fit_device, **fit_options,
+                )
+                module = _build_lu_module(converted, num_base_heads=site.num_base_heads,
+                                          signed_pivots=True, **shape)
+                report = converted.report.to_dict()
+            _set(model, site.path, _wrap(site, module.eval(), source))
             report.update(path=site.path, kind=site.kind, tokens=int(inputs.shape[0]),
                           tokens_seen=int(capture.seen))
             reports.append(report)

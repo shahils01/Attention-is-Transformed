@@ -1,0 +1,650 @@
+[
+ {
+  "module": "vlm.vision_tower.blocks.0.0.spatial_block.window_attn.fn",
+  "kind": "window",
+  "dim": 256,
+  "groups_or_heads": 8,
+  "width": 32,
+  "tokens": 262144,
+  "attention_params": 263168,
+  "bucket2": {
+   "q_energy_lost": 0.01456929505380819,
+   "k_energy_lost": 0.0074508331786322934,
+   "v_energy_lost": 0.05174508546410514,
+   "score_rel_error": 0.008039713492523748
+  },
+  "bucket4": {
+   "q_energy_lost": 0.022047852628759967,
+   "k_energy_lost": 0.009554802065876,
+   "v_energy_lost": 0.08329390724847585,
+   "score_rel_error": 0.00887587099868846
+  },
+  "bucket8": {
+   "q_energy_lost": 0.025492011981759877,
+   "k_energy_lost": 0.011230924679358267,
+   "v_energy_lost": 0.10448525735759995,
+   "score_rel_error": 0.00884558316508933
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.0.0.channel_block.channel_attn.fn",
+  "kind": "channel",
+  "dim": 256,
+  "groups_or_heads": 8,
+  "width": 32,
+  "tokens": 262144,
+  "attention_params": 263168,
+  "bucket2": {
+   "q_energy_lost": 0.07446264428755078,
+   "k_energy_lost": 0.050038262397229694,
+   "v_energy_lost": 0.04730090037271936,
+   "score_rel_error": 0.12422532200361727
+  },
+  "bucket4": {
+   "q_energy_lost": 0.14802747013376916,
+   "k_energy_lost": 0.09345594821291398,
+   "v_energy_lost": 0.08467687736158713,
+   "score_rel_error": 0.15951860082457842
+  },
+  "bucket8": {
+   "q_energy_lost": 0.2002205909726038,
+   "k_energy_lost": 0.12204946943479356,
+   "v_energy_lost": 0.10443219748454768,
+   "score_rel_error": 0.16733211742367204
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.1.0.spatial_block.window_attn.fn",
+  "kind": "window",
+  "dim": 512,
+  "groups_or_heads": 16,
+  "width": 32,
+  "tokens": 200704,
+  "attention_params": 1050624,
+  "bucket2": {
+   "q_energy_lost": 0.05767925395065285,
+   "k_energy_lost": 0.041960972595442,
+   "v_energy_lost": 0.12004553167643447,
+   "score_rel_error": 0.03640713275914635
+  },
+  "bucket4": {
+   "q_energy_lost": 0.1022449863068641,
+   "k_energy_lost": 0.042507894062441376,
+   "v_energy_lost": 0.21309319208981303,
+   "score_rel_error": 0.023681200169644902
+  },
+  "bucket8": {
+   "q_energy_lost": 0.12778615110420427,
+   "k_energy_lost": 0.04887409997861436,
+   "v_energy_lost": 0.268891895011106,
+   "score_rel_error": 0.02141093703783047
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.1.0.channel_block.channel_attn.fn",
+  "kind": "channel",
+  "dim": 512,
+  "groups_or_heads": 16,
+  "width": 32,
+  "tokens": 200704,
+  "attention_params": 1050624,
+  "bucket2": {
+   "q_energy_lost": 0.12230692095769169,
+   "k_energy_lost": 0.09624472975976198,
+   "v_energy_lost": 0.0820103456767655,
+   "score_rel_error": 0.19547999558525972
+  },
+  "bucket4": {
+   "q_energy_lost": 0.22700534424834007,
+   "k_energy_lost": 0.17895167159739092,
+   "v_energy_lost": 0.15239200598899535,
+   "score_rel_error": 0.24528115051126442
+  },
+  "bucket8": {
+   "q_energy_lost": 0.2932109112815019,
+   "k_energy_lost": 0.23206690203514874,
+   "v_energy_lost": 0.19446387304768037,
+   "score_rel_error": 0.25655355746403324
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.0.spatial_block.window_attn.fn",
+  "kind": "window",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.0013440464276431585,
+   "k_energy_lost": 0.0014660968340630964,
+   "v_energy_lost": 0.05724426004921044,
+   "score_rel_error": 0.01248507296151029
+  },
+  "bucket4": {
+   "q_energy_lost": 0.016438385380570242,
+   "k_energy_lost": 0.019214569166076806,
+   "v_energy_lost": 0.13543875224964133,
+   "score_rel_error": 0.03231549163687435
+  },
+  "bucket8": {
+   "q_energy_lost": 0.046212149130893,
+   "k_energy_lost": 0.0581630268296191,
+   "v_energy_lost": 0.19611703358360913,
+   "score_rel_error": 0.04874207834498492
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.0.channel_block.channel_attn.fn",
+  "kind": "channel",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.10668797303034602,
+   "k_energy_lost": 0.09086801628604335,
+   "v_energy_lost": 0.06849083347673321,
+   "score_rel_error": 0.1515504807925786
+  },
+  "bucket4": {
+   "q_energy_lost": 0.1987642340157087,
+   "k_energy_lost": 0.17020082208725526,
+   "v_energy_lost": 0.12185891619359045,
+   "score_rel_error": 0.19981870392278045
+  },
+  "bucket8": {
+   "q_energy_lost": 0.2628056845114781,
+   "k_energy_lost": 0.22437542528112103,
+   "v_energy_lost": 0.15991630314490093,
+   "score_rel_error": 0.2223168637813635
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.1.spatial_block.window_attn.fn",
+  "kind": "window",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.049743399496121506,
+   "k_energy_lost": 0.03865160162732035,
+   "v_energy_lost": 0.10988995992613922,
+   "score_rel_error": 0.06861823192325636
+  },
+  "bucket4": {
+   "q_energy_lost": 0.13026802163857815,
+   "k_energy_lost": 0.09851981806740256,
+   "v_energy_lost": 0.22737267732136734,
+   "score_rel_error": 0.08030958264623528
+  },
+  "bucket8": {
+   "q_energy_lost": 0.18771403742927376,
+   "k_energy_lost": 0.1370051986069515,
+   "v_energy_lost": 0.30494571665114856,
+   "score_rel_error": 0.07441365298592272
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.1.channel_block.channel_attn.fn",
+  "kind": "channel",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.15814698630606505,
+   "k_energy_lost": 0.1245809831532605,
+   "v_energy_lost": 0.10027375369560465,
+   "score_rel_error": 0.28310764553662837
+  },
+  "bucket4": {
+   "q_energy_lost": 0.29053279187361725,
+   "k_energy_lost": 0.23202514682218528,
+   "v_energy_lost": 0.18295004989416921,
+   "score_rel_error": 0.35775933335134347
+  },
+  "bucket8": {
+   "q_energy_lost": 0.38029696980940375,
+   "k_energy_lost": 0.3057797450524047,
+   "v_energy_lost": 0.23678630914382137,
+   "score_rel_error": 0.3864879485806747
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.2.spatial_block.window_attn.fn",
+  "kind": "window",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.05844014749755723,
+   "k_energy_lost": 0.05955568683235303,
+   "v_energy_lost": 0.14461214705020994,
+   "score_rel_error": 0.08904789321306218
+  },
+  "bucket4": {
+   "q_energy_lost": 0.1448495623900732,
+   "k_energy_lost": 0.15084548973898693,
+   "v_energy_lost": 0.28488708663272644,
+   "score_rel_error": 0.12539208653099373
+  },
+  "bucket8": {
+   "q_energy_lost": 0.21057662826429194,
+   "k_energy_lost": 0.22026757024888954,
+   "v_energy_lost": 0.3887394529471777,
+   "score_rel_error": 0.13056500150298828
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.2.channel_block.channel_attn.fn",
+  "kind": "channel",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.17406119153817207,
+   "k_energy_lost": 0.14199248405824094,
+   "v_energy_lost": 0.11491458328469123,
+   "score_rel_error": 0.32617910686261153
+  },
+  "bucket4": {
+   "q_energy_lost": 0.30796947025960075,
+   "k_energy_lost": 0.2639330392347017,
+   "v_energy_lost": 0.2166408660509287,
+   "score_rel_error": 0.40269022375247027
+  },
+  "bucket8": {
+   "q_energy_lost": 0.3905426407592714,
+   "k_energy_lost": 0.347082212030168,
+   "v_energy_lost": 0.29100595897141457,
+   "score_rel_error": 0.4290805080264941
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.3.spatial_block.window_attn.fn",
+  "kind": "window",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.08446333611152687,
+   "k_energy_lost": 0.0737736207087353,
+   "v_energy_lost": 0.1798735457228616,
+   "score_rel_error": 0.08421619486248746
+  },
+  "bucket4": {
+   "q_energy_lost": 0.16427636359099934,
+   "k_energy_lost": 0.145807062712504,
+   "v_energy_lost": 0.32608171942270786,
+   "score_rel_error": 0.10705844742535532
+  },
+  "bucket8": {
+   "q_energy_lost": 0.21132515324405451,
+   "k_energy_lost": 0.18435772272522638,
+   "v_energy_lost": 0.4115118698430867,
+   "score_rel_error": 0.10423702159661613
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.3.channel_block.channel_attn.fn",
+  "kind": "channel",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.17503011445869956,
+   "k_energy_lost": 0.1437343405623219,
+   "v_energy_lost": 0.11075038726526867,
+   "score_rel_error": 0.2825913055995086
+  },
+  "bucket4": {
+   "q_energy_lost": 0.3037245239207907,
+   "k_energy_lost": 0.2599882138753604,
+   "v_energy_lost": 0.20462736581415844,
+   "score_rel_error": 0.3433863171263567
+  },
+  "bucket8": {
+   "q_energy_lost": 0.38168786272948085,
+   "k_energy_lost": 0.33448453617800544,
+   "v_energy_lost": 0.2675971496907621,
+   "score_rel_error": 0.35680300824905936
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.4.spatial_block.window_attn.fn",
+  "kind": "window",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.0750307612621322,
+   "k_energy_lost": 0.05471191430485031,
+   "v_energy_lost": 0.15546459613806576,
+   "score_rel_error": 0.05006499680287394
+  },
+  "bucket4": {
+   "q_energy_lost": 0.13624581530490049,
+   "k_energy_lost": 0.09557875819148486,
+   "v_energy_lost": 0.2675838382815168,
+   "score_rel_error": 0.058353224143039145
+  },
+  "bucket8": {
+   "q_energy_lost": 0.17220659938370173,
+   "k_energy_lost": 0.11784678799311901,
+   "v_energy_lost": 0.3390815844597501,
+   "score_rel_error": 0.05896577357691741
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.4.channel_block.channel_attn.fn",
+  "kind": "channel",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.17340256829940603,
+   "k_energy_lost": 0.1410554228903624,
+   "v_energy_lost": 0.10301922368464889,
+   "score_rel_error": 0.24849262425405488
+  },
+  "bucket4": {
+   "q_energy_lost": 0.29666954007509483,
+   "k_energy_lost": 0.2516675663978175,
+   "v_energy_lost": 0.18537005561326336,
+   "score_rel_error": 0.30485255410240464
+  },
+  "bucket8": {
+   "q_energy_lost": 0.37235936434172123,
+   "k_energy_lost": 0.3248317661620869,
+   "v_energy_lost": 0.24415038798896901,
+   "score_rel_error": 0.3197738123349251
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.5.spatial_block.window_attn.fn",
+  "kind": "window",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.07029513278979638,
+   "k_energy_lost": 0.04422078273717657,
+   "v_energy_lost": 0.15022453574397437,
+   "score_rel_error": 0.03827511526892285
+  },
+  "bucket4": {
+   "q_energy_lost": 0.12019504997811678,
+   "k_energy_lost": 0.06736487658530044,
+   "v_energy_lost": 0.2545831014073695,
+   "score_rel_error": 0.038088296782841334
+  },
+  "bucket8": {
+   "q_energy_lost": 0.15062160913940084,
+   "k_energy_lost": 0.07525229260967825,
+   "v_energy_lost": 0.3135123621140725,
+   "score_rel_error": 0.03471255486272285
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.5.channel_block.channel_attn.fn",
+  "kind": "channel",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.17459477609215318,
+   "k_energy_lost": 0.13333109878184918,
+   "v_energy_lost": 0.09036420222592212,
+   "score_rel_error": 0.2403114279336743
+  },
+  "bucket4": {
+   "q_energy_lost": 0.2950331622228589,
+   "k_energy_lost": 0.2376842016633786,
+   "v_energy_lost": 0.15961761888809478,
+   "score_rel_error": 0.2965592048876924
+  },
+  "bucket8": {
+   "q_energy_lost": 0.3669786709197068,
+   "k_energy_lost": 0.30177332436854754,
+   "v_energy_lost": 0.20371479058505645,
+   "score_rel_error": 0.3090321955539773
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.6.spatial_block.window_attn.fn",
+  "kind": "window",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.06314371584667013,
+   "k_energy_lost": 0.02987467392100386,
+   "v_energy_lost": 0.1586769113039319,
+   "score_rel_error": 0.023290272653586543
+  },
+  "bucket4": {
+   "q_energy_lost": 0.10622298048517757,
+   "k_energy_lost": 0.04922313018377071,
+   "v_energy_lost": 0.26668067016079633,
+   "score_rel_error": 0.026380588663630335
+  },
+  "bucket8": {
+   "q_energy_lost": 0.1307586768929453,
+   "k_energy_lost": 0.05862233310502846,
+   "v_energy_lost": 0.3258425536249277,
+   "score_rel_error": 0.026031928248864494
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.6.channel_block.channel_attn.fn",
+  "kind": "channel",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.17356470543838726,
+   "k_energy_lost": 0.12718671975625434,
+   "v_energy_lost": 0.07911535801365638,
+   "score_rel_error": 0.23193995067016437
+  },
+  "bucket4": {
+   "q_energy_lost": 0.29151143313418415,
+   "k_energy_lost": 0.225036527084602,
+   "v_energy_lost": 0.13475534785746157,
+   "score_rel_error": 0.27959449216113175
+  },
+  "bucket8": {
+   "q_energy_lost": 0.3602633605011571,
+   "k_energy_lost": 0.28661902522627936,
+   "v_energy_lost": 0.1699943874607827,
+   "score_rel_error": 0.28609927360587983
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.7.spatial_block.window_attn.fn",
+  "kind": "window",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.05358424408058585,
+   "k_energy_lost": 0.025890067995416724,
+   "v_energy_lost": 0.17283541093513738,
+   "score_rel_error": 0.01664083553458147
+  },
+  "bucket4": {
+   "q_energy_lost": 0.0913738293934278,
+   "k_energy_lost": 0.040153686776950415,
+   "v_energy_lost": 0.2871617330515423,
+   "score_rel_error": 0.019038052260690955
+  },
+  "bucket8": {
+   "q_energy_lost": 0.11349715644480088,
+   "k_energy_lost": 0.04855641459423593,
+   "v_energy_lost": 0.3530517447273173,
+   "score_rel_error": 0.019476836581702146
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.7.channel_block.channel_attn.fn",
+  "kind": "channel",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.16481964299995555,
+   "k_energy_lost": 0.12715726968897056,
+   "v_energy_lost": 0.09070615699446274,
+   "score_rel_error": 0.1963345030364638
+  },
+  "bucket4": {
+   "q_energy_lost": 0.27373266159529486,
+   "k_energy_lost": 0.22032162637479935,
+   "v_energy_lost": 0.1510343629422103,
+   "score_rel_error": 0.23170092280432258
+  },
+  "bucket8": {
+   "q_energy_lost": 0.3363266673366596,
+   "k_energy_lost": 0.2780075102463977,
+   "v_energy_lost": 0.18691328712113076,
+   "score_rel_error": 0.23587861220196485
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.8.spatial_block.window_attn.fn",
+  "kind": "window",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.04804394068927293,
+   "k_energy_lost": 0.025020861386310538,
+   "v_energy_lost": 0.1847670554195795,
+   "score_rel_error": 0.013550302763472064
+  },
+  "bucket4": {
+   "q_energy_lost": 0.08053117993518207,
+   "k_energy_lost": 0.0385945052454372,
+   "v_energy_lost": 0.30875444738702473,
+   "score_rel_error": 0.015745543440942825
+  },
+  "bucket8": {
+   "q_energy_lost": 0.09985504975785303,
+   "k_energy_lost": 0.045959310243401524,
+   "v_energy_lost": 0.37886042153309835,
+   "score_rel_error": 0.016215050611807585
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.2.8.channel_block.channel_attn.fn",
+  "kind": "channel",
+  "dim": 1024,
+  "groups_or_heads": 32,
+  "width": 32,
+  "tokens": 50176,
+  "attention_params": 4198400,
+  "bucket2": {
+   "q_energy_lost": 0.16208594189918313,
+   "k_energy_lost": 0.12073747393010828,
+   "v_energy_lost": 0.1056377479631225,
+   "score_rel_error": 0.15942871538634784
+  },
+  "bucket4": {
+   "q_energy_lost": 0.2710491302726187,
+   "k_energy_lost": 0.20333776764453593,
+   "v_energy_lost": 0.17540579981061005,
+   "score_rel_error": 0.18440298575811118
+  },
+  "bucket8": {
+   "q_energy_lost": 0.3329540298650625,
+   "k_energy_lost": 0.2536709763248519,
+   "v_energy_lost": 0.21636508774397484,
+   "score_rel_error": 0.18783009913155635
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.3.0.spatial_block.window_attn.fn",
+  "kind": "window",
+  "dim": 2048,
+  "groups_or_heads": 64,
+  "width": 32,
+  "tokens": 12544,
+  "attention_params": 16785408,
+  "bucket2": {
+   "q_energy_lost": 0.07160259007915627,
+   "k_energy_lost": 0.042289548981459577,
+   "v_energy_lost": 0.17007956528284854,
+   "score_rel_error": 0.029883024718989945
+  },
+  "bucket4": {
+   "q_energy_lost": 0.12861613794915852,
+   "k_energy_lost": 0.07386268128828272,
+   "v_energy_lost": 0.2890581519860702,
+   "score_rel_error": 0.0359367892513778
+  },
+  "bucket8": {
+   "q_energy_lost": 0.16377765266638072,
+   "k_energy_lost": 0.0915210248753657,
+   "v_energy_lost": 0.3599718500742714,
+   "score_rel_error": 0.03675801761783199
+  }
+ },
+ {
+  "module": "vlm.vision_tower.blocks.3.0.channel_block.channel_attn.fn",
+  "kind": "channel",
+  "dim": 2048,
+  "groups_or_heads": 64,
+  "width": 32,
+  "tokens": 12544,
+  "attention_params": 16785408,
+  "bucket2": {
+   "q_energy_lost": 0.15378905520833683,
+   "k_energy_lost": 0.13835934535177638,
+   "v_energy_lost": 0.1317292546270754,
+   "score_rel_error": 0.18907871472272167
+  },
+  "bucket4": {
+   "q_energy_lost": 0.2572537671880326,
+   "k_energy_lost": 0.2327888616443439,
+   "v_energy_lost": 0.2202017517080963,
+   "score_rel_error": 0.22541384073341053
+  },
+  "bucket8": {
+   "q_energy_lost": 0.31725479880571344,
+   "k_energy_lost": 0.28775544604197767,
+   "v_energy_lost": 0.2716319949176602,
+   "score_rel_error": 0.23074043755066187
+  }
+ }
+]
