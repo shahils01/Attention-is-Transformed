@@ -58,10 +58,26 @@ All 50 tasks, 20 episodes each; ± is 1 SE paired by scene. Jobs 21972917–2197
 - The recipe itself costs the original 5.8 points, so no fine-tuned model beats distillation healing (LU 4/b at 65.8).
 - The untouched original already predicts the expert actions to 1.12% with task-name instructions, so it was trained on this data with that phrasing. The official X-VLA evaluation client also sends the task name.
 
-Recipe checks on the original, queued 2026-11-29 (fine-tune jobs 21975523–21975525, evaluations 21975527–21975532, all evaluated with the task-name instruction):
-- `rt2_ft_orig_lr5e6_text`: RoboTwin's written instructions in place of the task name.
-- `rt2_ft_orig_lr5e6_mixed`: task name for half of the samples, written instruction for the rest.
-- `rt2_ft_orig_lr1e6`: task names at lr 1e-6.
+### Recipe checks on the original (seed 1, same 1,000 scenes)
+
+Three more fine-tunes of the original, each changing one thing from the recipe above. All are evaluated with the task-name instruction, as the official client does. Fine-tune jobs 21975523–21975525, evaluations 21975527–21975532.
+
+| Fine-tune of the original | Held-out error, task name (step 0 → 4000) | Held-out error, written instruction | Success | Diff vs untouched original | Diff vs fine-tuned original |
+|---|---|---|---|---|---|
+| Task names, lr 5e-6 (recipe above) | 1.12% → 0.94% | — | 62.1 | −5.8 ± 1.2 | — |
+| Written instructions, lr 5e-6 (`rt2_ft_orig_lr5e6_text`) | 1.12% → 1.06% | 3.53% → 1.33% | 63.4 | −4.5 ± 1.2 | +1.3 ± 1.3 |
+| Half task name, half written (`rt2_ft_orig_lr5e6_mixed`) | 1.12% → 0.94% | 3.53% → 1.57% | 63.0 | −4.9 ± 1.2 | +0.9 ± 1.3 |
+| Task names, lr 1e-6 (`rt2_ft_orig_lr1e6`) | 1.12% → 0.93% | 3.53% → 3.37% | 63.1 | −4.8 ± 1.3 | +1.0 ± 1.2 |
+
+- No recipe recovers the untouched original: all three land within 1.3 points of the first recipe and 4.5 to 4.9 points below the original.
+- Instruction wording is not the cause. Training on written instructions changes success by +1.3 ± 1.3.
+- The untouched original is three times worse on written instructions (3.53% against 1.12%), so it was trained with task names.
+- The loss does not shrink with the learning rate: lr 1e-6 loses as much as lr 5e-6. The loss is also spread over many tasks, not a few.
+
+Every model evaluated at seed 1 other than the untouched original scores 62.1 to 65.8, so the comparison rests on one reference run (67.9; the same checkpoint scores 64.6 on the seed-0 scenes). Two controls test that run, queued 2026-11-29 on the same scenes:
+- `rt2_xvla_original_rep2` (jobs 21978866, 21978868): the untouched original evaluated a second time.
+- `rt2_ft_orig_steps0` (jobs 21978865, 21978867): the untouched weights saved in the fine-tuned checkpoint format by `checkpoint_diff.py` and served the way the fine-tuned models are.
+- `checkpoint_diff.py` (CPU job 21978864) also lists what fine-tuning changed in each checkpoint besides the optimized weights.
 
 Files: `expert_finetune/` (script, job scripts, per-model fine-tuning JSON) and `summary_expert_finetune.json` (`analyze.py` output including these models).
 
