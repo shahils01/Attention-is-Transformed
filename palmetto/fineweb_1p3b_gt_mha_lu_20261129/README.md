@@ -1,0 +1,45 @@
+# FineWeb-Edu 1.3B: LU GT-MHA on Palmetto
+
+LU GT-MHA arm of the 1.3B FineWeb-Edu comparison (24 layers, width 2048, 16 heads of 128, context 2048, GPT-2 BPE), run on Palmetto because DeltaAI nodes were hard to get.
+
+## What is matched to the MHA baseline
+
+The MHA baseline is DeltaAI run `fineweb_1p3b_mha_30b_seed0_gh200x4_20261107` (source snapshot `source_5b31a37282068adc`).
+
+- **Trainer.** This snapshot (`source_afb9e77d903786d7`) extends Palmetto snapshot `source_6e94ff004ccc32c4`, which is the MHA snapshot plus the GQA, MLA and Talking-Heads arms. The MHA and GQA code paths are byte-identical to that parent.
+- **Data.** Same frozen dataset, fingerprint `07c49c4c…f1d46e`, at `/scratch/shahils/lgma_data/fineweb_edu_gpt2_30b_20261106_v1/export`.
+- **Training settings.** The `training` and `data` config sections equal the MHA baseline's except the data path: 4 GPUs, micro-batch 4, gradient accumulation 16 (256 sequences, 524,288 targets per update), lr 3e-4 to 3e-5 cosine over 30B targets, 300M-target warmup, BF16, seed 0.
+- **Endpoint.** 38,147 updates (20B targets) of the 30B schedule, as the GQA and MLA arms.
+- **Hardware differs.** MHA ran on 4 GH200 (ARM, torch 2.8.0+cu129); this run uses 4 H200 (x86, torch 2.8.0+cu126).
+
+## Model
+
+`attention_type: gt_mha_lu`: 4 bases of 4 heads. Each base shares its query, key and value projections (width 128), keeps one head as an identity anchor, and gives the other three an LU map. There is no value transform, so the KV cache equals GQA with 4 KV heads. LU factors start near the identity (scale 0.02), as in the TinyStories LU protocol.
+
+| | Total parameters | Attention parameters |
+|---|---|---|
+| MHA | 1,315,526,656 | 402,653,184 |
+| GQA, 4 KV heads | 1,164,531,712 | 251,658,240 |
+| LU GT-MHA, 4 bases | 1,093,752,832 | 180,879,360 |
+
+## Files
+
+Only the files this port adds or changes are here; `source_manifest.json` lists the SHA-256 of every file of the executed snapshot.
+
+- `changes_from_parent_snapshot.diff`: the edits to `src/lgma/pretraining.py` and `experiments/pretrain_fineweb.py`.
+- `src/lgma/pretraining.py`, `experiments/pretrain_fineweb.py`: the edited files in full.
+- The snapshot's `src/lgma/lu_attention.py` and `src/lgma/lu_kernel.py` are byte copies of this repo's `src/lgma/attention.py` and `src/lgma/lu_kernel.py` at commit d41fa5d.
+- `tests/test_pretraining_lu.py`: LU tests (per-head reference forward and gradients, initialization, parameter count, causality and cache, trainer resume and DDP contract).
+- `config/gt_mha_lu_seed0.json`, `launch/`: config, Slurm launchers, and the CPU, GPU and launch-identity gates.
+
+## Jobs
+
+Task directory: `/scratch/shahils/lgma_jobs/fineweb_1p3b_gt_mha_lu_20b_h200x4_20261129`. Run directory: `/scratch/shahils/lgma_runs/fineweb_1p3b_gt_mha_lu_c4_seed0_h200x4_20b_20261129`.
+
+| Job | What | Result |
+|---|---|---|
+| 21974925 | CPU gate (`launch/cpu_tests.slurm`) | Passed: 42 tests, parameter count 1,093,752,832 |
+| 21974926 | 4×H200 preflight (`train.slurm` with `PREFLIGHT_ONLY=1`) | Pending when this was written |
+| 21975533 | Seed 0 training (`train.slurm`), starts after the preflight passes | Pending when this was written |
+
+The training job checkpoints every 1,000 updates and resubmits itself from the last checkpoint if its allocation ends or is preempted.

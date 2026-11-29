@@ -1,0 +1,15 @@
+{
+  "adaptation": "Adds attention_type gt_mha_lu (fixed-base LU GT-MHA, 4 bases x 4 heads, identity anchor, near-identity LU maps, no value transform) by swapping block.attn after MHA construction, as the MLA and Talking-Heads arms do. MHA, GQA, MLA, Talking-Heads and old GT-MHA code paths, the training loop, optimizer, schedule, sampler, evaluation, initializer for shared parameters, precision and batch layout are unchanged from parent snapshot source_6e94ff004ccc32c4. Only edits there: pretraining.py (gt_mha_lu construction, name-seeded LU-factor init, validation, manifest fields) and pretrain_fineweb.py (admit lu_init_scale and fuse_lu_queries). New files: src/lgma/lu_attention.py and src/lgma/lu_kernel.py (byte copies of the LU attention and fused LU query kernel used by the TinyStories LU protocol), tests/test_pretraining_lu.py, config/gt_mha_lu_seed0.json, LU launch scripts.",
+  "endpoint": "20B targets (38147 updates) of the 30B-target schedule, as the MLA/GQA arms",
+  "initialization": "fresh random seed 0; shared parameters by name-specific CPU normal streams (as MHA); LU strict triangles N(0,(0.02/sqrt(128))^2), log-pivots N(0,0.02^2), also name-seeded",
+  "lu_source_files": {
+    "src/lgma/lu_attention.py": "src/lgma/attention.py",
+    "src/lgma/lu_kernel.py": "src/lgma/lu_kernel.py"
+  },
+  "lu_source_revision": "d41fa5d4b06bbc12d35e51523b00dc692eef2da9",
+  "matched_to_mha_baseline": "training and data sections identical to source_5b31a37282068adc/config/mha_seed0.json except data.root; world_size 4, micro batch 4, grad accumulation 16",
+  "parent_mha_snapshot": "source_5b31a37282068adc",
+  "parent_snapshot": "source_6e94ff004ccc32c4",
+  "prepared_at": "2026-11-29T07:25:31.425307+00:00",
+  "runtime_difference": "MHA baseline: DeltaAI GH200 ARM torch2.8.0+cu129; this run: Palmetto H200 x86 Python3.10.19 torch2.8.0+cu126; same BF16 and TF32=false"
+}

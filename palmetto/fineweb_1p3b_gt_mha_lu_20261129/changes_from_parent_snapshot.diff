@@ -1,0 +1,106 @@
+--- source_6e94ff004ccc32c4/src/lgma/pretraining.py	2026-11-17 06:45:29
++++ lu_src/src/lgma/pretraining.py	2026-11-29 02:22:24
+@@ -28,6 +28,7 @@
+     talking_heads_backend="triton", talking_heads_init="glorot_uniform",
+     kv_lora_rank=512, q_lora_rank=None, qk_nope_head_dim=128, qk_rope_head_dim=64,
+     v_head_dim=128, rope_theta=10000.0, rms_norm_eps=1e-6,
++    lu_init_scale=0.02, fuse_lu_queries=True,
+     theta_init="balanced_simplex", theta_init_scale=4.0,
+     generator_init_scale=0.02, generator_type="full", generator_mixing="softmax",
+     stabilize_generators=False, normalize_generators=False,
+@@ -46,10 +47,11 @@
+     def __init__(self, config: dict) -> None:
+         constructor = {k: v for k, v in config.items() if k not in {
+             "seed", "activation_checkpointing", "loss_chunk_size", "ffn_dim", "talking_heads_backend", "talking_heads_init", "kv_lora_rank", "q_lora_rank",
+-            "qk_nope_head_dim", "qk_rope_head_dim", "v_head_dim", "rope_theta", "rms_norm_eps"}}
++            "qk_nope_head_dim", "qk_rope_head_dim", "v_head_dim", "rope_theta", "rms_norm_eps",
++            "lu_init_scale", "fuse_lu_queries"}}
+         for canonical, legacy in (("n_layers", "num_layers"), ("n_heads", "num_heads"), ("max_seq_len", "context_length")):
+             constructor[legacy] = constructor.pop(canonical)
+-        if config["attention_type"] in {"talking_heads", "mla"}:
++        if config["attention_type"] in {"talking_heads", "mla", "gt_mha_lu"}:
+             constructor["attention_type"]="mha"
+         super().__init__(**constructor)
+         if config["attention_type"]=="talking_heads":
+@@ -66,6 +68,19 @@
+                 block.attn = MultiheadLatentAttention(config["d_model"], config["n_heads"], config["head_dim"],
+                     dropout=config["dropout"], **{k:config[k] for k in (
+                     "kv_lora_rank", "q_lora_rank", "qk_nope_head_dim", "qk_rope_head_dim", "v_head_dim", "rope_theta", "rms_norm_eps")})
++        if config["attention_type"] == "gt_mha_lu":
++            # Fixed-base LU GT-MHA, exactly as in the TinyStories LU protocol:
++            # shared Q/K/V per base, identity anchor, near-identity LU maps for the
++            # other heads of each base, no value transform (heads of a base share V).
++            from lgma.lu_attention import LieGeneratedMetricAttention as LUAttention
++            for block in self.blocks:
++                block.attn = LUAttention(
++                    d_model=config["d_model"], num_heads=config["n_heads"], head_dim=config["head_dim"],
++                    num_generators=0, dropout=config["dropout"], causal=True,
++                    base_dim=config["head_dim"], value_dim=config["head_dim"], metric_mode="lu",
++                    value_transform="none", num_base_heads=config["num_base_heads"],
++                    logit_scale_mode="sqrt_dim", learn_head_temperature=False, sdpa_gqa_mode="native",
++                    lu_init_scale=config["lu_init_scale"], fuse_lu_queries=config["fuse_lu_queries"])
+         if config["ffn_dim"] != 4 * config["d_model"]:
+             for block in self.blocks:
+                 block.mlp[0] = nn.Linear(config["d_model"], config["ffn_dim"])
+@@ -89,6 +104,20 @@
+                         module.bias.zero_()
+         # Generator banks and head coordinates are direct Parameters, never
+         # touched by the ordinary Linear/Embedding initialization above.
++        if config["attention_type"] == "gt_mha_lu":
++            # LU factors get name-specific CPU streams too, with the TinyStories LU
++            # recipe: strict triangles ~ N(0, (scale/sqrt(d_h))^2), log-pivots ~ N(0, scale^2).
++            with torch.no_grad():
++                for index, block in enumerate(self.blocks):
++                    attention = block.attn
++                    if attention.generated_heads_per_base == 1:
++                        continue
++                    for field, std in (("lu_lower", config["lu_init_scale"] / math.sqrt(attention.base_dim)),
++                                       ("lu_upper", config["lu_init_scale"] / math.sqrt(attention.base_dim)),
++                                       ("lu_log_diag", config["lu_init_scale"])):
++                        generator = torch.Generator(device="cpu")
++                        generator.manual_seed(_name_seed(config["seed"], f"blocks.{index}.attn.{field}"))
++                        getattr(attention, field).normal_(std=std, generator=generator)
+ 
+     def forward(self, input_ids: torch.Tensor, labels: torch.Tensor | None = None):
+         if input_ids.ndim != 2 or not 0 < input_ids.shape[1] <= self.context_length:
+@@ -144,8 +173,17 @@
+             raise ValueError(f"{key} must be a positive integer")
+     if config["d_model"] != config["n_heads"] * config["head_dim"]:
+         raise ValueError("d_model must equal num_heads * head_dim")
+-    if config["attention_type"] not in {"mha", "gqa", "gt_mha_residual", "talking_heads", "mla"}:
+-        raise ValueError("pretraining supports mha, gqa and gt_mha_residual")
++    if config["attention_type"] not in {"mha", "gqa", "gt_mha_residual", "talking_heads", "mla", "gt_mha_lu"}:
++        raise ValueError("pretraining supports mha, gqa, gt_mha_residual and gt_mha_lu")
++    if config["attention_type"] == "gt_mha_lu":
++        bases = config["num_base_heads"]
++        if type(bases) is not int or bases <= 0 or config["n_heads"] % bases:
++            raise ValueError("gt_mha_lu requires a positive num_base_heads dividing n_heads")
++        scale = config["lu_init_scale"]
++        if isinstance(scale, bool) or not isinstance(scale, (int, float)) or not math.isfinite(scale) or scale < 0:
++            raise ValueError("lu_init_scale must be finite and non-negative")
++        if type(config["fuse_lu_queries"]) is not bool:
++            raise ValueError("fuse_lu_queries must be boolean")
+     if config["attention_type"]=="talking_heads":
+         if config["n_heads"]!=16 or config["dropout"]!=0 or config["talking_heads_init"]!="glorot_uniform":
+             raise ValueError("Talking-Heads baseline requires 16 heads, no dropout, Glorot mixing")
+@@ -175,7 +213,7 @@
+     if hasattr(model, "module"):
+         model = model.module
+     layers = []
+-    fields = ("kv_lora_rank", "q_lora_rank", "qk_nope_head_dim", "qk_rope_head_dim", "qk_head_dim", "v_head_dim", "rope_theta", "rms_norm_eps", "scale", "cache_scalars_per_token", "mixing_init", "optimized_backend", "d_model", "num_heads", "head_dim", "num_kv_heads", "kv_dim", "num_base_heads", "num_value_base_heads",
++    fields = ("generated_heads_per_base", "lu_init_scale", "fuse_lu_queries", "sdpa_gqa_mode", "kv_lora_rank", "q_lora_rank", "qk_nope_head_dim", "qk_rope_head_dim", "qk_head_dim", "v_head_dim", "rope_theta", "rms_norm_eps", "scale", "cache_scalars_per_token", "mixing_init", "optimized_backend", "d_model", "num_heads", "head_dim", "num_kv_heads", "kv_dim", "num_base_heads", "num_value_base_heads",
+               "num_generators", "base_dim", "value_dim", "generator_type", "generator_mixing",
+               "theta_init", "theta_init_scale", "generator_init_scale", "stabilize_generators",
+               "normalize_generators", "metric_mode", "metric_beta", "value_beta",
+--- source_6e94ff004ccc32c4/experiments/pretrain_fineweb.py	2026-11-17 06:46:04
++++ lu_src/experiments/pretrain_fineweb.py	2026-11-29 02:22:17
+@@ -50,7 +50,8 @@
+ MODEL_EXTRA = {"kv_lora_rank", "q_lora_rank", "qk_nope_head_dim", "qk_rope_head_dim", "v_head_dim", "rope_theta", "rms_norm_eps", "theta_init", "theta_init_scale", "generator_init_scale", "num_base_heads",
+                "talking_heads_backend", "talking_heads_init", "num_generators", "generator_type", "generator_mixing", "value_transform",
+                "metric_beta", "value_beta", "stabilize_generators", "normalize_generators",
+-               "logit_scale_mode", "learn_head_temperature", "head_dim", "num_kv_heads"}
++               "logit_scale_mode", "learn_head_temperature", "head_dim", "num_kv_heads",
++               "lu_init_scale", "fuse_lu_queries"}
+ 
+ 
+ def load_config(path):

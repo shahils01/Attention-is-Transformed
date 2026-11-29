@@ -19,7 +19,19 @@ MODELS = {  # name -> {seed: glob of eval dirs relative to ROOT}
     "lu_h4_lr2e-5": {0: "xvla_lu/robotwin_evals/rt2_lu_h4_k100_distill_xvla_[ab]"},
     "lu_h4_lr5e-6": {0: "xvla_lu/robotwin_evals/rt2_lu_h4_k100_lr5e6_distill_xvla_[ab]",
                      1: "xvla_lu/robotwin_evals/rt2_lu_h4_k100_lr5e6_distill_xvla_seed1_*"},
+    # Fine-tuned on the RoboTwin 2.0 expert demonstrations with X-VLA's training loss (lr 5e-6, 4000 steps).
+    "ft_orig": {1: "xvla_lu/robotwin_evals/rt2_ft_orig_lr5e6_seed1_*"},
+    "ft_lu_h16": {1: "xvla_lu/robotwin_evals/rt2_ft_h16_lr5e6_seed1_*"},
+    "ft_lu_h4": {1: "xvla_lu/robotwin_evals/rt2_ft_h4_lr5e6_seed1_*"},
+    # Fine-tuning recipe checks on the original model (all evaluated with the task-name instruction):
+    # RoboTwin's written instructions, half written and half task name, and task names at lr 1e-6.
+    "ft_orig_text": {1: "xvla_lu/robotwin_evals/rt2_ft_orig_lr5e6_text_seed1_*"},
+    "ft_orig_mixed": {1: "xvla_lu/robotwin_evals/rt2_ft_orig_lr5e6_mixed_seed1_*"},
+    "ft_orig_lr1e-6": {1: "xvla_lu/robotwin_evals/rt2_ft_orig_lr1e6_seed1_*"},
 }
+# Extra comparisons beyond "every model vs original": (model, reference).
+EXTRA_PAIRS = [("ft_lu_h16", "ft_orig"), ("ft_lu_h4", "ft_orig"),
+               ("ft_orig_text", "ft_orig"), ("ft_orig_mixed", "ft_orig"), ("ft_orig_lr1e-6", "ft_orig")]
 # The original's seed-0 record for one task has only 4 episodes; a 20-episode rerun goes here.
 FILL = {("original", 0): "xvla_lu/robotwin_evals/rt2_xvla_original_seed0_sel"}
 
@@ -84,14 +96,13 @@ def main():
         print(row)
     print()
     summary = []
-    for m in MODELS:
-        if m == "original":
-            continue
+    pairs = [(m, "original") for m in MODELS if m != "original"] + EXTRA_PAIRS
+    for m, ref in pairs:
         for s in sorted(MODELS[m]):
-            r = summarize(results, m, "original", s)
+            r = summarize(results, m, ref, s)
             if r:
                 summary.append(r)
-                print(f"seed {s} {m:14s} vs original on {r['tasks']} full tasks: {r['model_success']:.1f} vs "
+                print(f"seed {s} {m:14s} vs {ref} on {r['tasks']} full tasks: {r['model_success']:.1f} vs "
                       f"{r['reference_success']:.1f} = {r['difference']:+.1f} +/- {r['difference_se']:.1f} (1 SE; paired {r['difference_se_paired']:.1f}); "
                       f"better on {r['tasks_better']}, worse on {r['tasks_worse']}")
     if args.json:

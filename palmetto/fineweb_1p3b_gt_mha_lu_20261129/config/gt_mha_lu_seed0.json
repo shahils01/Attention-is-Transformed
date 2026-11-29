@@ -1,0 +1,51 @@
+{
+  "data": {
+    "expected_fingerprint": "07c49c4c790c0463266102c426c1bb09423d09c09c2412c388309c8b0ff1d46e",
+    "root": "/scratch/shahils/lgma_data/fineweb_edu_gpt2_30b_20261106_v1/export",
+    "seq_len": 2048,
+    "train_target_tokens": 29999999999
+  },
+  "model": {
+    "activation_checkpointing": false,
+    "attention_type": "gt_mha_lu",
+    "d_model": 2048,
+    "dropout": 0.0,
+    "ffn_dim": 8192,
+    "fuse_lu_queries": true,
+    "loss_chunk_size": 1024,
+    "lu_init_scale": 0.02,
+    "max_seq_len": 2048,
+    "n_heads": 16,
+    "n_layers": 24,
+    "num_base_heads": 4,
+    "seed": 0,
+    "vocab_size": 50257
+  },
+  "schema_version": 1,
+  "training": {
+    "adam_beta1": 0.9,
+    "adam_beta2": 0.95,
+    "checkpoint_interval_updates": 1000,
+    "eval_interval_updates": 1000,
+    "eval_subset_targets": 1048576,
+    "grad_accum_steps": 16,
+    "grad_clip": 1.0,
+    "micro_batch_size": 4,
+    "milestone_targets": [
+      5000000000,
+      10000000000,
+      20000000000,
+      29999999999
+    ],
+    "min_lr": 3e-05,
+    "peak_lr": 0.0003,
+    "precision": "bf16",
+    "preflight_measured_updates": 3,
+    "preflight_warmup_updates": 2,
+    "seed": 0,
+    "tf32": false,
+    "warmup_target_tokens": 300000000,
+    "weight_decay": 0.1,
+    "world_size": 4
+  }
+}

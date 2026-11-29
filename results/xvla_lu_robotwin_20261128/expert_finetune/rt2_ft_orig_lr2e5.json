@@ -1,0 +1,104 @@
+{
+ "args": {
+  "data_root": "/scratch/shahils/xvla_lu/data/robotwin2/aloha-agilex_clean_50",
+  "out": "/scratch/shahils/xvla_lu/converted/rt2_ft_orig_lr2e5.pt",
+  "converted": null,
+  "model_path": "/scratch/shahils/vla_research/checkpoints/X-VLA-RoboTwin2",
+  "steps": 4000,
+  "batch_size": 16,
+  "lr": 2e-05,
+  "lu_lr_scale": 0.1,
+  "heldout_per_task": 5,
+  "heldout_frames": 4,
+  "eval_every": 500,
+  "workers": 6,
+  "bf16": true,
+  "seed": 0
+ },
+ "history": [
+  {
+   "step": 0,
+   "relative_l2": 0.01124600414186716,
+   "relative_l2_position": 0.004311268217861652,
+   "relative_l2_rotation6d": 0.012282139621675014,
+   "gripper_mae": 0.0021933303214609623,
+   "mse": 4.242389331921004e-05,
+   "flow_loss": 0.05199792580679059
+  },
+  {
+   "step": 500,
+   "relative_l2": 0.020646877586841583,
+   "relative_l2_position": 0.006971927359700203,
+   "relative_l2_rotation6d": 0.02165742963552475,
+   "gripper_mae": 0.005325989797711372,
+   "mse": 0.0001429991243639961,
+   "flow_loss": 0.06526385974138975
+  },
+  {
+   "step": 1000,
+   "relative_l2": 0.024363966658711433,
+   "relative_l2_position": 0.00670804176479578,
+   "relative_l2_rotation6d": 0.023014716804027557,
+   "gripper_mae": 0.006361707579344511,
+   "mse": 0.00019912341667804867,
+   "flow_loss": 0.0669906361028552
+  },
+  {
+   "step": 1500,
+   "relative_l2": 0.02144216187298298,
+   "relative_l2_position": 0.0068014455027878284,
+   "relative_l2_rotation6d": 0.021832941100001335,
+   "gripper_mae": 0.004793599713593721,
+   "mse": 0.0001542294048704207,
+   "flow_loss": 0.06506177596747875
+  },
+  {
+   "step": 2000,
+   "relative_l2": 0.017610792070627213,
+   "relative_l2_position": 0.006107686087489128,
+   "relative_l2_rotation6d": 0.017495576292276382,
+   "gripper_mae": 0.004312526900321245,
+   "mse": 0.00010403730993857607,
+   "flow_loss": 0.05898251452793678
+  },
+  {
+   "step": 2500,
+   "relative_l2": 0.018132099881768227,
+   "relative_l2_position": 0.005318530835211277,
+   "relative_l2_rotation6d": 0.01835002936422825,
+   "gripper_mae": 0.004447208717465401,
+   "mse": 0.00011028745211660862,
+   "flow_loss": 0.05598801498611768
+  },
+  {
+   "step": 3000,
+   "relative_l2": 0.014521503821015358,
+   "relative_l2_position": 0.004874214995652437,
+   "relative_l2_rotation6d": 0.016690274700522423,
+   "gripper_mae": 0.0029906118288636208,
+   "mse": 7.073774031596258e-05,
+   "flow_loss": 0.05406830968956153
+  },
+  {
+   "step": 3500,
+   "relative_l2": 0.013357606716454029,
+   "relative_l2_position": 0.0044396002776920795,
+   "relative_l2_rotation6d": 0.014581603929400444,
+   "gripper_mae": 0.0026344615034759045,
+   "mse": 5.9852834965568036e-05,
+   "flow_loss": 0.05248238422597448
+  },
+  {
+   "step": 4000,
+   "relative_l2": 0.012438111007213593,
+   "relative_l2_position": 0.0042706625536084175,
+   "relative_l2_rotation6d": 0.013847331516444683,
+   "gripper_mae": 0.002465543569996953,
+   "mse": 5.1896029617637396e-05,
+   "flow_loss": 0.05206450258071224
+  }
+ ],
+ "train_seconds": 1599.150029182434,
+ "train_demonstrations": 2250,
+ "heldout_demonstrations": 250
+}

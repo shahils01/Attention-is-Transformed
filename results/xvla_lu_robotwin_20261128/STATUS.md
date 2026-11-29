@@ -41,6 +41,30 @@ All 50 tasks, 20 episodes each. ± is 1 SE paired by scene (episode i is the sam
 
 On seed 0 (the healing scenes) the same models are within noise of the original, so the conversion loss shows up only on unseen scenes.
 
+## Fine-tuning on the expert demonstrations (seed 1, L40)
+
+Instead of distilling from the original's rollouts, these models are fine-tuned with X-VLA's own training loss on the RoboTwin 2.0 expert demonstrations (`aloha-agilex_clean_50`: 2,250 demonstrations for training, the last 5 per task held out; demonstration scenes do not overlap the evaluation scenes). All three use 4,000 steps, batch 16, lr 5e-6 (chosen by held-out action error against the expert) and the task name as instruction. The original is fine-tuned the same way as a control.
+
+| Model | Held-out action error (step 0 → 4000) | Success | Diff vs untouched original | Diff vs fine-tuned original |
+|---|---|---|---|---|
+| Untouched original | — | 67.9 | — | — |
+| Fine-tuned original | 1.12% → 0.94% | 62.1 | −5.8 ± 1.2 | — |
+| Fine-tuned LU 16/b | 11.54% → 3.28% | 62.6 | −5.3 ± 1.3 | +0.5 ± 1.4 |
+| Fine-tuned LU 4/b | 5.25% → 1.69% | 63.4 | −4.5 ± 1.2 | +1.3 ± 1.2 |
+
+All 50 tasks, 20 episodes each; ± is 1 SE paired by scene. Jobs 21972917–21972922.
+
+- Conversion costs nothing under this recipe: both LU models match the original fine-tuned the same way.
+- The recipe itself costs the original 5.8 points, so no fine-tuned model beats distillation healing (LU 4/b at 65.8).
+- The untouched original already predicts the expert actions to 1.12% with task-name instructions, so it was trained on this data with that phrasing. The official X-VLA evaluation client also sends the task name.
+
+Recipe checks on the original, queued 2026-11-29 (fine-tune jobs 21975523–21975525, evaluations 21975527–21975532, all evaluated with the task-name instruction):
+- `rt2_ft_orig_lr5e6_text`: RoboTwin's written instructions in place of the task name.
+- `rt2_ft_orig_lr5e6_mixed`: task name for half of the samples, written instruction for the rest.
+- `rt2_ft_orig_lr1e6`: task names at lr 1e-6.
+
+Files: `expert_finetune/` (script, job scripts, per-model fine-tuning JSON) and `summary_expert_finetune.json` (`analyze.py` output including these models).
+
 ## Parameters and latency
 
 Job 21964346 measured these on one H100 NVL, using the LIBERO benchmark scripts (the LIBERO runs used an H100 80GB HBM3). Latency is the compiled median per action chunk.
