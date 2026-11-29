@@ -1,0 +1,105 @@
+"""Per-task RoboTwin 2.0 Easy success for original X-VLA vs GT-MHA (LU) conversions.
+
+Reads the episode records (shard_*/results.json, one {"sim/<task>": 0|1} line per episode) copied from
+Palmetto into ROOT, keeps for each (model, seed, task) the latest job with all 20 episodes (or the
+longest one if none is complete), and reports means over the tasks that every compared model has in
+full, with a binomial standard error of the difference (unpaired, and paired by scene: episode i of a task
+is the same scene for every model at a given seed).
+
+Usage: python analyze.py ROOT [--json OUT]
+"""
+import argparse, collections, glob, json, math, os
+
+EPISODES = 20
+MODELS = {  # name -> {seed: glob of eval dirs relative to ROOT}
+    "original": {0: "vla_research/evals/xvla_rt2_demo_clean_ep20_*",
+                 1: "xvla_lu/robotwin_evals/rt2_xvla_original_seed1_*"},
+    "lu_h16": {0: "xvla_lu/robotwin_evals/rt2_lu_h16_k100_distill_xvla_[ab]",
+               1: "xvla_lu/robotwin_evals/rt2_lu_h16_k100_distill_xvla_seed1_*"},
+    "lu_h4_lr2e-5": {0: "xvla_lu/robotwin_evals/rt2_lu_h4_k100_distill_xvla_[ab]"},
+    "lu_h4_lr5e-6": {0: "xvla_lu/robotwin_evals/rt2_lu_h4_k100_lr5e6_distill_xvla_[ab]",
+                     1: "xvla_lu/robotwin_evals/rt2_lu_h4_k100_lr5e6_distill_xvla_seed1_*"},
+}
+# The original's seed-0 record for one task has only 4 episodes; a 20-episode rerun goes here.
+FILL = {("original", 0): "xvla_lu/robotwin_evals/rt2_xvla_original_seed0_sel"}
+
+
+def load(root, pattern):
+    episodes = collections.defaultdict(lambda: collections.defaultdict(list))
+    for path in sorted(glob.glob(os.path.join(root, pattern, "job-*", "shard_*", "results.json"))):
+        job = int(path.split("/job-")[1].split("/")[0])
+        for line in open(path):
+            if line.strip():
+                for key, value in json.loads(line).items():
+                    episodes[key[len("sim/"):]][job].append(int(value))
+    chosen = {}
+    for task, by_job in episodes.items():
+        full = [job for job, values in by_job.items() if len(values) >= EPISODES]
+        job = max(full) if full else max(by_job, key=lambda j: len(by_job[j]))
+        chosen[task] = by_job[job][:EPISODES] if full else by_job[job]
+    return chosen
+
+
+def summarize(results, a, b, seed):
+    ra, rb = results[a].get(seed), results[b].get(seed)
+    if not ra or not rb:
+        return None
+    tasks = sorted(t for t in ra if t in rb and len(ra[t]) >= EPISODES and len(rb[t]) >= EPISODES)
+    pa = {t: sum(ra[t]) / len(ra[t]) for t in tasks}
+    pb = {t: sum(rb[t]) / len(rb[t]) for t in tasks}
+    n = len(tasks)
+    var = sum(pa[t] * (1 - pa[t]) / EPISODES + pb[t] * (1 - pb[t]) / EPISODES for t in tasks) / n ** 2
+    # Episode i of a task is the same scene for every model, so the difference can also be paired by scene.
+    paired = 0.0
+    for t in tasks:
+        d = [x - y for x, y in zip(ra[t][:EPISODES], rb[t][:EPISODES])]
+        m = sum(d) / EPISODES
+        paired += sum((v - m) ** 2 for v in d) / (EPISODES - 1) / EPISODES
+    paired /= n ** 2
+    return {"seed": seed, "model": a, "reference": b, "tasks": n,
+            "model_success": 100 * sum(pa.values()) / n, "reference_success": 100 * sum(pb.values()) / n,
+            "difference": 100 * (sum(pa.values()) - sum(pb.values())) / n, "difference_se": 100 * math.sqrt(var),
+            "difference_se_paired": 100 * math.sqrt(paired),
+            "tasks_better": sum(pa[t] > pb[t] for t in tasks), "tasks_worse": sum(pa[t] < pb[t] for t in tasks)}
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("root")
+    p.add_argument("--json")
+    args = p.parse_args()
+    results = {m: {s: load(args.root, g) for s, g in seeds.items()} for m, seeds in MODELS.items()}
+    for (model, seed), pattern in FILL.items():
+        for task, values in load(args.root, pattern).items():
+            if len(values) >= EPISODES:
+                results[model][seed][task] = values
+    columns = [(m, s) for m in MODELS for s in sorted(MODELS[m]) if results[m][s]]
+    tasks = sorted({t for m, s in columns for t in results[m][s]})
+    print(f"{'task':28s}" + "".join(f"{m + ' s' + str(s):>18s}" for m, s in columns))
+    for t in tasks:
+        row = f"{t:28s}"
+        for m, s in columns:
+            v = results[m][s].get(t)
+            row += f"{'':>18s}" if v is None else f"{100 * sum(v) / len(v):>12.1f} ({len(v):2d})"
+        print(row)
+    print()
+    summary = []
+    for m in MODELS:
+        if m == "original":
+            continue
+        for s in sorted(MODELS[m]):
+            r = summarize(results, m, "original", s)
+            if r:
+                summary.append(r)
+                print(f"seed {s} {m:14s} vs original on {r['tasks']} full tasks: {r['model_success']:.1f} vs "
+                      f"{r['reference_success']:.1f} = {r['difference']:+.1f} +/- {r['difference_se']:.1f} (1 SE; paired {r['difference_se_paired']:.1f}); "
+                      f"better on {r['tasks_better']}, worse on {r['tasks_worse']}")
+    if args.json:
+        per_task = {f"{m}/seed{s}": {t: {"successes": sum(v), "episodes": len(v)} for t, v in results[m][s].items()}
+                    for m, s in columns}
+        with open(args.json, "w") as f:
+            json.dump({"summary": summary, "per_task": per_task}, f, indent=1)
+
+
+if __name__ == "__main__":
+    main()
