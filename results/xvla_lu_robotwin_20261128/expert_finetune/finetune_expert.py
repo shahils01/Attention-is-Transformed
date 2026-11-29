@@ -192,6 +192,8 @@ def main():
     p.add_argument("--model_path", default="/scratch/shahils/vla_research/checkpoints/X-VLA-RoboTwin2")
     p.add_argument("--steps", type=int, default=4000)
     p.add_argument("--batch_size", type=int, default=16)
+    p.add_argument("--accum", type=int, default=1,
+                   help="batches of --batch_size accumulated per optimizer step (effective batch = batch_size * accum)")
     p.add_argument("--lr", type=float, default=2e-5)
     p.add_argument("--lu_lr_scale", type=float, default=0.1)
     p.add_argument("--heldout_per_task", type=int, default=5)
@@ -233,21 +235,25 @@ def main():
         print(f"step {step} held-out {json.dumps(err)}", flush=True)
 
     log_eval(0)
-    t0, step = time.time(), 0
+    t0, step, micro = time.time(), 0, 0
+    opt.zero_grad(set_to_none=True)
     for batch in loader:
+        inputs = to_inputs(batch, processor)
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=args.bf16):
+            parts = model(**inputs, action=batch["action"].cuda(non_blocking=True))
+        loss = sum(parts.values())
+        (loss / args.accum).backward()
+        micro += 1
+        if micro % args.accum:
+            continue
         step += 1
         warm = min(1.0, step / 100)
         cosine = 0.5 * (1 + math.cos(math.pi * step / args.steps))
         for g in opt.param_groups:
             g["lr"] = g["scale"] * args.lr * warm * max(cosine, 0.05)
-        inputs = to_inputs(batch, processor)
-        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=args.bf16):
-            parts = model(**inputs, action=batch["action"].cuda(non_blocking=True))
-        loss = sum(parts.values())
-        opt.zero_grad(set_to_none=True)
-        loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
+        opt.zero_grad(set_to_none=True)
         if step % 50 == 0:
             print(f"step {step} loss {loss.item():.5f} " + " ".join(f"{k} {v.item():.4f}" for k, v in parts.items())
                   + f" {time.time() - t0:.0f}s", flush=True)

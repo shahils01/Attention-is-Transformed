@@ -28,6 +28,14 @@ MODELS = {  # name -> {seed: glob of eval dirs relative to ROOT}
     "ft_orig_text": {1: "xvla_lu/robotwin_evals/rt2_ft_orig_lr5e6_text_seed1_*"},
     "ft_orig_mixed": {1: "xvla_lu/robotwin_evals/rt2_ft_orig_lr5e6_mixed_seed1_*"},
     "ft_orig_lr1e-6": {1: "xvla_lu/robotwin_evals/rt2_ft_orig_lr1e6_seed1_*"},
+    # Task names at lr 5e-6 with an effective batch of 128 (8 accumulated batches of 16), X-VLA's batch size.
+    "ft_orig_b128": {1: "xvla_lu/robotwin_evals/rt2_ft_orig_lr5e6_b128_seed1_*"},
+    # GQA and collaborative-MHA conversions at the LU compression levels, distilled with the LU recipe;
+    # "best" is the healing lr (2e-5 or 5e-6) with the lower held-out action error.
+    "gqa_h4": {1: "xvla_lu/robotwin_evals/rt2_gqa_h4_k100_best_seed1_*"},
+    "gqa_h16": {1: "xvla_lu/robotwin_evals/rt2_gqa_h16_k100_best_seed1_*"},
+    "collab_h4": {1: "xvla_lu/robotwin_evals/rt2_collab_h4_k100_best_seed1_*"},
+    "collab_h16": {1: "xvla_lu/robotwin_evals/rt2_collab_h16_k100_best_seed1_*"},
     # Repeat runs of the untouched original on the seed-1 scenes: the evaluation is not repeatable run to run.
     # rep2 is a second run; steps0 serves the untouched weights from the fine-tuned checkpoint format.
     "original_rep2": {1: "xvla_lu/robotwin_evals/rt2_xvla_original_rep2_seed1_*"},
@@ -38,7 +46,8 @@ POOLED = {1: ("original", "original_rep2", "original_steps0")}
 # Extra comparisons beyond "every model vs original": (model, reference).
 EXTRA_PAIRS = [("ft_lu_h16", "ft_orig"), ("ft_lu_h4", "ft_orig"),
                ("ft_orig_text", "ft_orig"), ("ft_orig_mixed", "ft_orig"), ("ft_orig_lr1e-6", "ft_orig"),
-               ("original_rep2", "original_steps0")]
+               ("original_rep2", "original_steps0"), ("ft_orig_b128", "ft_orig"),
+               ("lu_h4_lr5e-6", "gqa_h4"), ("lu_h4_lr5e-6", "collab_h4"), ("lu_h16", "gqa_h16"), ("lu_h16", "collab_h16")]
 # The original's seed-0 record for one task has only 4 episodes; a 20-episode rerun goes here.
 FILL = {("original", 0): "xvla_lu/robotwin_evals/rt2_xvla_original_seed0_sel"}
 

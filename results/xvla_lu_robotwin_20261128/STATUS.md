@@ -89,6 +89,21 @@ Three more fine-tunes of the original, each changing one thing from the recipe a
 
 Files: `expert_finetune/` (script, job scripts, per-model fine-tuning JSON) and `summary_expert_finetune.json` (`analyze.py` output including these models, the repeat runs of the original and the pooled reference). `summary.json` and `table_rows.tex` predate the repeat runs and still use the first run (67.9) as the seed-1 reference.
 
+## Queued 2026-11-29: matched baselines and a batch-128 fine-tune
+
+Baselines (seed 1 only). GQA and collaborative MHA are converted from X-VLA-RoboTwin2 at the two LU compression levels and distilled with the LU recipe (`palmetto_scripts/rt2_baseline_pipeline_job.sh`: X-VLA loss, 4,000 steps, batch 16, 3 gradient steps, on the same recorded observations). Each is distilled at lr 2e-5 and lr 5e-6, and the one with the lower held-out action error is evaluated.
+
+| Model | Convert and distill job | Evaluation jobs (tasks 1–25 / 26–50) |
+|---|---|---|
+| GQA, matches LU 4/b (`rt2_gqa_h4_k100`) | 21985403 | 21985404 / 21985405 |
+| GQA, matches LU 16/b (`rt2_gqa_h16_k100`) | 21985406 | 21985407 / 21985408 |
+| Collaborative, matches LU 4/b (`rt2_collab_h4_k100`) | 21985409 | 21985410 / 21985411 |
+| Collaborative, matches LU 16/b (`rt2_collab_h16_k100`) | 21985412 | 21985413 / 21985414 |
+
+- LU 4/b had the same two-lr selection (lr 5e-6 was selected). LU 16/b was only distilled at lr 2e-5, so job 21985415 distills it at lr 5e-6 for the same selection; it is evaluated only if it has the lower held-out error.
+
+Fine-tune at X-VLA's batch size. X-VLA's RoboTwin 2.0 fine-tune used batch 128 for 60K steps at lr 1e-4 (paper, Table 9 and Appendix H); the fine-tunes above used batch 16. `rt2_ft_orig_lr5e6_b128` (job 21985416, evaluations 21985417 / 21985418) repeats the task-name fine-tune of the original at lr 5e-6 for 4,000 steps with an effective batch of 128 (`--accum 8`, 8 accumulated batches of 16).
+
 ## Parameters and latency
 
 Job 21964346 measured these on one H100 NVL, using the LIBERO benchmark scripts (the LIBERO runs used an H100 80GB HBM3). Latency is the compiled median per action chunk.
