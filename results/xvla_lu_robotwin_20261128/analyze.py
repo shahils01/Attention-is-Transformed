@@ -28,10 +28,17 @@ MODELS = {  # name -> {seed: glob of eval dirs relative to ROOT}
     "ft_orig_text": {1: "xvla_lu/robotwin_evals/rt2_ft_orig_lr5e6_text_seed1_*"},
     "ft_orig_mixed": {1: "xvla_lu/robotwin_evals/rt2_ft_orig_lr5e6_mixed_seed1_*"},
     "ft_orig_lr1e-6": {1: "xvla_lu/robotwin_evals/rt2_ft_orig_lr1e6_seed1_*"},
+    # Repeat runs of the untouched original on the seed-1 scenes: the evaluation is not repeatable run to run.
+    # rep2 is a second run; steps0 serves the untouched weights from the fine-tuned checkpoint format.
+    "original_rep2": {1: "xvla_lu/robotwin_evals/rt2_xvla_original_rep2_seed1_*"},
+    "original_steps0": {1: "xvla_lu/robotwin_evals/rt2_ft_orig_steps0_seed1_*"},
 }
+# Runs of the untouched original that are averaged per scene into the reference "original_pooled".
+POOLED = {1: ("original", "original_rep2", "original_steps0")}
 # Extra comparisons beyond "every model vs original": (model, reference).
 EXTRA_PAIRS = [("ft_lu_h16", "ft_orig"), ("ft_lu_h4", "ft_orig"),
-               ("ft_orig_text", "ft_orig"), ("ft_orig_mixed", "ft_orig"), ("ft_orig_lr1e-6", "ft_orig")]
+               ("ft_orig_text", "ft_orig"), ("ft_orig_mixed", "ft_orig"), ("ft_orig_lr1e-6", "ft_orig"),
+               ("original_rep2", "original_steps0")]
 # The original's seed-0 record for one task has only 4 episodes; a 20-episode rerun goes here.
 FILL = {("original", 0): "xvla_lu/robotwin_evals/rt2_xvla_original_seed0_sel"}
 
@@ -85,6 +92,13 @@ def main():
         for task, values in load(args.root, pattern).items():
             if len(values) >= EPISODES:
                 results[model][seed][task] = values
+    results["original_pooled"] = {}
+    for seed, runs in POOLED.items():
+        runs = [results[m][seed] for m in runs if results[m].get(seed)]
+        tasks = [t for t in runs[0] if all(len(r.get(t, ())) >= EPISODES for r in runs)]
+        # Per scene, the fraction of the runs that succeeded.
+        results["original_pooled"][seed] = {t: [sum(v) / len(runs) for v in zip(*(r[t][:EPISODES] for r in runs))]
+                                            for t in tasks}
     columns = [(m, s) for m in MODELS for s in sorted(MODELS[m]) if results[m][s]]
     tasks = sorted({t for m, s in columns for t in results[m][s]})
     print(f"{'task':28s}" + "".join(f"{m + ' s' + str(s):>18s}" for m, s in columns))
@@ -97,12 +111,13 @@ def main():
     print()
     summary = []
     pairs = [(m, "original") for m in MODELS if m != "original"] + EXTRA_PAIRS
+    pairs += [(m, "original_pooled") for m in MODELS if not m.startswith("original")]
     for m, ref in pairs:
         for s in sorted(MODELS[m]):
             r = summarize(results, m, ref, s)
             if r:
                 summary.append(r)
-                print(f"seed {s} {m:14s} vs {ref} on {r['tasks']} full tasks: {r['model_success']:.1f} vs "
+                print(f"seed {s} {m:15s} vs {ref} on {r['tasks']} full tasks: {r['model_success']:.1f} vs "
                       f"{r['reference_success']:.1f} = {r['difference']:+.1f} +/- {r['difference_se']:.1f} (1 SE; paired {r['difference_se_paired']:.1f}); "
                       f"better on {r['tasks_better']}, worse on {r['tasks_worse']}")
     if args.json:

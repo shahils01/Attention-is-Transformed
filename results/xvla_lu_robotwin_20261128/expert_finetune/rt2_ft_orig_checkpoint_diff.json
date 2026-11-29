@@ -1,0 +1,286 @@
+{
+ "tensors": 904,
+ "parameters": 901,
+ "non_parameter_tensors": [
+  "vlm.language_model.final_logits_bias",
+  "vlm.language_model.model.encoder.embed_tokens.weight",
+  "vlm.visual_temporal_embed.pos_idx_to_embed"
+ ],
+ "training_mode_modules": {
+  "DropPath(max p=0.004)": 1,
+  "DropPath(max p=0.009)": 1,
+  "DropPath(max p=0.013)": 1,
+  "DropPath(max p=0.017)": 1,
+  "DropPath(max p=0.022)": 1,
+  "DropPath(max p=0.026)": 1,
+  "DropPath(max p=0.030)": 1,
+  "DropPath(max p=0.035)": 1,
+  "DropPath(max p=0.039)": 1,
+  "DropPath(max p=0.043)": 1,
+  "DropPath(max p=0.048)": 1,
+  "DropPath(max p=0.052)": 1,
+  "DropPath(max p=0.057)": 1,
+  "DropPath(max p=0.061)": 1,
+  "DropPath(max p=0.065)": 1,
+  "DropPath(max p=0.070)": 1,
+  "DropPath(max p=0.074)": 1,
+  "DropPath(max p=0.078)": 1,
+  "DropPath(max p=0.083)": 1,
+  "DropPath(max p=0.087)": 1,
+  "DropPath(max p=0.091)": 1,
+  "DropPath(max p=0.096)": 1,
+  "DropPath(max p=0.100)": 1,
+  "Dropout(p=0.1)": 72
+ },
+ "checkpoints": {
+  "rt2_ft_orig_lr1e6.pt": {
+   "changed_non_parameter_tensors": [
+    "vlm.language_model.model.encoder.embed_tokens.weight"
+   ],
+   "relative_change_by_group": {
+    "transformer.action_decoder": 0.00024073096533760028,
+    "transformer.action_encoder": 0.00047448915125846363,
+    "transformer.aux_visual_proj": 0.0009499069307482964,
+    "transformer.blocks": 0.0013139052966501651,
+    "transformer.norm": 0.0002482838673278236,
+    "transformer.pos_emb": 0.0004888791238248652,
+    "transformer.soft_prompt_hub": 0.00043746402367289517,
+    "transformer.vlm_proj": 0.001169775255063577,
+    "vlm.image_pos_embed": 0.0001702128498106561,
+    "vlm.image_proj_norm": 5.4356994857275925e-05,
+    "vlm.image_projection": 0.004091460746463821,
+    "vlm.language_model": 0.001438494372397193,
+    "vlm.vision_tower": 0.0012294157557046492,
+    "vlm.visual_temporal_embed": 0.0
+   },
+   "largest_relative_changes": [
+    [
+     "transformer.blocks.23.norm2.bias",
+     0.004480804135504791
+    ],
+    [
+     "vlm.language_model.model.encoder.layers.0.self_attn.out_proj.weight",
+     0.004428831245798311
+    ],
+    [
+     "transformer.blocks.11.mlp.fc2.bias",
+     0.004218422405098686
+    ],
+    [
+     "vlm.language_model.model.encoder.layers.0.self_attn.v_proj.weight",
+     0.004123574575261802
+    ],
+    [
+     "vlm.image_projection",
+     0.004091460746463821
+    ],
+    [
+     "transformer.blocks.13.mlp.fc2.bias",
+     0.004090145389879966
+    ],
+    [
+     "vlm.vision_tower.convs.3.proj.weight",
+     0.004001856485821274
+    ],
+    [
+     "vlm.vision_tower.blocks.3.0.channel_block.channel_attn.fn.proj.weight",
+     0.00394211078198472
+    ],
+    [
+     "vlm.vision_tower.blocks.3.0.spatial_block.window_attn.fn.proj.weight",
+     0.0038697983639564017
+    ],
+    [
+     "vlm.vision_tower.blocks.2.8.channel_block.ffn.fn.net.fc2.weight",
+     0.003834965505693276
+    ],
+    [
+     "vlm.vision_tower.blocks.3.0.channel_block.ffn.fn.net.fc2.weight",
+     0.0038161530715965066
+    ],
+    [
+     "vlm.vision_tower.blocks.2.8.channel_block.channel_attn.fn.proj.weight",
+     0.003802024651240904
+    ],
+    [
+     "transformer.blocks.10.mlp.fc1.bias",
+     0.0037732998733191413
+    ],
+    [
+     "vlm.vision_tower.blocks.3.0.channel_block.ffn.fn.net.fc1.weight",
+     0.003771032147916761
+    ],
+    [
+     "vlm.vision_tower.blocks.2.2.spatial_block.window_attn.fn.proj.weight",
+     0.0037621364837716643
+    ]
+   ]
+  },
+  "rt2_ft_orig_lr5e6.pt": {
+   "changed_non_parameter_tensors": [
+    "vlm.language_model.model.encoder.embed_tokens.weight"
+   ],
+   "relative_change_by_group": {
+    "transformer.action_decoder": 0.0004370400635108002,
+    "transformer.action_encoder": 0.0011163701120496519,
+    "transformer.aux_visual_proj": 0.0021800182920281865,
+    "transformer.blocks": 0.0027848825344172603,
+    "transformer.norm": 0.000390795257795432,
+    "transformer.pos_emb": 0.0012452561772834582,
+    "transformer.soft_prompt_hub": 0.0010347455080540534,
+    "transformer.vlm_proj": 0.0022773278510720848,
+    "vlm.image_pos_embed": 0.00034481459973801336,
+    "vlm.image_proj_norm": 0.00011060455889625797,
+    "vlm.image_projection": 0.00955719259637421,
+    "vlm.language_model": 0.0030567495282006773,
+    "vlm.vision_tower": 0.00423632127093858,
+    "vlm.visual_temporal_embed": 0.0
+   },
+   "largest_relative_changes": [
+    [
+     "vlm.vision_tower.blocks.2.2.spatial_block.window_attn.fn.proj.weight",
+     0.015067159994543581
+    ],
+    [
+     "vlm.vision_tower.blocks.2.1.spatial_block.window_attn.fn.proj.weight",
+     0.014906170363717969
+    ],
+    [
+     "vlm.vision_tower.blocks.2.0.spatial_block.window_attn.fn.proj.weight",
+     0.01436397652682285
+    ],
+    [
+     "vlm.vision_tower.blocks.1.0.spatial_block.window_attn.fn.proj.weight",
+     0.013790420329708463
+    ],
+    [
+     "vlm.vision_tower.blocks.2.3.spatial_block.window_attn.fn.proj.weight",
+     0.013513953695599646
+    ],
+    [
+     "vlm.vision_tower.blocks.2.1.channel_block.channel_attn.fn.proj.weight",
+     0.013450495261938594
+    ],
+    [
+     "vlm.vision_tower.convs.1.proj.weight",
+     0.013321192711553041
+    ],
+    [
+     "vlm.vision_tower.convs.2.proj.weight",
+     0.013239742507188335
+    ],
+    [
+     "vlm.vision_tower.blocks.2.0.channel_block.channel_attn.fn.proj.weight",
+     0.013216278462721307
+    ],
+    [
+     "vlm.vision_tower.blocks.2.4.spatial_block.window_attn.fn.proj.weight",
+     0.013039865331425463
+    ],
+    [
+     "vlm.vision_tower.blocks.2.2.spatial_block.window_attn.fn.qkv.weight",
+     0.012945055390918326
+    ],
+    [
+     "vlm.vision_tower.blocks.2.2.channel_block.channel_attn.fn.proj.weight",
+     0.012762100183150502
+    ],
+    [
+     "vlm.vision_tower.blocks.1.0.channel_block.channel_attn.fn.proj.weight",
+     0.01254205775461456
+    ],
+    [
+     "vlm.vision_tower.blocks.2.1.spatial_block.window_attn.fn.qkv.weight",
+     0.012537548145166283
+    ],
+    [
+     "vlm.vision_tower.blocks.2.1.channel_block.ffn.fn.net.fc1.weight",
+     0.01239831656212982
+    ]
+   ]
+  },
+  "rt2_ft_orig_lr5e6_text.pt": {
+   "changed_non_parameter_tensors": [
+    "vlm.language_model.model.encoder.embed_tokens.weight"
+   ],
+   "relative_change_by_group": {
+    "transformer.action_decoder": 0.0004806712548572829,
+    "transformer.action_encoder": 0.001278719217992408,
+    "transformer.aux_visual_proj": 0.0028350807791808837,
+    "transformer.blocks": 0.003452349170239712,
+    "transformer.norm": 0.000472946801771079,
+    "transformer.pos_emb": 0.001732913566223865,
+    "transformer.soft_prompt_hub": 0.0012428985378452587,
+    "transformer.vlm_proj": 0.0031115267280927127,
+    "vlm.image_pos_embed": 0.0005718055479237052,
+    "vlm.image_proj_norm": 0.00020396417369136004,
+    "vlm.image_projection": 0.013805455344104047,
+    "vlm.language_model": 0.006030933239405644,
+    "vlm.vision_tower": 0.004743593124595724,
+    "vlm.visual_temporal_embed": 0.0
+   },
+   "largest_relative_changes": [
+    [
+     "vlm.language_model.model.encoder.layers.0.self_attn.v_proj.weight",
+     0.020610087420181736
+    ],
+    [
+     "vlm.language_model.model.encoder.layers.0.self_attn.out_proj.weight",
+     0.018917387920420827
+    ],
+    [
+     "vlm.language_model.model.encoder.layers.1.self_attn.out_proj.weight",
+     0.015631419718853748
+    ],
+    [
+     "vlm.vision_tower.blocks.2.2.spatial_block.window_attn.fn.proj.weight",
+     0.015596863182367682
+    ],
+    [
+     "vlm.vision_tower.blocks.2.1.spatial_block.window_attn.fn.proj.weight",
+     0.015469621730817487
+    ],
+    [
+     "vlm.language_model.model.encoder.layers.1.self_attn.v_proj.weight",
+     0.01521627944061452
+    ],
+    [
+     "vlm.vision_tower.blocks.2.0.spatial_block.window_attn.fn.proj.weight",
+     0.015199352105059696
+    ],
+    [
+     "vlm.language_model.model.encoder.layers.3.self_attn.v_proj.weight",
+     0.014603300838402637
+    ],
+    [
+     "vlm.language_model.model.encoder.layers.2.self_attn.v_proj.bias",
+     0.014506358701491086
+    ],
+    [
+     "vlm.vision_tower.blocks.3.0.channel_block.channel_attn.fn.proj.weight",
+     0.014370074652402786
+    ],
+    [
+     "vlm.vision_tower.blocks.2.3.spatial_block.window_attn.fn.proj.weight",
+     0.01424013737414805
+    ],
+    [
+     "vlm.vision_tower.blocks.1.0.spatial_block.window_attn.fn.proj.weight",
+     0.014235172122404039
+    ],
+    [
+     "vlm.vision_tower.convs.3.proj.weight",
+     0.014208372785353366
+    ],
+    [
+     "vlm.language_model.model.encoder.layers.2.self_attn.v_proj.weight",
+     0.014118340480132286
+    ],
+    [
+     "vlm.vision_tower.blocks.2.4.spatial_block.window_attn.fn.proj.weight",
+     0.014092857421052518
+    ]
+   ]
+  }
+ }
+}
