@@ -104,7 +104,7 @@ Baselines (seed 1 only). GQA and collaborative MHA are converted from X-VLA-Robo
 
 Fine-tune at X-VLA's batch size. X-VLA's RoboTwin 2.0 fine-tune used batch 128 for 60K steps at lr 1e-4 (paper, Table 9 and Appendix H); the fine-tunes above used batch 16. `rt2_ft_orig_lr5e6_b128` (job 21985416, evaluations 21985417 / 21985418) repeats the task-name fine-tune of the original at lr 5e-6 for 4,000 steps with an effective batch of 128 (`--accum 8`, 8 accumulated batches of 16).
 
-### Distillation and fine-tuning finished 2026-11-29 (evaluations pending)
+### Distillation and fine-tuning finished 2026-11-29
 
 Held-out action error against the original's actions (256 held-out recorded observations; the original's own sampling noise is 0.43%):
 
@@ -113,7 +113,7 @@ Held-out action error against the original's actions (256 held-out recorded obse
 | LU 4/b | 92.6M | 6.16% | 6.88% | 3.81% | lr 5e-6 |
 | GQA, matches 4/b | 129.4M | 4.31% | 5.03% | 3.47% | lr 5e-6 |
 | Collaborative, matches 4/b | 129.6M | 1.99% | 5.35% | 2.61% | lr 5e-6, and no distillation |
-| LU 16/b | 64.0M | 12.07% | 4.79% | 3.46% | lr 2e-5 (done), lr 5e-6 (queued) |
+| LU 16/b | 64.0M | 12.07% | 4.79% | 3.46% | lr 2e-5 and lr 5e-6 |
 | GQA, matches 16/b | 110.0M | 10.20% | 4.68% | 4.33% | lr 5e-6 |
 | Collaborative, matches 16/b | 110.1M | 7.90% | 5.98% | 3.83% | lr 5e-6 |
 
@@ -134,6 +134,44 @@ Evaluation jobs. All seven L40s were held by another user's 3-day jobs, and Palm
 | `collab_h4_nodistill` | 21990407 / 21990408 |
 
 Batch-128 fine-tune of the original (job 21985416, 9,046 s): held-out action error against the expert went from 1.12% to 0.81% (batch 16: 0.94%). On written instructions it went from 3.53% to 2.98%.
+
+### Results 2026-11-30: matched baselines and the batch-128 fine-tune (seed 1)
+
+All 14 evaluations completed on L40 nodes (vnode001–007), the same GPU type as every earlier seed-1 run. All 50 tasks, 20 episodes each; ± is 1 SE paired by scene. One run per model; the untouched original moves by up to 2.3 points between runs.
+
+| Model | Attention parameters | Distillation | Success | Diff vs pooled original (66.8) | Tasks better / worse |
+|---|---|---|---|---|---|
+| LU 4/b | 92.6M | lr 5e-6 | 65.8 | −1.0 ± 1.0 | 16 / 19 |
+| GQA, matches 4/b | 129.4M | lr 5e-6 | 66.1 | −0.7 ± 1.0 | 17 / 20 |
+| Collaborative, matches 4/b | 129.6M | lr 5e-6 | 66.2 | −0.6 ± 1.1 | 14 / 22 |
+| Collaborative, matches 4/b | 129.6M | none | 63.1 | −3.7 ± 1.0 | 14 / 23 |
+| LU 16/b | 64.0M | lr 5e-6 | 63.7 | −3.1 ± 1.1 | 13 / 28 |
+| LU 16/b | 64.0M | lr 2e-5 | 63.8 | −3.0 ± 1.1 | 12 / 23 |
+| GQA, matches 16/b | 110.0M | lr 5e-6 | 63.0 | −3.8 ± 1.1 | 9 / 26 |
+| Collaborative, matches 16/b | 110.1M | lr 5e-6 | 64.6 | −2.2 ± 1.1 | 17 / 20 |
+
+| LU against a baseline (same scenes) | Difference |
+|---|---|
+| LU 4/b vs GQA | −0.3 ± 1.2 |
+| LU 4/b vs collaborative | −0.4 ± 1.2 |
+| LU 16/b (lr 5e-6) vs GQA | +0.7 ± 1.3 |
+| LU 16/b (lr 5e-6) vs collaborative | −0.9 ± 1.3 |
+| LU 16/b (lr 5e-6) vs LU 16/b (lr 2e-5) | −0.1 ± 1.3 |
+| LU 16/b (lr 5e-6, 64.0M) vs GQA at the 4/b level (129.4M) | −2.4 ± 1.3 |
+| Collaborative 4/b: distilled vs not distilled | +3.1 ± 1.2 |
+
+- At each compression level the three methods are within noise of each other. LU does this with fewer attention parameters: 92.6M against 129.4M and 129.6M, and 64.0M against 110.0M and 110.1M.
+- The baselines are matched to LU by heads per base, not by parameter count. No baseline was built at LU's parameter count, so this run does not compare the methods at equal size.
+- The lower level costs all three methods about the same: 2 to 4 points below the original, against under 1 point at the higher level.
+- The distillation learning rate does not matter for LU 16/b (63.7 against 63.8).
+- Held-out action error does not rank success. The undistilled collaborative model has the lowest error of any converted model (1.99%) and scores 3.1 ± 1.2 below its distilled version (2.61%).
+
+| Fine-tune of the original | Held-out error (step 0 → 4000) | Success | Diff vs pooled original (66.8) | Diff vs batch-16 fine-tune |
+|---|---|---|---|---|
+| Batch 16 (recipe above) | 1.12% → 0.94% | 62.1 | −4.7 ± 1.0 | — |
+| Batch 128 (`rt2_ft_orig_lr5e6_b128`) | 1.12% → 0.81% | 63.0 | −3.8 ± 1.1 | +0.9 ± 1.2 |
+
+- Batch 128 does not recover the untouched original either. The five fine-tunes of the original now span 62.1 to 63.4. The GT-MHA models were not fine-tuned at batch 128.
 
 ## Parameters and latency
 

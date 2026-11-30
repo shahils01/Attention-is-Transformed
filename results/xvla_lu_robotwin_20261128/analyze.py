@@ -53,7 +53,8 @@ EXTRA_PAIRS = [("ft_lu_h16", "ft_orig"), ("ft_lu_h4", "ft_orig"),
                ("original_rep2", "original_steps0"), ("ft_orig_b128", "ft_orig"),
                ("lu_h4_lr5e-6", "gqa_h4"), ("lu_h4_lr5e-6", "collab_h4"), ("lu_h16", "gqa_h16"), ("lu_h16", "collab_h16"),
                ("lu_h4_lr5e-6", "collab_h4_nodistill"), ("lu_h16_lr5e-6", "lu_h16"),
-               ("lu_h16_lr5e-6", "gqa_h16"), ("lu_h16_lr5e-6", "collab_h16")]
+               ("lu_h16_lr5e-6", "gqa_h16"), ("lu_h16_lr5e-6", "collab_h16"),
+               ("collab_h4", "collab_h4_nodistill"), ("lu_h16_lr5e-6", "gqa_h4"), ("lu_h16_lr5e-6", "collab_h4")]
 # The original's seed-0 record for one task has only 4 episodes; a 20-episode rerun goes here.
 FILL = {("original", 0): "xvla_lu/robotwin_evals/rt2_xvla_original_seed0_sel"}
 
