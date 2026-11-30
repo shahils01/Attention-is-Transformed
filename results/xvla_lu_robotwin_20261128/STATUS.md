@@ -104,6 +104,25 @@ Baselines (seed 1 only). GQA and collaborative MHA are converted from X-VLA-Robo
 
 Fine-tune at X-VLA's batch size. X-VLA's RoboTwin 2.0 fine-tune used batch 128 for 60K steps at lr 1e-4 (paper, Table 9 and Appendix H); the fine-tunes above used batch 16. `rt2_ft_orig_lr5e6_b128` (job 21985416, evaluations 21985417 / 21985418) repeats the task-name fine-tune of the original at lr 5e-6 for 4,000 steps with an effective batch of 128 (`--accum 8`, 8 accumulated batches of 16).
 
+### Distillation and fine-tuning finished 2026-11-29 (evaluations pending)
+
+Held-out action error against the original's actions (256 held-out recorded observations; the original's own sampling noise is 0.43%):
+
+| Model | Attention parameters | Converted, no distillation | Distilled lr 2e-5 | Distilled lr 5e-6 | Evaluated |
+|---|---|---|---|---|---|
+| LU 4/b | 92.6M | 6.16% | 6.88% | 3.81% | lr 5e-6 |
+| GQA, matches 4/b | 129.4M | 4.31% | 5.03% | 3.47% | lr 5e-6 |
+| Collaborative, matches 4/b | 129.6M | 1.99% | 5.35% | 2.61% | lr 5e-6, and no distillation |
+| LU 16/b | 64.0M | 12.07% | 4.79% | 3.46% | lr 2e-5 (done), lr 5e-6 (queued) |
+| GQA, matches 16/b | 110.0M | 10.20% | 4.68% | 4.33% | lr 5e-6 |
+| Collaborative, matches 16/b | | 7.90% | running (job 21985412) | | |
+
+- lr 5e-6 gave the lower held-out error for every finished model, including LU 16/b, whose seed-1 evaluation so far used lr 2e-5. Its lr 5e-6 model is queued as jobs 21990035 / 21990036 (`lu_h16_lr5e-6` in `analyze.py`).
+- Distillation raised the collaborative 4/b model's held-out error (1.99% to 2.61%). The selection rule only compared the two distilled models, so the undistilled conversion is also evaluated, as jobs 21990039 / 21990040 (`collab_h4_nodistill`).
+- The held-out error moves by about a point between checkpoints at lr 2e-5 (see the JSON histories), so differences of a few tenths between models are not meaningful.
+
+Batch-128 fine-tune of the original (job 21985416, 9,046 s): held-out action error against the expert went from 1.12% to 0.81% (batch 16: 0.94%). On written instructions it went from 3.53% to 2.98%.
+
 ## Parameters and latency
 
 Job 21964346 measured these on one H100 NVL, using the LIBERO benchmark scripts (the LIBERO runs used an H100 80GB HBM3). Latency is the compiled median per action chunk.

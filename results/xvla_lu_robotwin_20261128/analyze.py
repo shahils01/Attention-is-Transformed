@@ -36,6 +36,10 @@ MODELS = {  # name -> {seed: glob of eval dirs relative to ROOT}
     "gqa_h16": {1: "xvla_lu/robotwin_evals/rt2_gqa_h16_k100_best_seed1_*"},
     "collab_h4": {1: "xvla_lu/robotwin_evals/rt2_collab_h4_k100_best_seed1_*"},
     "collab_h16": {1: "xvla_lu/robotwin_evals/rt2_collab_h16_k100_best_seed1_*"},
+    # The collaborative 4/b conversion without distillation: its held-out error (1.99%) is below both distilled ones.
+    "collab_h4_nodistill": {1: "xvla_lu/robotwin_evals/rt2_collab_h4_k100_nodistill_seed1_*"},
+    # LU 16/b distilled at lr 5e-6, which has the lower held-out error (3.46% vs 4.79% at lr 2e-5).
+    "lu_h16_lr5e-6": {1: "xvla_lu/robotwin_evals/rt2_lu_h16_k100_lr5e6_distill_xvla_seed1_*"},
     # Repeat runs of the untouched original on the seed-1 scenes: the evaluation is not repeatable run to run.
     # rep2 is a second run; steps0 serves the untouched weights from the fine-tuned checkpoint format.
     "original_rep2": {1: "xvla_lu/robotwin_evals/rt2_xvla_original_rep2_seed1_*"},
@@ -47,7 +51,9 @@ POOLED = {1: ("original", "original_rep2", "original_steps0")}
 EXTRA_PAIRS = [("ft_lu_h16", "ft_orig"), ("ft_lu_h4", "ft_orig"),
                ("ft_orig_text", "ft_orig"), ("ft_orig_mixed", "ft_orig"), ("ft_orig_lr1e-6", "ft_orig"),
                ("original_rep2", "original_steps0"), ("ft_orig_b128", "ft_orig"),
-               ("lu_h4_lr5e-6", "gqa_h4"), ("lu_h4_lr5e-6", "collab_h4"), ("lu_h16", "gqa_h16"), ("lu_h16", "collab_h16")]
+               ("lu_h4_lr5e-6", "gqa_h4"), ("lu_h4_lr5e-6", "collab_h4"), ("lu_h16", "gqa_h16"), ("lu_h16", "collab_h16"),
+               ("lu_h4_lr5e-6", "collab_h4_nodistill"), ("lu_h16_lr5e-6", "lu_h16"),
+               ("lu_h16_lr5e-6", "gqa_h16"), ("lu_h16_lr5e-6", "collab_h16")]
 # The original's seed-0 record for one task has only 4 episodes; a 20-episode rerun goes here.
 FILL = {("original", 0): "xvla_lu/robotwin_evals/rt2_xvla_original_seed0_sel"}
 
