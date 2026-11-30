@@ -115,11 +115,23 @@ Held-out action error against the original's actions (256 held-out recorded obse
 | Collaborative, matches 4/b | 129.6M | 1.99% | 5.35% | 2.61% | lr 5e-6, and no distillation |
 | LU 16/b | 64.0M | 12.07% | 4.79% | 3.46% | lr 2e-5 (done), lr 5e-6 (queued) |
 | GQA, matches 16/b | 110.0M | 10.20% | 4.68% | 4.33% | lr 5e-6 |
-| Collaborative, matches 16/b | | 7.90% | running (job 21985412) | | |
+| Collaborative, matches 16/b | 110.1M | 7.90% | 5.98% | 3.83% | lr 5e-6 |
 
-- lr 5e-6 gave the lower held-out error for every finished model, including LU 16/b, whose seed-1 evaluation so far used lr 2e-5. Its lr 5e-6 model is queued as jobs 21990035 / 21990036 (`lu_h16_lr5e-6` in `analyze.py`).
-- Distillation raised the collaborative 4/b model's held-out error (1.99% to 2.61%). The selection rule only compared the two distilled models, so the undistilled conversion is also evaluated, as jobs 21990039 / 21990040 (`collab_h4_nodistill`).
+- lr 5e-6 gave the lower held-out error for every model, including LU 16/b, whose seed-1 evaluation so far used lr 2e-5. Its lr 5e-6 model is also evaluated (`lu_h16_lr5e-6` in `analyze.py`).
+- Distillation raised the collaborative 4/b model's held-out error (1.99% to 2.61%). The selection rule only compared the two distilled models, so the undistilled conversion is also evaluated (`collab_h4_nodistill`).
 - The held-out error moves by about a point between checkpoints at lr 2e-5 (see the JSON histories), so differences of a few tenths between models are not meaningful.
+
+Evaluation jobs. All seven L40s were held by another user's 3-day jobs, and Palmetto does not let users modify pending jobs, so the 14 L40-only evaluations (21985404–21985418, 21990035–21990040) were cancelled before starting and resubmitted with `--gpus=1 --constraint="gpu_l40|gpu_l40s|gpu_a40"`. Earlier seed-1 evaluations all ran on L40s and the seed-0 ones on the A40 node; `sacct` records the node of each job.
+
+| Model | Evaluation jobs (tasks 1–25 / 26–50) |
+|---|---|
+| `gqa_h4` | 21990395 / 21990396 |
+| `lu_h16_lr5e-6` | 21990397 / 21990398 |
+| `collab_h4` | 21990399 / 21990400 |
+| `gqa_h16` | 21990401 / 21990402 |
+| `collab_h16` | 21990403 / 21990404 |
+| `ft_orig_b128` | 21990405 / 21990406 |
+| `collab_h4_nodistill` | 21990407 / 21990408 |
 
 Batch-128 fine-tune of the original (job 21985416, 9,046 s): held-out action error against the expert went from 1.12% to 0.81% (batch 16: 0.94%). On written instructions it went from 3.53% to 2.98%.
 
