@@ -162,7 +162,7 @@ All 14 evaluations completed on L40 nodes (vnode001–007), the same GPU type as
 
 - At each compression level the three methods are within noise of each other. LU does this with fewer attention parameters: 92.6M against 129.4M and 129.6M, and 64.0M against 110.0M and 110.1M.
 - The baselines are matched to LU by heads per base, not by parameter count. No baseline was built at LU's parameter count, so this run does not compare the methods at equal size.
-- The lower level costs all three methods about the same: 2 to 4 points below the original, against under 1 point at the higher level.
+- The lower level costs all three methods about the same: 2 to 4 points below the original, against 1 point or less at the higher level.
 - The distillation learning rate does not matter for LU 16/b (63.7 against 63.8).
 - Held-out action error does not rank success. The undistilled collaborative model has the lowest error of any converted model (1.99%) and scores 3.1 ± 1.2 below its distilled version (2.61%).
 
