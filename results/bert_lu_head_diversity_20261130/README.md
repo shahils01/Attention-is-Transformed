@@ -34,6 +34,8 @@ Mean over the 12 layers:
 | GT-MHA identity-QK, 4 bases, 8 generators, seeds 42 / 43 / 44 | 14.6M | 2.108 / 2.129 / 2.148 |
 | GT-MHA residual, 4 bases, 8 generators, seed 44 | not recorded | 2.100 |
 
+At step 100,000 the losses are 2.158 (LU), 2.113 / 2.155 (MHA), 2.145 / 2.150 (GQA), 2.200 (collaborative), 2.106 / 2.125 / 2.144 (identity-QK) and 2.096 (residual).
+
 ## Reading
 
 - Low diversity within a base is confirmed.
