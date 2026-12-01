@@ -39,7 +39,7 @@ Task directory: `/scratch/shahils/lgma_jobs/fineweb_1p3b_gt_mha_lu_20b_h200x4_20
 | Job | What | Result |
 |---|---|---|
 | 21974925 | CPU gate (`launch/cpu_tests.slurm`) | Passed: 42 tests, parameter count 1,093,752,832 |
-| 21974926 | 4×H200 preflight (`train.slurm` with `PREFLIGHT_ONLY=1`) | Pending when this was written |
-| 21975533 | Seed 0 training (`train.slurm`), starts after the preflight passes | Pending when this was written |
+| 21974926 | 4×H200 preflight (`train.slurm` with `PREFLIGHT_ONLY=1`) | Passed 2026-12-01 on nodeai09: fused LU kernel active, BF16 output within 0.8% of the FP64 reference, 154,901 targets/s over 5 updates, peak memory 38.3 GiB on the first GPU |
+| 21975533 | Seed 0 training (`train.slurm`), starts after the preflight passes | Started 2026-12-01 09:23 EST on nodeai09. At update 168: loss 6.44, 154,600 targets/s (3.39 s per update), which puts the 38,147 updates at about 36 hours before evaluation and checkpoint time. W&B run `63a519314633480d9758bd6497093670` in `i2rLAB/lgma-fineweb-edu` |
 
 The training job checkpoints every 1,000 updates and resubmits itself from the last checkpoint if its allocation ends or is preempted.
