@@ -1,0 +1,244 @@
+--- cohort/src/lgma/bert.py	2026-11-21 18:09:17
++++ pilot/src/lgma/bert.py	2026-12-01 10:10:35
+@@ -320,6 +320,8 @@
+     attention_type: str = "gt_mha_exact"
+     num_base_heads: int = 4
+     num_generators: int = 8
++    # LU only: generators of the residual value pathway V_h = I + sum_m w_hm G_m (0 = no value transform).
++    num_value_generators: int = 0
+     qk_base_dim: int | None = None
+     value_head_dim: int | None = None
+     generator_type: str = "full"
+@@ -357,6 +359,10 @@
+             raise ValueError(f"unsupported BERT GT-MHA attention type: {self.attention_type}")
+         if self.attention_type == "gt_mha_lu" and self.num_generators != 0:
+             raise ValueError("BERT LU requires num_generators=0")
++        if self.num_value_generators < 0:
++            raise ValueError("num_value_generators must be non-negative")
++        if self.num_value_generators and self.attention_type != "gt_mha_lu":
++            raise ValueError("num_value_generators applies to BERT LU only")
+         if self.theta_init not in {"balanced_simplex", "random_sphere", "circle"}:
+             raise ValueError(f"unsupported theta_init: {self.theta_init}")
+         if self.theta_init_scale < 0 or self.generator_init_scale <= 0:
+@@ -402,7 +408,11 @@
+             generator_init_scale=config.generator_init_scale,
+             logit_scale_mode="sqrt_dim",
+             learn_head_temperature=False,
+-            value_transform="none" if mode == "lu" else "lie",
++            value_transform=(
++                ("lie_residual" if config.num_value_generators else "none")
++                if mode == "lu" else "lie"
++            ),
++            num_value_generators=config.num_value_generators if mode == "lu" else None,
+             num_base_heads=config.num_base_heads,
+             fuse_base_qkv=config.fuse_base_qkv,
+             sdpa_gqa_mode=config.sdpa_gqa_mode,
+@@ -631,6 +641,7 @@
+     num_kv_heads: int = 4,
+     num_base_heads: int = 4,
+     num_generators: int = 8,
++    num_value_generators: int = 0,
+     qk_base_dim: int | None = None,
+     value_head_dim: int | None = None,
+     generator_mixing: str = "softmax",
+@@ -686,6 +697,7 @@
+                 attention_type=attention_type,
+                 num_base_heads=num_base_heads,
+                 num_generators=num_generators,
++                num_value_generators=num_value_generators,
+                 qk_base_dim=qk_base_dim,
+                 value_head_dim=value_head_dim,
+                 generator_mixing=generator_mixing,
+@@ -739,6 +751,8 @@
+                 attention = replacement.gt_attention
+                 entry["lu_init_scale"] = attention.lu_init_scale
+                 entry["identity_heads"] = list(range(0, attention.num_heads, attention.generated_heads_per_base))
++                entry["value_transform"] = attention.value_transform_mode
++                entry["num_value_generators"] = attention.num_value_generators
+         audit.append(entry)
+     return audit
+ 
+@@ -752,6 +766,7 @@
+     num_kv_heads: int = 4,
+     num_base_heads: int = 4,
+     num_generators: int = 8,
++    num_value_generators: int = 0,
+     qk_base_dim: int | None = None,
+     value_head_dim: int | None = None,
+     generator_mixing: str = "softmax",
+@@ -781,6 +796,7 @@
+         num_kv_heads = int(manifest.get("num_kv_heads", num_kv_heads))
+         num_base_heads = int(manifest.get("num_base_heads", num_base_heads))
+         num_generators = int(manifest.get("num_generators", num_generators))
++        num_value_generators = int(manifest.get("num_value_generators", num_value_generators))
+         qk_base_dim = manifest.get("qk_base_dim", qk_base_dim)
+         value_head_dim = manifest.get("value_head_dim", value_head_dim)
+         generator_mixing = manifest.get("generator_mixing", "softmax")
+@@ -804,7 +820,8 @@
+         audit = replace_bert_self_attention(
+             model, attention_type=attention_type, num_kv_heads=num_kv_heads,
+             num_base_heads=int(num_base_heads),
+-            num_generators=int(num_generators), qk_base_dim=qk_base_dim,
++            num_generators=int(num_generators),
++            num_value_generators=num_value_generators, qk_base_dim=qk_base_dim,
+             value_head_dim=value_head_dim, generator_mixing=generator_mixing,
+             theta_init=theta_init, theta_init_scale=theta_init_scale,
+             generator_init_scale=generator_init_scale,
+@@ -835,7 +852,8 @@
+     return model, replace_bert_self_attention(
+         model, attention_type=attention_type, num_kv_heads=num_kv_heads,
+         num_base_heads=num_base_heads,
+-        num_generators=num_generators, qk_base_dim=qk_base_dim,
++        num_generators=num_generators,
++        num_value_generators=num_value_generators, qk_base_dim=qk_base_dim,
+         value_head_dim=value_head_dim, generator_mixing=generator_mixing,
+         theta_init=theta_init, theta_init_scale=theta_init_scale,
+         generator_init_scale=generator_init_scale,
+@@ -854,6 +872,7 @@
+     num_kv_heads: int = 4,
+     num_base_heads: int = 4,
+     num_generators: int = 8,
++    num_value_generators: int = 0,
+     qk_base_dim: int | None = None,
+     value_head_dim: int | None = None,
+     generator_mixing: str = "softmax",
+@@ -880,6 +899,7 @@
+         num_kv_heads = int(manifest.get("num_kv_heads", num_kv_heads))
+         num_base_heads = int(manifest.get("num_base_heads", num_base_heads))
+         num_generators = int(manifest.get("num_generators", num_generators))
++        num_value_generators = int(manifest.get("num_value_generators", num_value_generators))
+         qk_base_dim = manifest.get("qk_base_dim", qk_base_dim)
+         value_head_dim = manifest.get("value_head_dim", value_head_dim)
+         generator_mixing = manifest.get("generator_mixing", generator_mixing)
+@@ -900,6 +920,7 @@
+             num_kv_heads=num_kv_heads,
+             num_base_heads=num_base_heads,
+             num_generators=num_generators,
++            num_value_generators=num_value_generators,
+             qk_base_dim=qk_base_dim,
+             value_head_dim=value_head_dim,
+             generator_mixing=generator_mixing,
+@@ -926,6 +947,7 @@
+             num_kv_heads=num_kv_heads,
+             num_base_heads=num_base_heads,
+             num_generators=num_generators,
++            num_value_generators=num_value_generators,
+             qk_base_dim=qk_base_dim,
+             value_head_dim=value_head_dim,
+             generator_mixing=generator_mixing,
+@@ -955,7 +977,8 @@
+     return model, replace_bert_self_attention(
+         model, attention_type=attention_type, num_kv_heads=num_kv_heads,
+         num_base_heads=num_base_heads,
+-        num_generators=num_generators, qk_base_dim=qk_base_dim,
++        num_generators=num_generators,
++        num_value_generators=num_value_generators, qk_base_dim=qk_base_dim,
+         value_head_dim=value_head_dim, generator_mixing=generator_mixing,
+         theta_init=theta_init, theta_init_scale=theta_init_scale,
+         generator_init_scale=generator_init_scale,
+--- cohort/experiments/train_bert_mlm.py	2026-11-21 18:09:16
++++ pilot/experiments/train_bert_mlm.py	2026-12-01 10:10:35
+@@ -104,6 +104,10 @@
+     p.add_argument("--num-kv-heads", type=int, default=4)
+     p.add_argument("--num-base-heads", type=int, default=4)
+     p.add_argument("--num-generators", type=int, default=8)
++    p.add_argument(
++        "--num-value-generators", type=int, default=0,
++        help="BERT LU only: generators of the residual value pathway (0 disables it).",
++    )
+     p.add_argument(
+         "--gt-qk-base-dim",
+         type=int,
+@@ -217,7 +221,8 @@
+         initialization=args.initialization, num_hidden_layers=args.num_hidden_layers,
+         num_kv_heads=effective_num_kv_heads,
+         num_base_heads=args.num_base_heads,
+-        num_generators=args.num_generators, qk_base_dim=args.gt_qk_base_dim,
++        num_generators=args.num_generators,
++        num_value_generators=args.num_value_generators, qk_base_dim=args.gt_qk_base_dim,
+         value_head_dim=args.gt_value_head_dim, generator_mixing=args.generator_mixing,
+         theta_init=args.theta_init, theta_init_scale=args.theta_init_scale,
+         generator_init_scale=args.generator_init_scale,
+@@ -320,6 +325,7 @@
+         "attention_type": args.attention_type, "num_kv_heads": effective_num_kv_heads,
+         "num_base_heads": args.num_base_heads,
+         "num_generators": args.num_generators,
++        "num_value_generators": args.num_value_generators,
+         "qk_base_dim": args.gt_qk_base_dim,
+         "value_head_dim": args.gt_value_head_dim,
+         "generator_mixing": args.generator_mixing,
+--- cohort/tests/test_bert_integration.py	2026-11-21 18:09:18
++++ pilot/tests/test_bert_integration.py	2026-12-01 10:10:35
+@@ -8,6 +8,7 @@
+ import pytest
+ 
+ from lgma.bert import (
++    is_head_coordinate_parameter,
+     BertCollaborativeConfig,
+     BertCollaborativeSelfAttention,
+     BertGqaConfig,
+@@ -97,7 +98,64 @@
+     torch.testing.assert_close(actual, expected, atol=2e-6, rtol=2e-5)
+     assert torch.count_nonzero(probs[0, :, :, 3:]) == 0
+     actual.square().mean().backward()
++    assert all(torch.isfinite(param.grad).all() for param in layer.parameters())
++
++
++def test_bert_fixed_base_lu_with_residual_value_pathway() -> None:
++    torch.manual_seed(0)
++    plain = FakeBertModel()
++    replace_bert_self_attention(
++        plain, attention_type="gt_mha_lu", num_base_heads=4, num_generators=0,
++        use_sdpa=True, fuse_base_qkv=True, sdpa_gqa_mode="native", initialize_from_mha=False,
++    )
++    model = FakeBertModel()
++    audit = replace_bert_self_attention(
++        model, attention_type="gt_mha_lu", num_base_heads=4, num_generators=0,
++        num_value_generators=8, theta_init="random_sphere", theta_init_scale=0.02,
++        use_sdpa=True, fuse_base_qkv=True, sdpa_gqa_mode="native", initialize_from_mha=False,
++    )
++    layer = model.bert.encoder.layer[0].attention.self
++    attention = layer.gt_attention
++    assert audit[0]["value_transform"] == "residual" and audit[0]["num_value_generators"] == 8
++    assert audit[0]["gt_mha_config"]["num_value_generators"] == 8
++    assert attention.value_transform_mode == "residual"
++    assert attention.value_generators.shape == (8, 8, 8)
++    assert attention.value_theta.shape == (12, 8)
++    assert not hasattr(attention, "theta")
++    plain_parameters = sum(p.numel() for p in plain.bert.encoder.layer[0].attention.self.parameters())
++    assert sum(p.numel() for p in layer.parameters()) == plain_parameters + 8 * 8 * 8 + 12 * 8
++    torch.testing.assert_close(attention.value_theta.norm(dim=-1), torch.full((12,), 0.02), rtol=1e-5, atol=0)
++    assert [name for name, _ in model.named_parameters() if is_head_coordinate_parameter(name)] == [
++        f"bert.encoder.layer.{index}.attention.self.gt_attention.value_theta" for index in range(2)
++    ]
++
++    hidden = torch.randn(2, 5, 96)
++    mask = torch.tensor([[1, 1, 1, 0, 0], [1, 1, 1, 1, 0]])
++    actual, = layer(hidden, attention_mask=mask)
++    expected, probs = layer(hidden, attention_mask=mask, output_attentions=True)
++    torch.testing.assert_close(actual, expected, atol=2e-6, rtol=2e-5)
++    assert torch.count_nonzero(probs[0, :, :, 3:]) == 0
++    # With the value generators at zero the layer is the plain LU layer with the same weights.
++    reference = plain.bert.encoder.layer[0].attention.self
++    state = {name: value for name, value in layer.state_dict().items() if ".value_" not in name}
++    reference.load_state_dict(state)
++    with torch.no_grad():
++        changed, = layer(hidden, attention_mask=mask)
++        base, = reference(hidden, attention_mask=mask)
++        assert (changed - base).abs().max() > 1e-6
++        attention.value_generators.zero_()
++        zeroed, = layer(hidden, attention_mask=mask)
++    torch.testing.assert_close(zeroed, base, atol=2e-6, rtol=2e-5)
++
++    attention.value_generators.data.normal_(std=0.1)
++    out, = layer(hidden, attention_mask=mask)
++    out.square().mean().backward()
+     assert all(torch.isfinite(param.grad).all() for param in layer.parameters())
++    assert attention.value_generators.grad.abs().max() > 0
++    assert attention.value_theta.grad.abs().max() > 0
++
++    with pytest.raises(ValueError, match="num_value_generators"):
++        BertGtMhaConfig(hidden_size=96, num_attention_heads=12, attention_type="gt_mha_residual", num_value_generators=8)
+ 
+ 
+ def test_bert_gt_mha_supports_wider_qk_bases_with_standard_values() -> None:

@@ -85,6 +85,7 @@ class LieGeneratedMetricAttention(nn.Module):
         raw_mixing_init: str = "direct",
         lu_init_scale: float = 0.02,
         fuse_lu_queries: bool = True,
+        num_value_generators: int | None = None,
     ) -> None:
         super().__init__()
         if d_model <= 0 or num_heads <= 0 or head_dim <= 0:
@@ -121,9 +122,18 @@ class LieGeneratedMetricAttention(nn.Module):
             raise ValueError(
                 "head_generator_symmetric_cap is unavailable for unconstrained metric_mode"
             )
+        if num_value_generators is None:
+            num_value_generators = num_generators
+        if num_value_generators < 0:
+            raise ValueError("num_value_generators must be non-negative")
         if metric_mode == "lu":
-            if value_transform != "none":
-                raise ValueError("LU metric mode requires value_transform='none'")
+            # LU heads may keep the base values or add the residual value pathway
+            # V_h = I + sum_m w_hm G_m. It is applied after aggregation, so the
+            # cache still holds one value per base.
+            if value_transform not in {"none", "lie_residual"}:
+                raise ValueError(
+                    "LU metric mode requires value_transform 'none' or 'lie_residual'"
+                )
             if metric_beta != 1.0:
                 raise ValueError("LU metric mode requires metric_beta=1.0")
             if metric_clip_min is not None or metric_clip_max is not None:
@@ -188,6 +198,10 @@ class LieGeneratedMetricAttention(nn.Module):
         self.learn_head_temperature = learn_head_temperature
         self.value_transform = value_transform
         self.value_transform_mode = self._resolve_value_transform_mode(value_transform, metric_mode)
+        uses_value_generators = self.value_transform_mode in {"exp", "residual", "quadratic"}
+        if uses_value_generators and num_value_generators == 0:
+            raise ValueError("a generated value transform requires num_value_generators > 0")
+        self.num_value_generators = num_value_generators if uses_value_generators else 0
         self.fuse_base_qkv = fuse_base_qkv
         self.fold_value_transform_into_output = fold_value_transform_into_output
         self.sdpa_gqa_mode = sdpa_gqa_mode
@@ -235,12 +249,14 @@ class LieGeneratedMetricAttention(nn.Module):
             )
         elif self.value_transform_mode in {"exp", "residual", "quadratic"}:
             if generator_type == "diagonal":
-                self.value_generators = nn.Parameter(torch.empty(num_generators, self.value_dim))
+                self.value_generators = nn.Parameter(
+                    torch.empty(num_value_generators, self.value_dim)
+                )
             else:
                 self.value_generators = nn.Parameter(
-                    torch.empty(num_generators, self.value_dim, self.value_dim)
+                    torch.empty(num_value_generators, self.value_dim, self.value_dim)
                 )
-            self.value_theta = nn.Parameter(torch.empty(num_heads, num_generators))
+            self.value_theta = nn.Parameter(torch.empty(num_heads, num_value_generators))
 
         self.reset_parameters()
 
@@ -296,9 +312,11 @@ class LieGeneratedMetricAttention(nn.Module):
             nn.init.zeros_(coordinates)
             return
 
+        # The metric and value coordinates can have different generator counts.
+        num_generators = coordinates.shape[-1]
         with torch.no_grad():
             if self.theta_init == "balanced_simplex":
-                if self.num_generators == 1:
+                if num_generators == 1:
                     # There is no head-diversity degree of freedom with one
                     # generator. Keep the sole coefficient nonzero for raw
                     # mixing; softmax mixing maps it to one regardless.
@@ -312,17 +330,17 @@ class LieGeneratedMetricAttention(nn.Module):
                     assignments = torch.arange(
                         self.num_heads,
                         device=coordinates.device,
-                    ).remainder(self.num_generators)
+                    ).remainder(num_generators)
                     directions = torch.full_like(
                         coordinates,
-                        -1.0 / self.num_generators,
+                        -1.0 / num_generators,
                     )
                     directions.scatter_(
                         1,
                         assignments[:, None],
-                        1.0 - 1.0 / self.num_generators,
+                        1.0 - 1.0 / num_generators,
                     )
-            elif self.theta_init == "circle" and self.num_generators >= 2:
+            elif self.theta_init == "circle" and num_generators >= 2:
                 head_ids = torch.arange(
                     self.num_heads,
                     device=coordinates.device,
@@ -341,10 +359,10 @@ class LieGeneratedMetricAttention(nn.Module):
                 directions = torch.zeros_like(coordinates)
                 directions[:, 0] = torch.cos(angles)
                 directions[:, 1] = torch.sin(angles)
-                if self.num_generators > 2:
+                if num_generators > 2:
                     noise = torch.randn(
                         self.num_heads,
-                        self.num_generators - 2,
+                        num_generators - 2,
                         device=coordinates.device,
                         dtype=coordinates.dtype,
                     )

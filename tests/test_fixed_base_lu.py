@@ -46,7 +46,7 @@ def dense_reference_metrics(layer):
     return torch.stack(matrices)
 
 
-def dense_reference_attention(layer, inputs, context, attention_mask, padding_mask):
+def dense_reference_attention(layer, inputs, context, attention_mask, padding_mask, value_maps=None):
     batch, query_length, _ = inputs.shape
     key_length = context.shape[1]
     w_q = layer.q_proj.weight.view(layer.num_base_heads, layer.base_dim, layer.d_model)
@@ -72,7 +72,8 @@ def dense_reference_attention(layer, inputs, context, attention_mask, padding_ma
         if padding_mask is not None:
             scores = scores.masked_fill(padding_mask[:, None, :], -torch.inf)
         probabilities = scores.softmax(-1)
-        heads.append(probabilities @ values)
+        aggregated = probabilities @ values
+        heads.append(aggregated if value_maps is None else aggregated @ value_maps[head])
         weights.append(probabilities)
     output = F.linear(torch.cat(heads, dim=-1), layer.out_proj.weight, layer.out_proj.bias)
     return output.reshape(batch, query_length, layer.d_model), torch.stack(weights, dim=1)
@@ -190,6 +191,153 @@ def test_degenerate_fixed_base_lu_shapes(num_heads, head_dim):
     ],
 )
 def test_fixed_base_lu_rejects_incompatible_settings(overrides, match):
+    with pytest.raises(ValueError, match=match):
+        make_lu_attention(**overrides)
+
+
+def make_lu_value_attention(**overrides):
+    """LU queries plus the residual value pathway of the earlier GT-MHA BERT recipe."""
+    settings = {
+        "value_transform": "lie_residual", "num_value_generators": 5,
+        "theta_init": "random_sphere", "theta_init_scale": 0.02,
+        "generator_mixing": "softmax", "stabilize_generators": False,
+    }
+    settings.update(overrides)
+    return make_lu_attention(**settings)
+
+
+def dense_reference_value_maps(layer):
+    """Assemble V_h = I + sum_m softmax(theta_h)_m G_m one head at a time."""
+    eye = torch.eye(layer.value_dim, dtype=layer.value_generators.dtype)
+    maps = []
+    for head in range(layer.num_heads):
+        weights = layer.value_theta[head].softmax(-1)
+        generator = sum(
+            weights[index] * layer.value_generators[index]
+            for index in range(layer.num_value_generators)
+        )
+        maps.append(eye + generator)
+    return torch.stack(maps)
+
+
+@pytest.mark.parametrize("need_weights", [False, True])
+@pytest.mark.parametrize("fold", [False, True])
+def test_fixed_base_lu_residual_value_pathway_matches_dense_fp64(need_weights, fold):
+    torch.manual_seed(21)
+    layer = make_lu_value_attention(
+        causal=True, bias=True, fuse_base_qkv=True, fuse_lu_queries=False,
+        sdpa_gqa_mode="expand", fold_value_transform_into_output=fold,
+    ).double()
+    with torch.no_grad():
+        for parameter in (layer.lu_lower, layer.lu_upper, layer.lu_log_diag):
+            parameter.normal_(std=0.4)
+        layer.value_generators.normal_(std=0.5)
+        layer.value_theta.normal_(std=1.0)
+        for projection in (layer.q_proj, layer.k_proj, layer.v_proj, layer.out_proj):
+            projection.bias.normal_(std=0.2)
+    reference = make_lu_value_attention(causal=True, bias=True).double()
+    reference.load_state_dict(layer.state_dict())
+    x = torch.randn(2, 5, 13, dtype=torch.float64, requires_grad=True)
+    ref_x = x.detach().clone().requires_grad_()
+
+    actual = layer(x, need_weights=need_weights)
+    expected, ref_weights = dense_reference_attention(
+        reference, ref_x, ref_x, None, None, value_maps=dense_reference_value_maps(reference),
+    )
+    if need_weights:
+        actual, weights = actual
+        torch.testing.assert_close(weights, ref_weights, rtol=1e-12, atol=1e-12)
+    torch.testing.assert_close(actual, expected, rtol=1e-12, atol=1e-12)
+    # The value maps must change the output, or the comparison above proves nothing about them.
+    plain, _ = dense_reference_attention(reference, ref_x, ref_x, None, None)
+    assert (plain - expected).abs().max() > 1e-3
+
+    loss_gradient = torch.randn_like(actual)
+    actual.backward(loss_gradient)
+    expected.backward(loss_gradient)
+    torch.testing.assert_close(x.grad, ref_x.grad, rtol=1e-11, atol=1e-11)
+    for (name, parameter), (ref_name, ref_parameter) in zip(
+        layer.named_parameters(), reference.named_parameters()
+    ):
+        assert name == ref_name
+        assert parameter.grad is not None
+        torch.testing.assert_close(parameter.grad, ref_parameter.grad, rtol=1e-11, atol=1e-11)
+    assert layer.value_generators.grad.abs().max() > 0
+    assert layer.value_theta.grad.abs().max() > 0
+
+
+def test_fixed_base_lu_residual_value_pathway_parameters_and_initialization():
+    torch.manual_seed(5)
+    sizes = {"num_heads": 12, "num_base_heads": 4, "d_model": 768, "head_dim": 64}
+    layer = make_lu_value_attention(num_value_generators=8, **sizes)
+    plain = make_lu_attention(**sizes)
+    assert set(dict(layer.named_parameters())) == {
+        "q_proj.weight", "k_proj.weight", "v_proj.weight", "out_proj.weight",
+        "lu_lower", "lu_upper", "lu_log_diag", "value_generators", "value_theta",
+    }
+    assert layer.num_generators == 0 and layer.num_value_generators == 8
+    assert plain.num_value_generators == 0
+    assert layer.value_generators.shape == (8, 64, 64)
+    assert layer.value_theta.shape == (12, 8)
+    # Earlier recipe: generator entries N(0, 0.02 / sqrt(64)), coordinates on a sphere of radius 0.02.
+    assert layer.value_generators.std().item() == pytest.approx(0.02 / 8, rel=0.05)
+    torch.testing.assert_close(layer.value_theta.norm(dim=-1), torch.full((12,), 0.02), rtol=1e-5, atol=0)
+    assert (layer.value_theta_weights() - 1 / 8).abs().max() < 0.01
+    distance = (layer.compute_value_transforms() - torch.eye(64)).flatten(1).norm(dim=-1) / 8
+    assert 0.005 < distance.min() and distance.max() < 0.01
+
+    with_values = attention_accounting(layer, sequence_length=128, dtype=torch.bfloat16)
+    without = attention_accounting(plain, sequence_length=128, dtype=torch.bfloat16)
+    assert with_values.total_parameters == without.total_parameters + 8 * 64 * 64 + 12 * 8
+    assert with_values.kv_cache_bytes_per_token_per_layer == without.kv_cache_bytes_per_token_per_layer
+
+
+def test_fixed_base_lu_zero_value_generators_equal_plain_lu():
+    torch.manual_seed(3)
+    layer = make_lu_value_attention(lu_init_scale=0.3).double()
+    plain = make_lu_attention(lu_init_scale=0.3).double()
+    with torch.no_grad():
+        layer.value_generators.zero_()
+    plain.load_state_dict(
+        {name: value for name, value in layer.state_dict().items() if not name.startswith("value_")}
+    )
+    x = torch.randn(2, 5, 13, dtype=torch.float64)
+    torch.testing.assert_close(layer(x), plain(x), rtol=1e-12, atol=1e-12)
+    torch.testing.assert_close(
+        layer(x, need_weights=True)[0], plain(x, need_weights=True)[0], rtol=1e-12, atol=1e-12,
+    )
+
+
+def test_fixed_base_lu_residual_value_pathway_keeps_base_sized_cache():
+    torch.manual_seed(17)
+    layer = make_lu_value_attention(causal=True, sdpa_gqa_mode="expand").double().eval()
+    with torch.no_grad():
+        layer.value_generators.normal_(std=0.5)
+    x = torch.randn(2, 6, 13, dtype=torch.float64)
+    with torch.no_grad():
+        full = layer(x)
+        cache = None
+        steps = []
+        for position in range(6):
+            output, cache = layer(x[:, position:position + 1], past_key_value=cache, use_cache=True)
+            steps.append(output)
+    torch.testing.assert_close(torch.cat(steps, dim=1), full, rtol=1e-11, atol=1e-11)
+    keys, values = cache
+    assert keys.shape == (2, layer.num_base_heads, 6, layer.base_dim)
+    assert values.shape == (2, layer.num_value_base_heads, 6, layer.value_dim)
+
+
+@pytest.mark.parametrize(
+    "overrides,match",
+    [
+        ({"value_transform": "lie_residual"}, "num_value_generators"),
+        ({"value_transform": "lie_residual", "num_value_generators": -1}, "num_value_generators"),
+        ({"value_transform": "lie"}, "value_transform"),
+        ({"value_transform": "lie_exp", "num_value_generators": 4}, "value_transform"),
+        ({"value_transform": "unconstrained"}, "value_transform"),
+    ],
+)
+def test_fixed_base_lu_rejects_unsupported_value_pathways(overrides, match):
     with pytest.raises(ValueError, match=match):
         make_lu_attention(**overrides)
 
