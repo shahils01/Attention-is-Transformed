@@ -173,6 +173,32 @@ All 14 evaluations completed on L40 nodes (vnode001–007), the same GPU type as
 
 - Batch 128 does not recover the untouched original either. The five fine-tunes of the original now span 62.1 to 63.4. The GT-MHA models were not fine-tuned at batch 128.
 
+## Queued 2026-12-02: seeds 2 and 3 for the distilled models
+
+Why: at matched heads per base the three methods are tied, and the comparison across sizes is suggestive but rests on one seed. On the seed-1 scenes (± 1 SE paired by scene):
+
+| LU against a larger baseline | Attention parameters | Success | Difference |
+|---|---|---|---|
+| LU 4/b vs GQA 16/b | 92.6M vs 110.0M | 65.8 vs 63.0 | +2.8 ± 1.3 |
+| LU 4/b vs collaborative 16/b | 92.6M vs 110.1M | 65.8 vs 64.6 | +1.2 ± 1.3 |
+| LU 16/b (lr 5e-6) vs GQA 16/b | 64.0M vs 110.0M | 63.7 vs 63.0 | +0.7 ± 1.3 |
+
+Two more seeds (scenes from 6000 and 8000, disjoint from seeds 0 and 1) triple the unseen-scene episodes per model to 3,000. No model is retrained; the checkpoints and scripts are the ones used for seed 1 (`rt2_eval_seed_job.sh NAME HALF SEED [CHECKPOINT]`, submitted with `--gpus=1 --constraint="gpu_l40|gpu_l40s|gpu_a40"`).
+
+| Model | Seed 2 jobs (tasks 1–25 / 26–50) | Seed 3 jobs (tasks 1–25 / 26–50) |
+|---|---|---|
+| Original X-VLA (`rt2_xvla_original`) | 22063586 / 22063587 | 22063600 / 22063601 |
+| LU 4/b, lr 5e-6 | 22063588 / 22063589 | 22063602 / 22063603 |
+| GQA, matches 16/b | 22063590 / 22063591 | 22063604 / 22063605 |
+| Collaborative, matches 16/b | 22063592 / 22063593 | 22063606 / 22063607 |
+| GQA, matches 4/b | 22063594 / 22063595 | 22063608 / 22063609 |
+| Collaborative, matches 4/b | 22063596 / 22063597 | 22063610 / 22063611 |
+| LU 16/b, lr 5e-6 | 22063598 / 22063599 | 22063612 / 22063613 |
+
+- The original is run once per new seed; on seed 1 it was run three times and pooled.
+- `analyze.py` does not yet read seeds 2 and 3 or pool seeds; that is added when the results are in.
+- All 28 jobs were pending when this was written: the 13 eligible GPUs were held by other users' jobs with about 6 hours left.
+
 ## Parameters and latency
 
 Job 21964346 measured these on one H100 NVL, using the LIBERO benchmark scripts (the LIBERO runs used an H100 80GB HBM3). Latency is the compiled median per action chunk.
