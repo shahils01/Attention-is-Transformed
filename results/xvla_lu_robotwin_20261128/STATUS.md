@@ -173,31 +173,62 @@ All 14 evaluations completed on L40 nodes (vnode001–007), the same GPU type as
 
 - Batch 128 does not recover the untouched original either. The five fine-tunes of the original now span 62.1 to 63.4. The GT-MHA models were not fine-tuned at batch 128.
 
-## Queued 2026-12-02: seeds 2 and 3 for the distilled models
+## Seeds 2 and 3 for the distilled models (run 2026-12-02 to 12-03) — final
 
-Why: at matched heads per base the three methods are tied, and the comparison across sizes is suggestive but rests on one seed. On the seed-1 scenes (± 1 SE paired by scene):
+Why: at matched heads per base the three methods were tied on seed 1, and the comparison across sizes (LU 4/b +2.8 ± 1.3 over GQA 16/b) rested on that one seed. Two more seeds (scenes from 6000 and 8000, disjoint from seeds 0 and 1) triple the unseen-scene episodes per model to 3,000. No model was retrained; the checkpoints and scripts are the ones used for seed 1 (`rt2_eval_seed_job.sh NAME HALF SEED [CHECKPOINT]`, submitted with `--gpus=1 --constraint="gpu_l40|gpu_l40s|gpu_a40"`).
 
-| LU against a larger baseline | Attention parameters | Success | Difference |
-|---|---|---|---|
-| LU 4/b vs GQA 16/b | 92.6M vs 110.0M | 65.8 vs 63.0 | +2.8 ± 1.3 |
-| LU 4/b vs collaborative 16/b | 92.6M vs 110.1M | 65.8 vs 64.6 | +1.2 ± 1.3 |
-| LU 16/b (lr 5e-6) vs GQA 16/b | 64.0M vs 110.0M | 63.7 vs 63.0 | +0.7 ± 1.3 |
+### Result: seeds 1 to 3 pooled
 
-Two more seeds (scenes from 6000 and 8000, disjoint from seeds 0 and 1) triple the unseen-scene episodes per model to 3,000. No model is retrained; the checkpoints and scripts are the ones used for seed 1 (`rt2_eval_seed_job.sh NAME HALF SEED [CHECKPOINT]`, submitted with `--gpus=1 --constraint="gpu_l40|gpu_l40s|gpu_a40"`).
+Success in percent over 50 tasks × 20 episodes per seed. The pooled difference treats each of the 150 (seed, task) pairs as 20 scenes paired between the two models; ± is 1 SE.
+
+| Model | Attention parameters | Seed 1 | Seed 2 | Seed 3 | Pooled | Against the original |
+|---|---|---|---|---|---|---|
+| Original X-VLA | | 66.8 (three runs) | 67.7 | 66.7 | 67.1 | |
+| GQA, matches 4/b | 129.4M | 66.1 | 65.3 | 66.8 | 66.1 | −1.0 ± 0.7 |
+| Collaborative, matches 4/b | 129.6M | 66.2 | 65.4 | 65.5 | 65.7 | −1.4 ± 0.7 |
+| LU 4/b, lr 5e-6 | 92.6M | 65.8 | 65.1 | 65.7 | 65.5 | −1.5 ± 0.7 |
+| Collaborative, matches 16/b | 110.1M | 64.6 | 65.1 | 64.4 | 64.7 | −2.4 ± 0.7 |
+| GQA, matches 16/b | 110.0M | 63.0 | 65.1 | 65.0 | 64.4 | −2.7 ± 0.7 |
+| LU 16/b, lr 5e-6 | 64.0M | 63.7 | 63.4 | 65.2 | 64.1 | −3.0 ± 0.7 |
+
+LU against each baseline, pooled:
+
+| Comparison | Attention parameters | Difference | By seed (1, 2, 3) | Tasks better / worse |
+|---|---|---|---|---|
+| LU 4/b vs GQA 4/b | 92.6M vs 129.4M | −0.5 ± 0.7 | −0.3, −0.2, −1.1 | 15 / 19 |
+| LU 4/b vs collaborative 4/b | 92.6M vs 129.6M | −0.2 ± 0.7 | −0.4, −0.3, +0.2 | 15 / 23 |
+| LU 4/b vs GQA 16/b | 92.6M vs 110.0M | +1.2 ± 0.7 | +2.8, 0.0, +0.7 | 26 / 14 |
+| LU 4/b vs collaborative 16/b | 92.6M vs 110.1M | +0.8 ± 0.7 | +1.2, 0.0, +1.3 | 19 / 18 |
+| LU 16/b vs GQA 16/b | 64.0M vs 110.0M | −0.3 ± 0.7 | +0.7, −1.7, +0.2 | 18 / 19 |
+| LU 16/b vs collaborative 16/b | 64.0M vs 110.1M | −0.6 ± 0.8 | −0.9, −1.7, +0.8 | 17 / 20 |
+| LU 16/b vs GQA 4/b | 64.0M vs 129.4M | −2.0 ± 0.8 | −2.4, −1.9, −1.6 | 14 / 22 |
+| LU 16/b vs collaborative 4/b | 64.0M vs 129.6M | −1.6 ± 0.8 | −2.5, −2.0, −0.3 | 15 / 21 |
+| LU 4/b vs LU 16/b | 92.6M vs 64.0M | +1.4 ± 0.7 | +2.1, +1.7, +0.5 | 21 / 18 |
+
+Reading:
+
+- LU does not beat either baseline at matched heads per base. All four matched differences are within 1 SE of zero, and all four point estimates are slightly negative (−0.2 to −0.6).
+- The seed-1 advantage of LU 4/b over GQA 16/b did not hold up: +2.8 on seed 1, 0.0 and +0.7 on the new seeds, +1.2 ± 0.7 pooled (1.6 SE). Over collaborative 16/b it is +0.8 ± 0.7.
+- What three seeds support: LU 4/b is within 1 SE of GQA and collaborative at 4/b with 28% fewer attention parameters, and it is not worse than the 16/b baselines, which have 19% more attention parameters than it.
+- Every distilled model is below the original, by 1.0 to 3.0 points; 4/b loses less than 16/b for all three methods.
+- LU 16/b is the lowest of the six and is 1.6 to 2.0 points below the 4/b baselines.
+
+### Jobs and hardware
 
 | Model | Seed 2 jobs (tasks 1–25 / 26–50) | Seed 3 jobs (tasks 1–25 / 26–50) |
 |---|---|---|
-| Original X-VLA (`rt2_xvla_original`) | 22063586 / 22063587 | 22063600 / 22063601 |
-| LU 4/b, lr 5e-6 | 22063588 / 22063589 | 22063602 / 22063603 |
-| GQA, matches 16/b | 22063590 / 22063591 | 22063604 / 22063605 |
-| Collaborative, matches 16/b | 22063592 / 22063593 | 22063606 / 22063607 |
-| GQA, matches 4/b | 22063594 / 22063595 | 22063608 / 22063609 |
-| Collaborative, matches 4/b | 22063596 / 22063597 | 22063610 / 22063611 |
-| LU 16/b, lr 5e-6 | 22063598 / 22063599 | 22063612 / 22063613 |
+| Original X-VLA (`rt2_xvla_original`) | 22063586 / 22063587, A40 / A40 | 22063600 / 22063601, L40 / L40 |
+| LU 4/b, lr 5e-6 | 22063588 / 22063589, L40S / L40S | 22063602 / 22063603, L40 / L40 |
+| GQA, matches 16/b | 22063590 / 22063591, L40 / L40 | 22063604 / 22063605, L40 / L40 |
+| Collaborative, matches 16/b | 22063592 / 22063593, L40 / L40 | 22063606 / 22063607, A40 / L40S |
+| GQA, matches 4/b | 22063594 / 22063595, L40 / L40 | 22063608 / 22063609, A40 / L40 |
+| Collaborative, matches 4/b | 22063596 / 22063597, L40 / L40S | 22063610 / 22063611, L40 / L40S |
+| LU 16/b, lr 5e-6 | 22063598 / 22063599, L40 / L40S | 22063612 / 22063613, L40 / L40 |
 
-- The original is run once per new seed; on seed 1 it was run three times and pooled.
-- `analyze.py` does not yet read seeds 2 and 3 or pool seeds; that is added when the results are in.
-- All 28 jobs were pending when this was written: the 13 eligible GPUs were held by other users' jobs with about 6 hours left.
+- All 28 jobs completed with 25 tasks × 20 episodes each. A40 is node0424, L40S is node0498, L40 is vnode001–007.
+- Hardware is mixed in the new seeds, where seed 1 was all L40. On seed 2 the original ran on A40s and no distilled model did; all six models are 2.3 to 4.3 points below the original on that seed, against 0.6 to 3.8 on seed 1. Whether the GPU type moves the success rate was not tested, so the seed-2 gap to the original may include a hardware effect. The comparisons among the distilled models mix L40, L40S and A40 as listed.
+- The original is run once per new seed; on seed 1 it was run three times and pooled, and the same run-to-run spread (up to 2.3 points for the same weights) applies to every single run here.
+- `analyze.py` reads seeds 2 and 3 and prints the pooled comparisons; its output for all seeds is `summary_three_seeds.json` (`pooled_seeds` holds the tables above). `summary.json` and `table_rows.tex` are older and cover seeds 0 and 1 of the first runs only.
 
 ## Parameters and latency
 
