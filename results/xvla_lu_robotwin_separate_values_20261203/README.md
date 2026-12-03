@@ -55,3 +55,14 @@ Mean relative error over the 48 sites; held-out action error is the relative L2 
 - At about 130M LU 4/b with values per head (3.3%) is behind collaborative 4/b (2.0%): with no value error on either side, collaborative's query–key fit is the better one at this level (0.093 against 0.114).
 - The query–key errors differ slightly from the earlier LU conversions (0.113 against 0.111 at 4/b) because every layer is calibrated on the outputs of the already-converted layers before it.
 - Held-out action error before distillation has not ranked RoboTwin success so far (the undistilled collaborative 4/b model had the lowest error and scored 3.1 ± 1.2 below its distilled version), so these numbers choose what to distill, not the result.
+
+## Distillation and RoboTwin evaluation (queued 2026-12-03)
+
+The two models near the 110M attention parameters of the 16/b baselines are distilled with the baselines' recipe, unchanged (`../xvla_lu_robotwin_20261128/palmetto_scripts/rt2_baseline_pipeline_job.sh TAG lu H`: X-VLA loss, 4,000 steps, batch 16, 3 gradient steps, lr 2e-5 and lr 5e-6; `TAG_best_distill_xvla.pt` links the lr with the lower held-out action error). The conversion step is skipped because `converted/TAG.pt` exists. Each evaluation (`rt2_eval_seed_job.sh TAG_best HALF SEED CHECKPOINT`, one L40, L40S or A40) starts only if the distillation job succeeds.
+
+| Model | Distillation job | Seed 1 (tasks 1–25 / 26–50) | Seed 2 | Seed 3 |
+|---|---|---|---|---|
+| LU 16/b, values per head (`rt2_lu_h16_v1_k100`, 112.6M) | 22092603 | 22092604 / 22092605 | 22092606 / 22092607 | 22092608 / 22092609 |
+| LU 4/b, values in pairs (`rt2_lu_h4_v2_k100`, 105.6M) | 22092610 | 22092611 / 22092612 | 22092613 / 22092614 | 22092615 / 22092616 |
+
+They are compared with the pooled three-seed results of `../xvla_lu_robotwin_20261128/STATUS.md` (original 67.1, GQA 16/b 64.4, collaborative 16/b 64.7, GQA 4/b 66.1, collaborative 4/b 65.7).
