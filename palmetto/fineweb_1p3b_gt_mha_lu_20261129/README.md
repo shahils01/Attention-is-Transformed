@@ -40,6 +40,19 @@ Task directory: `/scratch/shahils/lgma_jobs/fineweb_1p3b_gt_mha_lu_20b_h200x4_20
 |---|---|---|
 | 21974925 | CPU gate (`launch/cpu_tests.slurm`) | Passed: 42 tests, parameter count 1,093,752,832 |
 | 21974926 | 4×H200 preflight (`train.slurm` with `PREFLIGHT_ONLY=1`) | Passed 2026-12-01 on nodeai09: fused LU kernel active, BF16 output within 0.8% of the FP64 reference, 154,901 targets/s over 5 updates, peak memory 38.3 GiB on the first GPU |
-| 21975533 | Seed 0 training (`train.slurm`), starts after the preflight passes | Started 2026-12-01 09:23 EST on nodeai09. At update 168: loss 6.44, 154,600 targets/s (3.39 s per update), which puts the 38,147 updates at about 36 hours before evaluation and checkpoint time. W&B run `63a519314633480d9758bd6497093670` in `i2rLAB/lgma-fineweb-edu` |
+| 21975533 | Seed 0 training (`train.slurm`), starts after the preflight passes | Started 2026-12-01 09:23 EST on nodeai09. At update 168: loss 6.44, 154,600 targets/s (3.39 s per update), which puts the 38,147 updates at about 36 hours before evaluation and checkpoint time. W&B run `63a519314633480d9758bd6497093670` in `i2rLAB/lgma-fineweb-edu`. Completed 2026-12-02 21:52 EST after 36 h 29 min in one allocation, with no restart: 38,147 updates, 20,000,014,336 targets |
 
 The training job checkpoints every 1,000 updates and resubmits itself from the last checkpoint if its allocation ends or is preempted.
+
+## Result
+
+Loss on the full validation split (20,971,520 targets):
+
+| Targets | Updates | Validation loss |
+|---|---|---|
+| 10B | 19,074 | 2.748 |
+| 20B | 38,147 | 2.605 |
+
+On the fixed validation subset (1,048,576 targets) the loss at update 38,000 is 2.632.
+
+Final checkpoint `checkpoints/step_000038147.pt` (SHA-256 `8defaf5a…e7e27e`); milestones at 5B, 10B and 20B targets are in `milestones/`. The baselines' losses at 20B are on DeltaAI and are not compared here yet.
