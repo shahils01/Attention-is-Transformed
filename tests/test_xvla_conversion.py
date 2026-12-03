@@ -320,3 +320,68 @@ def test_collaborative_target_converts_and_round_trips():
     fresh.load_state_dict(converted.state_dict())
     with torch.no_grad():
         torch.testing.assert_close(fresh.eval()(*probe), actual)
+
+
+def _replant_values(model, generator, pairs=None):
+    """Replace every site's value projections: independent per head, or shared within ``pairs``."""
+    rand = lambda *shape: torch.randn(*shape, generator=generator, dtype=torch.float64)  # noqa: E731
+    window = model.vlm.vision_tower.window_attn
+    text = model.vlm.language_model.model.encoder.layers[0].self_attn
+    policy = model.transformer.blocks[0].attn
+    with torch.no_grad():
+        for weight in (window.qkv.weight[2 * D:], text.v_proj.weight, policy.qkv.weight[2 * D:]):
+            groups = pairs if pairs is not None else [[h] for h in range(H)]
+            for members in groups:
+                shared = rand(D, DIM)
+                for h in members:
+                    mix = rand(DIM, DIM) if pairs is not None else torch.eye(DIM, dtype=torch.float64)
+                    weight[h * DIM:(h + 1) * DIM] = (shared @ mix).T
+
+
+def test_separate_value_groups_are_exact_for_planted_values_and_round_trip():
+    import copy
+    for value_heads, pairs in [(1, None), (2, [[0, 2], [1, 3], [4, 7], [5, 6]])]:
+        generator = torch.Generator().manual_seed(11)
+        model = TinyXVLA(generator)
+        _replant_values(model, generator, pairs)
+        run_vlm, run_full = _run_fns([_batch(generator) for _ in range(4)])
+        probe = _batch(generator, batch=3)
+        with torch.no_grad():
+            expected = model(*probe)
+
+        # One value projection per base cannot represent these values.
+        _, _, shared = convert_xvla(copy.deepcopy(model), run_vlm, run_full,
+                                    max_core_condition=None, log=lambda _: None)
+        assert min(r["ov_relative_error"] for r in shared) > 1e-2
+
+        converted, sites, reports = convert_xvla(
+            model, run_vlm, run_full, value_heads_per_base=value_heads,
+            max_core_condition=None, log=lambda _: None,
+        )
+        assert [s["num_value_base_heads"] for s in sites] == [H // value_heads] * 3
+        assert all(r["qk_relative_error"] < 1e-6 and r["ov_relative_error"] < 1e-6 for r in reports)
+        lu = converted.transformer.blocks[0].attn.lu
+        assert lu.v_proj.out_features == H // value_heads * DIM
+        with torch.no_grad():
+            actual = converted(*probe)
+        torch.testing.assert_close(actual, expected, rtol=1e-6, atol=1e-6)
+
+        fresh = apply_lu_structure(TinyXVLA(torch.Generator().manual_seed(2)), sites)
+        fresh.load_state_dict(converted.state_dict())
+        with torch.no_grad():
+            torch.testing.assert_close(fresh.eval()(*probe), actual)
+            for fold, repeat in [(False, True), (False, False), (True, True), (True, False)]:
+                fast = export_fast(copy.deepcopy(converted), fold_queries=fold, kv_repeat=repeat)
+                torch.testing.assert_close(fast(*probe), actual, rtol=1e-9, atol=1e-9)
+
+
+def test_value_groups_must_nest_in_the_bases():
+    model = TinyXVLA(torch.Generator().manual_seed(4))
+    assert [s.num_value_base_heads for s in find_attention_sites(model, value_heads_per_base=4)] == [None] * 3
+    assert [s.num_value_base_heads for s in find_attention_sites(model, value_heads_per_base=2)] == [4] * 3
+    for bad in ({"value_heads_per_base": 3}, {"target": "gqa", "value_heads_per_base": 2}):
+        try:
+            find_attention_sites(model, **bad)
+        except ValueError:
+            continue
+        raise AssertionError(f"accepted {bad}")

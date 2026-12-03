@@ -12,6 +12,10 @@ orthogonal similarity gauge is chosen before an unpivoted LU factorisation.
 Values only need a shared input subspace, because each head keeps its own
 output projection, so they use the top principal subspace of the whitened OV
 circuits. Every step is exact when the source heads already share subspaces.
+A per-head linear map on the values would fold into that output projection, so
+the only way to lower the value error is a wider value subspace: with
+``num_value_base_heads`` larger than ``num_base_heads`` each base is split into
+value groups of consecutive heads (anchor first), each with its own subspace.
 
 Biases are handled exactly. Query biases enter through an input augmented
 with a constant 1. Key biases add a per-query constant to every score, which
@@ -355,6 +359,53 @@ def _fit_group(q, k, v, o, members, rank, hooi_iters, tol, max_condition=None):
     )
 
 
+def _value_side(v, o):
+    return v @ _sym_sqrt(o @ o.transpose(-1, -2))
+
+
+def _split_values(value_side, members, anchor_local, per_value, rank, max_sweeps=20):
+    """Partition a base's heads into value groups of ``per_value``, anchor in the first.
+
+    Greedy pairwise swaps (the anchor never moves) maximise the value energy the
+    groups' top subspaces capture. Returns the local head order, value groups
+    as consecutive runs of it.
+    """
+    others = [i for i in range(len(members)) if i != anchor_local]
+    order = [anchor_local] + others
+    chunks = [order[i:i + per_value] for i in range(0, len(order), per_value)]
+    energy = lambda chunk: _group_energy(value_side, [members[i] for i in chunk], rank)  # noqa: E731
+    for _ in range(max_sweeps):
+        improved = False
+        for a in range(len(chunks)):
+            for b in range(a + 1, len(chunks)):
+                for ia in range(len(chunks[a])):
+                    for ib in range(len(chunks[b])):
+                        if chunks[a][ia] == anchor_local or chunks[b][ib] == anchor_local:
+                            continue
+                        new_a, new_b = list(chunks[a]), list(chunks[b])
+                        new_a[ia], new_b[ib] = chunks[b][ib], chunks[a][ia]
+                        gain = energy(new_a) + energy(new_b) - energy(chunks[a]) - energy(chunks[b])
+                        if gain > 1e-12 * (1.0 + energy(chunks[a]) + energy(chunks[b])):
+                            chunks[a], chunks[b], improved = new_a, new_b, True
+        if not improved:
+            break
+    return [i for chunk in chunks for i in chunk]
+
+
+def _fit_values(value_side, v, o, members, order, per_value, rank):
+    """Value subspace per run of ``per_value`` heads in ``order`` (local indices)."""
+    p_bases, outputs, captured, total = [], {}, 0.0, 0.0
+    for start in range(0, len(order), per_value):
+        heads = [members[i] for i in order[start:start + per_value]]
+        p_basis, energy = _top_subspace(torch.cat([value_side[h] for h in heads], dim=1), rank)
+        p_bases.append(p_basis)
+        captured += float(energy)
+        total += float(value_side[heads].square().sum())
+        for local, h in zip(order[start:start + per_value], heads):
+            outputs[local] = (p_basis.T @ v[h]) @ o[h]
+    return p_bases, outputs, captured, total
+
+
 def _relative_error(fits, key) -> float:
     captured = sum(fit[key][0] for fit in fits)
     total = sum(fit[key][1] for fit in fits)
@@ -392,16 +443,25 @@ def fit_lu_heads(
     seed: int = 0,
     max_core_condition: float | None = None,
     fit_device: str | torch.device | None = None,
+    num_value_base_heads: int | None = None,
 ) -> ConvertedLU:
     """Fit LU GT-MHA weights for one layer.
 
     ``max_core_condition`` trades a small, reported score error for bounded
     metric conditioning; ``None`` keeps the fit exact for shared subspaces.
+    ``num_value_base_heads`` (default ``num_base_heads``) must be a multiple of
+    ``num_base_heads``: value groups nest inside the query-key bases.
     """
     heads, rank = weights.heads, weights.dim
     if num_base_heads <= 0 or heads % num_base_heads:
         raise ValueError("num_base_heads must divide num_heads")
     per_group = heads // num_base_heads
+    if num_value_base_heads is None:
+        num_value_base_heads = num_base_heads
+    if heads % num_value_base_heads or num_value_base_heads % num_base_heads:
+        raise ValueError("num_value_base_heads must divide num_heads and be a multiple of num_base_heads")
+    per_value = heads // num_value_base_heads
+    separate_values = per_value != per_group
     has_query_bias = weights.query_bias is not None
     if fit_device is not None:
         weights, inputs = weights.to(fit_device), inputs.to(fit_device)
@@ -423,6 +483,15 @@ def fit_lu_heads(
     )
     fits = [fit(members) for members in groups]
     contiguous_fits = fits if groups == contiguous else [fit(members) for members in contiguous]
+    if separate_values:
+        value_side = _value_side(v, o)
+        # Diagnostic: value groups of consecutive heads within the contiguous bases.
+        contiguous_ov = [0.0, 0.0]
+        for members in contiguous:
+            _, _, captured, total = _fit_values(value_side, v, o, members, list(range(per_group)), per_value, rank)
+            contiguous_ov[0] += captured
+            contiguous_ov[1] += total
+        ov_captured = ov_total = 0.0
 
     query_rows, key_rows, value_rows, out_columns = [], [], [], []
     lowers, pivot_list, uppers = [], [], []
@@ -440,6 +509,8 @@ def fit_lu_heads(
                 candidates.append((worst if math.isfinite(worst) else math.inf, local))
             anchor_local = min(candidates)[1]
         order = [anchor_local] + [i for i in range(per_group) if i != anchor_local]
+        if separate_values:
+            order = _split_values(value_side, members, anchor_local, per_value, rank)
         anchors.append(members[anchor_local])
         gauge = torch.eye(rank, dtype=torch.float64, device=q.device)
         if per_group > 1:
@@ -464,17 +535,31 @@ def fit_lu_heads(
         # Score-preserving gauge: Wq_c -> Wq_c A, Wk_c -> Wk_c A^{-T}, M -> A^T M A.
         query_rows.append(query_inv @ fit["u"] @ cores[anchor_local] @ gauge)
         key_rows.append((key_inv @ fit["v"] @ gauge).T)
-        value_rows.append((key_inv @ fit["p"]).T)
-        out_columns.extend(fit["outputs"][i].T for i in order)
+        if separate_values:
+            p_bases, outputs, captured, total = _fit_values(value_side, v, o, members, order, per_value, rank)
+            value_rows.extend((key_inv @ p_basis).T for p_basis in p_bases)
+            out_columns.extend(outputs[i].T for i in order)
+            ov_captured += captured
+            ov_total += total
+        else:
+            value_rows.append((key_inv @ fit["p"]).T)
+            out_columns.extend(fit["outputs"][i].T for i in order)
 
     split = [_split_query(rows, has_query_bias) for rows in query_rows]
+    if separate_values:
+        ov_error = max(0.0, 1 - ov_captured / ov_total) ** 0.5 if ov_total > 0 else 0.0
+        contiguous_ov_error = (max(0.0, 1 - contiguous_ov[0] / contiguous_ov[1]) ** 0.5
+                               if contiguous_ov[1] > 0 else 0.0)
+    else:
+        ov_error = _relative_error(fits, "ov")
+        contiguous_ov_error = _relative_error(contiguous_fits, "ov")
     report = LayerConversionReport(
         groups=groups,
         anchors=anchors,
         qk_relative_error=_relative_error(fits, "qk"),
-        ov_relative_error=_relative_error(fits, "ov"),
+        ov_relative_error=ov_error,
         contiguous_qk_relative_error=_relative_error(contiguous_fits, "qk"),
-        contiguous_ov_relative_error=_relative_error(contiguous_fits, "ov"),
+        contiguous_ov_relative_error=contiguous_ov_error,
         negative_pivots=negative,
         heads_needing_signs=needing_signs,
         max_factor_entry=growth,
@@ -666,13 +751,14 @@ def _copy(parameter: torch.Tensor | None, value: torch.Tensor | None) -> None:
 
 
 def _build_lu_module(converted: ConvertedLU, *, d_model, num_heads, head_dim, num_base_heads,
-                     dropout, causal, bias, signed_pivots, device, dtype):
+                     dropout, causal, bias, signed_pivots, device, dtype, num_value_base_heads=None):
     cls = SignedPivotLUAttention if signed_pivots else LieGeneratedMetricAttention
     with torch.random.fork_rng(devices=[]):
         target = cls(
             d_model=d_model, num_heads=num_heads, head_dim=head_dim, num_generators=0,
             dropout=dropout, bias=bias, causal=causal, metric_mode="lu",
             num_base_heads=num_base_heads, value_transform="none",
+            num_value_base_heads=num_value_base_heads,
         )
     target = target.to(device=device, dtype=dtype)
     _copy(target.q_proj.weight, converted.query_weight)

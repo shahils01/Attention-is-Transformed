@@ -62,6 +62,7 @@ class AttentionSite:
     window_size: int | None = None
     target: str = "lu"  # lu | gqa | collaborative
     rank: int | None = None  # collaborative shared Q/K width
+    num_value_base_heads: int | None = None  # LU value groups; None = one per base
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -163,10 +164,13 @@ class FastLUAttention(nn.Module):
         self.fold_queries, self.kv_repeat = fold_queries, kv_repeat
         if lu.metric_mode != "lu" or lu.logit_scale_mode != "sqrt_dim" or hasattr(lu, "head_logit_scale"):
             raise ValueError("FastLUAttention requires an LU layer with sqrt_dim scaling")
-        if lu.value_dim != lu.head_dim or lu.num_value_base_heads != lu.num_base_heads:
-            raise ValueError("FastLUAttention requires matching query and value groups")
+        if lu.value_dim != lu.head_dim:
+            raise ValueError("FastLUAttention requires value width equal to head width")
         self.num_heads, self.head_dim = lu.num_heads, lu.head_dim
         self.bases, self.per_base = lu.num_base_heads, lu.generated_heads_per_base
+        self.value_bases, self.per_value = lu.num_value_base_heads, lu.generated_value_heads_per_base
+        if self.value_bases % self.bases:
+            raise ValueError("FastLUAttention requires value groups nested in the bases")
         self.d_model = lu.d_model
         width = self.bases * self.head_dim
         weight = lu.q_proj.weight
@@ -174,8 +178,8 @@ class FastLUAttention(nn.Module):
         has_bias = lu.q_proj.bias is not None
         d, g, c = self.head_dim, self.per_base, self.bases
         self.query_width = self.num_heads * d if fold_queries else width
-        self.qkv = nn.Linear(self.d_model, self.query_width + 2 * width, bias=has_bias,
-                             device=weight.device, dtype=dtype)
+        self.qkv = nn.Linear(self.d_model, self.query_width + width + self.value_bases * self.head_dim,
+                             bias=has_bias, device=weight.device, dtype=dtype)
         with torch.no_grad():
             exact = torch.float64 if weight.dtype == torch.float64 else torch.float32
             metrics = lu.compute_metrics(dtype=exact)  # [H, d, d], base-major
@@ -201,19 +205,22 @@ class FastLUAttention(nn.Module):
         if need_weights:
             raise ValueError("FastLUAttention does not return attention weights")
         batch, length, _ = x.shape
-        c, d = self.bases, self.head_dim
-        q, k, v = self.qkv(x).split((self.query_width, c * d, c * d), dim=-1)
+        c, d, cv = self.bases, self.head_dim, self.value_bases
+        q, k, v = self.qkv(x).split((self.query_width, c * d, cv * d), dim=-1)
         if not self.fold_queries:
             q = torch.einsum("btcd,cde->btce", q.view(batch, length, c, d), self.expand.to(q.dtype))
         q = q.reshape(batch, length, self.num_heads, d).transpose(1, 2)
         k = k.view(batch, length, c, d).transpose(1, 2)
-        v = v.view(batch, length, c, d).transpose(1, 2)
+        v = v.view(batch, length, cv, d).transpose(1, 2)
+        if cv != c:
+            # Head h reads key base h // per_base = (h // per_value) // (cv // c).
+            k = k.repeat_interleave(cv // c, dim=1)
         if attn_mask is not None:
             attn_mask = attn_mask.to(q.dtype)
         if self.kv_repeat:
             # Repeated K/V keep SDPA on its fused kernels; enable_gqa may fall back to math.
-            k = k.repeat_interleave(self.per_base, dim=1)
-            v = v.repeat_interleave(self.per_base, dim=1)
+            k = k.repeat_interleave(self.per_value, dim=1)
+            v = v.repeat_interleave(self.per_value, dim=1)
             out = nn.functional.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask)
         else:
             out = nn.functional.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask, enable_gqa=True)
@@ -274,15 +281,20 @@ def _classify(name: str, module: nn.Module) -> str | None:
 
 
 def find_attention_sites(model: nn.Module, heads_per_base: int = 4,
-                         kinds: Iterable[str] = KINDS, target: str = "lu") -> list[AttentionSite]:
+                         kinds: Iterable[str] = KINDS, target: str = "lu",
+                         value_heads_per_base: int | None = None) -> list[AttentionSite]:
     """List convertible attention modules in dataflow order (vision, text, policy).
 
     ``heads_per_base`` sets LU bases and GQA key/value groups per layer; the
     collaborative shared width is ``bases * head_dim``, the same width as the
-    LU shared projections at that compression level.
+    LU shared projections at that compression level. ``value_heads_per_base``
+    (LU only) gives values smaller groups nested in each base; ``None`` shares
+    one value projection per base.
     """
     if target not in TARGETS:
         raise ValueError(f"target must be one of {TARGETS}")
+    if value_heads_per_base is not None and target != "lu":
+        raise ValueError("value_heads_per_base applies to the LU target only")
     kinds = set(kinds)
     sites = []
     for name, module in model.named_modules():
@@ -304,8 +316,15 @@ def find_attention_sites(model: nn.Module, heads_per_base: int = 4,
         if heads % per_base:
             raise ValueError(f"{name}: {heads} heads not divisible by {per_base}")
         bases = heads // per_base
+        value_bases = None
+        if value_heads_per_base is not None:
+            per_value = min(value_heads_per_base, per_base)
+            if per_base % per_value:
+                raise ValueError(f"{name}: {per_value} value heads do not divide a base of {per_base}")
+            value_bases = heads // per_value if per_value != per_base else None
         sites.append(AttentionSite(name, kind, d_model, heads, head_dim, bases, dropout, window,
-                                   target, bases * head_dim if target == "collaborative" else None))
+                                   target, bases * head_dim if target == "collaborative" else None,
+                                   value_bases))
     order = {kind: index for index, kind in enumerate(KINDS)}
     return sorted(sites, key=lambda site: order[site.kind])
 
@@ -345,6 +364,7 @@ def _empty_lu(site: AttentionSite, device, dtype) -> nn.Module:
                 d_model=site.d_model, num_heads=site.num_heads, head_dim=site.head_dim,
                 num_generators=0, dropout=site.dropout, bias=True, causal=False,
                 metric_mode="lu", num_base_heads=site.num_base_heads, value_transform="none",
+                num_value_base_heads=site.num_value_base_heads,
             )
     return module.to(device=device, dtype=dtype)
 
@@ -401,6 +421,7 @@ def convert_xvla(
     heads_per_base: int = 4,
     kinds: Iterable[str] = KINDS,
     target: str = "lu",
+    value_heads_per_base: int | None = None,
     max_tokens: int = 131072,
     fit_device: str | torch.device | None = None,
     log: Callable[[str], None] = print,
@@ -417,7 +438,7 @@ def convert_xvla(
     if target == "lu":
         fit_options.setdefault("grouping", "contiguous")
         fit_options.setdefault("max_core_condition", 100.0)
-    sites = find_attention_sites(model, heads_per_base, kinds, target)
+    sites = find_attention_sites(model, heads_per_base, kinds, target, value_heads_per_base)
     reports = []
     was_training = model.training
     model.eval()
@@ -448,9 +469,11 @@ def convert_xvla(
                 report = {**fit["report"], "max_metric_condition": float("nan")}
             else:
                 converted: ConvertedLU = fit_lu_heads(
-                    weights, inputs, site.num_base_heads, fit_device=fit_device, **fit_options,
+                    weights, inputs, site.num_base_heads, fit_device=fit_device,
+                    num_value_base_heads=site.num_value_base_heads, **fit_options,
                 )
                 module = _build_lu_module(converted, num_base_heads=site.num_base_heads,
+                                          num_value_base_heads=site.num_value_base_heads,
                                           signed_pivots=True, **shape)
                 report = converted.report.to_dict()
             _set(model, site.path, _wrap(site, module.eval(), source))
