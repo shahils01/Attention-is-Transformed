@@ -29,6 +29,29 @@ Installed on Palmetto 2026-12-03 in `/scratch/shahils/xvla_lu/{lgma/src/lgma,lgm
 | Job | What | Result |
 |---|---|---|
 | Palmetto 22091445 | CPU tests (`test_job.sh`): `test_xvla_conversion.py`, `test_mha_conversion.py`, `test_fixed_base_lu.py` against a staged copy | 37 passed, 3 skipped (CUDA) |
-| Palmetto 22091531 | Conversion only, one H100 (`convert_job.sh "4:2 4:1 16:4 16:1"`): LU 4/b with values in pairs and per head, LU 16/b with values in groups of 4 and per head; κ = 100, 256 calibration and 256 held-out recorded observations, as the earlier conversions | Pending when this was written |
+| Palmetto 22091531 | Conversion only, one H100 (`convert_job.sh "4:2 4:1 16:4 16:1"`): LU 4/b with values in pairs and per head, LU 16/b with values in groups of 4 and per head; κ = 100, 256 calibration and 256 held-out recorded observations, as the earlier conversions | Completed 2026-12-03 14:20 EST in 41 min on nodeai07 |
 
-Outputs: `/scratch/shahils/xvla_lu/converted/rt2_lu_h{H}_v{V}_k100.{pt,json}`. Distillation and RoboTwin evaluation follow once the conversion errors are known.
+Outputs: `/scratch/shahils/xvla_lu/converted/rt2_lu_h{H}_v{V}_k100.{pt,json}`.
+
+## Conversion result (before distillation)
+
+Mean relative error over the 48 sites; held-out action error is the relative L2 distance of the converted model's action chunks from the original's on 256 held-out recorded observations, same noise. The first six rows are the earlier conversions. Summaries and the job log are in `conversion/`.
+
+| Model | Attention parameters | Query–key error | Value–output error | Held-out action error |
+|---|---|---|---|---|
+| LU 4/b, one value group per base | 92.6M | 0.111 | 0.211 | 6.2% |
+| GQA 4/b | 129.4M | 0.067 | 0.211 | 4.3% |
+| Collaborative 4/b | 129.6M | 0.093 | 0.000 | 2.0% |
+| LU 16/b, one value group per base | 64.0M | 0.177 | 0.291 | 12.1% |
+| GQA 16/b | 110.0M | 0.122 | 0.292 | 10.2% |
+| Collaborative 16/b | 110.1M | 0.213 | 0.000 | 7.9% |
+| **LU 4/b, values in pairs** (`rt2_lu_h4_v2_k100`) | 105.6M | 0.113 | 0.135 | 4.2% |
+| **LU 4/b, values per head** (`rt2_lu_h4_v1_k100`) | 131.5M | 0.114 | 0.000 | 3.3% |
+| **LU 16/b, values in groups of 4** (`rt2_lu_h16_v4_k100`) | 73.7M | 0.181 | 0.206 | 8.6% |
+| **LU 16/b, values per head** (`rt2_lu_h16_v1_k100`) | 112.6M | 0.185 | 0.000 | 6.2% |
+
+- Near the 110M budget of the 16/b baselines, LU 16/b with values per head (112.6M) is closer to the original than both: 6.2% against 7.9% (collaborative) and 10.2% (GQA). LU 4/b with values in pairs (105.6M) is closer still, 4.2%.
+- LU 16/b with values in groups of 4 (73.7M) is closer than GQA 16/b (8.6% against 10.2%) with a third fewer attention parameters.
+- At about 130M LU 4/b with values per head (3.3%) is behind collaborative 4/b (2.0%): with no value error on either side, collaborative's query–key fit is the better one at this level (0.093 against 0.114).
+- The query–key errors differ slightly from the earlier LU conversions (0.113 against 0.111 at 4/b) because every layer is calibrated on the outputs of the already-converted layers before it.
+- Held-out action error before distillation has not ranked RoboTwin success so far (the undistilled collaborative 4/b model had the lowest error and scored 3.1 ± 1.2 below its distilled version), so these numbers choose what to distill, not the result.

@@ -1,0 +1,230 @@
+NVIDIA H100 80GB HBM3
+[Thu Dec  3 13:39:20 EST 2026] convert rt2_lu_h4_v2_k100 heads_per_base=4 value_heads_per_base=2
+6272 recorded observations; 256 calibration, 256 held out
+Florence2ForConditionalGeneration has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+teacher noise floor (different noise seeds): {'relative_l2': 0.004322112072259188, 'relative_l2_position': 0.0007363680051639676, 'relative_l2_rotation6d': 0.007630972191691399, 'gripper_mae': 0.0001739400759106502, 'mse': 6.224731805559713e-06}
+[1/48] vlm.vision_tower.blocks.0.0.spatial_block.window_attn.fn (vision, 8h/2b): qk 0.042 ov 0.136 cond 6.1e+01
+[2/48] vlm.vision_tower.blocks.1.0.spatial_block.window_attn.fn (vision, 16h/4b): qk 0.093 ov 0.218 cond 1.3e+03
+[3/48] vlm.vision_tower.blocks.2.0.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.051 ov 0.105 cond 6.4e+03
+[4/48] vlm.vision_tower.blocks.2.1.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.129 ov 0.178 cond 3.1e+03
+[5/48] vlm.vision_tower.blocks.2.2.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.172 ov 0.241 cond 3.9e+03
+[6/48] vlm.vision_tower.blocks.2.3.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.192 ov 0.310 cond 3.5e+03
+[7/48] vlm.vision_tower.blocks.2.4.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.129 ov 0.289 cond 2.1e+03
+[8/48] vlm.vision_tower.blocks.2.5.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.104 ov 0.302 cond 2.0e+03
+[9/48] vlm.vision_tower.blocks.2.6.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.093 ov 0.333 cond 1.3e+03
+[10/48] vlm.vision_tower.blocks.2.7.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.073 ov 0.363 cond 7.8e+02
+[11/48] vlm.vision_tower.blocks.2.8.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.066 ov 0.377 cond 4.7e+02
+[12/48] vlm.vision_tower.blocks.3.0.spatial_block.window_attn.fn (vision, 64h/16b): qk 0.099 ov 0.360 cond 1.4e+03
+[13/48] vlm.language_model.model.encoder.layers.0.self_attn (text, 16h/4b): qk 0.044 ov 0.079 cond 2.7e+03
+[14/48] vlm.language_model.model.encoder.layers.1.self_attn (text, 16h/4b): qk 0.065 ov 0.076 cond 8.3e+02
+[15/48] vlm.language_model.model.encoder.layers.2.self_attn (text, 16h/4b): qk 0.069 ov 0.122 cond 4.7e+02
+[16/48] vlm.language_model.model.encoder.layers.3.self_attn (text, 16h/4b): qk 0.066 ov 0.091 cond 5.6e+02
+[17/48] vlm.language_model.model.encoder.layers.4.self_attn (text, 16h/4b): qk 0.062 ov 0.111 cond 6.6e+02
+[18/48] vlm.language_model.model.encoder.layers.5.self_attn (text, 16h/4b): qk 0.062 ov 0.096 cond 4.6e+02
+[19/48] vlm.language_model.model.encoder.layers.6.self_attn (text, 16h/4b): qk 0.058 ov 0.120 cond 4.7e+02
+[20/48] vlm.language_model.model.encoder.layers.7.self_attn (text, 16h/4b): qk 0.059 ov 0.127 cond 4.1e+02
+[21/48] vlm.language_model.model.encoder.layers.8.self_attn (text, 16h/4b): qk 0.059 ov 0.118 cond 2.8e+02
+[22/48] vlm.language_model.model.encoder.layers.9.self_attn (text, 16h/4b): qk 0.058 ov 0.137 cond 4.7e+02
+[23/48] vlm.language_model.model.encoder.layers.10.self_attn (text, 16h/4b): qk 0.063 ov 0.128 cond 3.5e+02
+[24/48] vlm.language_model.model.encoder.layers.11.self_attn (text, 16h/4b): qk 0.059 ov 0.138 cond 5.1e+02
+[25/48] transformer.blocks.0.attn (policy, 16h/4b): qk 0.139 ov 0.114 cond 2.5e+03
+[26/48] transformer.blocks.1.attn (policy, 16h/4b): qk 0.170 ov 0.155 cond 2.0e+03
+[27/48] transformer.blocks.2.attn (policy, 16h/4b): qk 0.196 ov 0.148 cond 2.0e+03
+[28/48] transformer.blocks.3.attn (policy, 16h/4b): qk 0.240 ov 0.143 cond 2.3e+03
+[29/48] transformer.blocks.4.attn (policy, 16h/4b): qk 0.223 ov 0.125 cond 2.9e+03
+[30/48] transformer.blocks.5.attn (policy, 16h/4b): qk 0.262 ov 0.149 cond 3.6e+03
+[31/48] transformer.blocks.6.attn (policy, 16h/4b): qk 0.272 ov 0.151 cond 3.4e+03
+[32/48] transformer.blocks.7.attn (policy, 16h/4b): qk 0.276 ov 0.148 cond 3.1e+03
+[33/48] transformer.blocks.8.attn (policy, 16h/4b): qk 0.259 ov 0.136 cond 3.7e+03
+[34/48] transformer.blocks.9.attn (policy, 16h/4b): qk 0.250 ov 0.120 cond 3.6e+03
+[35/48] transformer.blocks.10.attn (policy, 16h/4b): qk 0.187 ov 0.112 cond 3.7e+03
+[36/48] transformer.blocks.11.attn (policy, 16h/4b): qk 0.116 ov 0.085 cond 4.3e+03
+[37/48] transformer.blocks.12.attn (policy, 16h/4b): qk 0.068 ov 0.053 cond 4.2e+03
+[38/48] transformer.blocks.13.attn (policy, 16h/4b): qk 0.063 ov 0.057 cond 3.6e+03
+[39/48] transformer.blocks.14.attn (policy, 16h/4b): qk 0.065 ov 0.036 cond 3.2e+03
+[40/48] transformer.blocks.15.attn (policy, 16h/4b): qk 0.069 ov 0.025 cond 3.1e+03
+[41/48] transformer.blocks.16.attn (policy, 16h/4b): qk 0.069 ov 0.019 cond 4.5e+03
+[42/48] transformer.blocks.17.attn (policy, 16h/4b): qk 0.071 ov 0.019 cond 2.6e+03
+[43/48] transformer.blocks.18.attn (policy, 16h/4b): qk 0.075 ov 0.019 cond 2.9e+03
+[44/48] transformer.blocks.19.attn (policy, 16h/4b): qk 0.075 ov 0.026 cond 1.3e+03
+[45/48] transformer.blocks.20.attn (policy, 16h/4b): qk 0.073 ov 0.029 cond 1.3e+03
+[46/48] transformer.blocks.21.attn (policy, 16h/4b): qk 0.074 ov 0.027 cond 1.2e+03
+[47/48] transformer.blocks.22.attn (policy, 16h/4b): qk 0.075 ov 0.030 cond 6.9e+02
+[48/48] transformer.blocks.23.attn (policy, 16h/4b): qk 0.075 ov 0.024 cond 9.5e+02
+student vs teacher (same noise): {'relative_l2': 0.04172023758292198, 'relative_l2_position': 0.010976966470479965, 'relative_l2_rotation6d': 0.04499318450689316, 'gripper_mae': 0.009702373296022415, 'mse': 0.0005799838691018522}
+saved /scratch/shahils/xvla_lu/converted/rt2_lu_h4_v2_k100.pt
+[Thu Dec  3 13:49:26 EST 2026] convert rt2_lu_h4_v1_k100 heads_per_base=4 value_heads_per_base=1
+6272 recorded observations; 256 calibration, 256 held out
+Florence2ForConditionalGeneration has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+teacher noise floor (different noise seeds): {'relative_l2': 0.004322112072259188, 'relative_l2_position': 0.0007363680051639676, 'relative_l2_rotation6d': 0.007630972191691399, 'gripper_mae': 0.0001739400759106502, 'mse': 6.224731805559713e-06}
+[1/48] vlm.vision_tower.blocks.0.0.spatial_block.window_attn.fn (vision, 8h/2b): qk 0.042 ov 0.000 cond 6.1e+01
+[2/48] vlm.vision_tower.blocks.1.0.spatial_block.window_attn.fn (vision, 16h/4b): qk 0.092 ov 0.000 cond 1.3e+03
+[3/48] vlm.vision_tower.blocks.2.0.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.051 ov 0.000 cond 6.4e+03
+[4/48] vlm.vision_tower.blocks.2.1.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.129 ov 0.000 cond 3.1e+03
+[5/48] vlm.vision_tower.blocks.2.2.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.172 ov 0.000 cond 3.9e+03
+[6/48] vlm.vision_tower.blocks.2.3.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.192 ov 0.000 cond 3.5e+03
+[7/48] vlm.vision_tower.blocks.2.4.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.130 ov 0.000 cond 2.1e+03
+[8/48] vlm.vision_tower.blocks.2.5.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.105 ov 0.000 cond 2.1e+03
+[9/48] vlm.vision_tower.blocks.2.6.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.095 ov 0.000 cond 1.3e+03
+[10/48] vlm.vision_tower.blocks.2.7.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.075 ov 0.000 cond 8.0e+02
+[11/48] vlm.vision_tower.blocks.2.8.spatial_block.window_attn.fn (vision, 32h/8b): qk 0.067 ov 0.000 cond 4.9e+02
+[12/48] vlm.vision_tower.blocks.3.0.spatial_block.window_attn.fn (vision, 64h/16b): qk 0.100 ov 0.000 cond 1.4e+03
+[13/48] vlm.language_model.model.encoder.layers.0.self_attn (text, 16h/4b): qk 0.044 ov 0.000 cond 2.8e+03
+[14/48] vlm.language_model.model.encoder.layers.1.self_attn (text, 16h/4b): qk 0.065 ov 0.000 cond 8.4e+02
+[15/48] vlm.language_model.model.encoder.layers.2.self_attn (text, 16h/4b): qk 0.069 ov 0.000 cond 4.7e+02
+[16/48] vlm.language_model.model.encoder.layers.3.self_attn (text, 16h/4b): qk 0.066 ov 0.000 cond 5.6e+02
+[17/48] vlm.language_model.model.encoder.layers.4.self_attn (text, 16h/4b): qk 0.061 ov 0.000 cond 6.7e+02
+[18/48] vlm.language_model.model.encoder.layers.5.self_attn (text, 16h/4b): qk 0.062 ov 0.000 cond 4.7e+02
+[19/48] vlm.language_model.model.encoder.layers.6.self_attn (text, 16h/4b): qk 0.058 ov 0.000 cond 4.8e+02
+[20/48] vlm.language_model.model.encoder.layers.7.self_attn (text, 16h/4b): qk 0.059 ov 0.000 cond 4.2e+02
+[21/48] vlm.language_model.model.encoder.layers.8.self_attn (text, 16h/4b): qk 0.059 ov 0.000 cond 2.9e+02
+[22/48] vlm.language_model.model.encoder.layers.9.self_attn (text, 16h/4b): qk 0.059 ov 0.000 cond 4.8e+02
+[23/48] vlm.language_model.model.encoder.layers.10.self_attn (text, 16h/4b): qk 0.063 ov 0.000 cond 3.5e+02
+[24/48] vlm.language_model.model.encoder.layers.11.self_attn (text, 16h/4b): qk 0.060 ov 0.000 cond 5.2e+02
+[25/48] transformer.blocks.0.attn (policy, 16h/4b): qk 0.141 ov 0.000 cond 2.5e+03
+[26/48] transformer.blocks.1.attn (policy, 16h/4b): qk 0.173 ov 0.000 cond 2.0e+03
+[27/48] transformer.blocks.2.attn (policy, 16h/4b): qk 0.200 ov 0.000 cond 2.0e+03
+[28/48] transformer.blocks.3.attn (policy, 16h/4b): qk 0.245 ov 0.000 cond 2.3e+03
+[29/48] transformer.blocks.4.attn (policy, 16h/4b): qk 0.227 ov 0.000 cond 3.0e+03
+[30/48] transformer.blocks.5.attn (policy, 16h/4b): qk 0.266 ov 0.000 cond 3.5e+03
+[31/48] transformer.blocks.6.attn (policy, 16h/4b): qk 0.275 ov 0.000 cond 3.4e+03
+[32/48] transformer.blocks.7.attn (policy, 16h/4b): qk 0.278 ov 0.000 cond 3.2e+03
+[33/48] transformer.blocks.8.attn (policy, 16h/4b): qk 0.261 ov 0.000 cond 3.8e+03
+[34/48] transformer.blocks.9.attn (policy, 16h/4b): qk 0.252 ov 0.000 cond 3.5e+03
+[35/48] transformer.blocks.10.attn (policy, 16h/4b): qk 0.188 ov 0.000 cond 3.9e+03
+[36/48] transformer.blocks.11.attn (policy, 16h/4b): qk 0.117 ov 0.000 cond 4.4e+03
+[37/48] transformer.blocks.12.attn (policy, 16h/4b): qk 0.068 ov 0.000 cond 4.3e+03
+[38/48] transformer.blocks.13.attn (policy, 16h/4b): qk 0.063 ov 0.000 cond 3.7e+03
+[39/48] transformer.blocks.14.attn (policy, 16h/4b): qk 0.065 ov 0.000 cond 3.3e+03
+[40/48] transformer.blocks.15.attn (policy, 16h/4b): qk 0.069 ov 0.000 cond 3.1e+03
+[41/48] transformer.blocks.16.attn (policy, 16h/4b): qk 0.069 ov 0.000 cond 4.5e+03
+[42/48] transformer.blocks.17.attn (policy, 16h/4b): qk 0.071 ov 0.000 cond 2.6e+03
+[43/48] transformer.blocks.18.attn (policy, 16h/4b): qk 0.075 ov 0.000 cond 2.9e+03
+[44/48] transformer.blocks.19.attn (policy, 16h/4b): qk 0.075 ov 0.000 cond 1.3e+03
+[45/48] transformer.blocks.20.attn (policy, 16h/4b): qk 0.073 ov 0.000 cond 1.3e+03
+[46/48] transformer.blocks.21.attn (policy, 16h/4b): qk 0.074 ov 0.000 cond 1.2e+03
+[47/48] transformer.blocks.22.attn (policy, 16h/4b): qk 0.075 ov 0.000 cond 7.0e+02
+[48/48] transformer.blocks.23.attn (policy, 16h/4b): qk 0.075 ov 0.000 cond 9.7e+02
+student vs teacher (same noise): {'relative_l2': 0.032773882150650024, 'relative_l2_position': 0.008978202939033508, 'relative_l2_rotation6d': 0.033470649272203445, 'gripper_mae': 0.007787502370774746, 'mse': 0.0003579130279831588}
+saved /scratch/shahils/xvla_lu/converted/rt2_lu_h4_v1_k100.pt
+[Thu Dec  3 13:58:55 EST 2026] convert rt2_lu_h16_v4_k100 heads_per_base=16 value_heads_per_base=4
+6272 recorded observations; 256 calibration, 256 held out
+Florence2ForConditionalGeneration has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+teacher noise floor (different noise seeds): {'relative_l2': 0.004322112072259188, 'relative_l2_position': 0.0007363680051639676, 'relative_l2_rotation6d': 0.007630972191691399, 'gripper_mae': 0.0001739400759106502, 'mse': 6.224731805559713e-06}
+[1/48] vlm.vision_tower.blocks.0.0.spatial_block.window_attn.fn (vision, 8h/1b): qk 0.043 ov 0.186 cond 4.8e+01
+[2/48] vlm.vision_tower.blocks.1.0.spatial_block.window_attn.fn (vision, 16h/1b): qk 0.147 ov 0.327 cond 7.7e+02
+[3/48] vlm.vision_tower.blocks.2.0.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.155 ov 0.227 cond 4.7e+03
+[4/48] vlm.vision_tower.blocks.2.1.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.260 ov 0.305 cond 2.1e+03
+[5/48] vlm.vision_tower.blocks.2.2.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.335 ov 0.387 cond 2.8e+03
+[6/48] vlm.vision_tower.blocks.2.3.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.320 ov 0.459 cond 2.3e+03
+[7/48] vlm.vision_tower.blocks.2.4.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.217 ov 0.405 cond 1.4e+03
+[8/48] vlm.vision_tower.blocks.2.5.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.169 ov 0.409 cond 1.1e+03
+[9/48] vlm.vision_tower.blocks.2.6.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.148 ov 0.442 cond 1.1e+03
+[10/48] vlm.vision_tower.blocks.2.7.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.110 ov 0.478 cond 7.5e+02
+[11/48] vlm.vision_tower.blocks.2.8.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.097 ov 0.495 cond 4.9e+02
+[12/48] vlm.vision_tower.blocks.3.0.spatial_block.window_attn.fn (vision, 64h/4b): qk 0.160 ov 0.485 cond 1.1e+03
+[13/48] vlm.language_model.model.encoder.layers.0.self_attn (text, 16h/1b): qk 0.059 ov 0.136 cond 1.3e+03
+[14/48] vlm.language_model.model.encoder.layers.1.self_attn (text, 16h/1b): qk 0.067 ov 0.127 cond 7.4e+02
+[15/48] vlm.language_model.model.encoder.layers.2.self_attn (text, 16h/1b): qk 0.071 ov 0.184 cond 4.3e+02
+[16/48] vlm.language_model.model.encoder.layers.3.self_attn (text, 16h/1b): qk 0.069 ov 0.144 cond 5.6e+02
+[17/48] vlm.language_model.model.encoder.layers.4.self_attn (text, 16h/1b): qk 0.066 ov 0.166 cond 3.5e+02
+[18/48] vlm.language_model.model.encoder.layers.5.self_attn (text, 16h/1b): qk 0.069 ov 0.140 cond 4.0e+02
+[19/48] vlm.language_model.model.encoder.layers.6.self_attn (text, 16h/1b): qk 0.067 ov 0.167 cond 4.4e+02
+[20/48] vlm.language_model.model.encoder.layers.7.self_attn (text, 16h/1b): qk 0.072 ov 0.180 cond 2.9e+02
+[21/48] vlm.language_model.model.encoder.layers.8.self_attn (text, 16h/1b): qk 0.079 ov 0.171 cond 3.7e+02
+[22/48] vlm.language_model.model.encoder.layers.9.self_attn (text, 16h/1b): qk 0.079 ov 0.191 cond 3.3e+02
+[23/48] vlm.language_model.model.encoder.layers.10.self_attn (text, 16h/1b): qk 0.085 ov 0.183 cond 3.3e+02
+[24/48] vlm.language_model.model.encoder.layers.11.self_attn (text, 16h/1b): qk 0.079 ov 0.195 cond 5.6e+02
+[25/48] transformer.blocks.0.attn (policy, 16h/1b): qk 0.262 ov 0.176 cond 1.8e+03
+[26/48] transformer.blocks.1.attn (policy, 16h/1b): qk 0.303 ov 0.238 cond 1.2e+03
+[27/48] transformer.blocks.2.attn (policy, 16h/1b): qk 0.336 ov 0.236 cond 1.6e+03
+[28/48] transformer.blocks.3.attn (policy, 16h/1b): qk 0.406 ov 0.231 cond 1.8e+03
+[29/48] transformer.blocks.4.attn (policy, 16h/1b): qk 0.372 ov 0.203 cond 2.2e+03
+[30/48] transformer.blocks.5.attn (policy, 16h/1b): qk 0.445 ov 0.245 cond 2.7e+03
+[31/48] transformer.blocks.6.attn (policy, 16h/1b): qk 0.469 ov 0.255 cond 2.5e+03
+[32/48] transformer.blocks.7.attn (policy, 16h/1b): qk 0.481 ov 0.255 cond 2.5e+03
+[33/48] transformer.blocks.8.attn (policy, 16h/1b): qk 0.468 ov 0.241 cond 3.1e+03
+[34/48] transformer.blocks.9.attn (policy, 16h/1b): qk 0.469 ov 0.222 cond 2.9e+03
+[35/48] transformer.blocks.10.attn (policy, 16h/1b): qk 0.393 ov 0.208 cond 2.7e+03
+[36/48] transformer.blocks.11.attn (policy, 16h/1b): qk 0.287 ov 0.155 cond 2.7e+03
+[37/48] transformer.blocks.12.attn (policy, 16h/1b): qk 0.134 ov 0.094 cond 3.6e+03
+[38/48] transformer.blocks.13.attn (policy, 16h/1b): qk 0.107 ov 0.101 cond 2.5e+03
+[39/48] transformer.blocks.14.attn (policy, 16h/1b): qk 0.082 ov 0.062 cond 3.0e+03
+[40/48] transformer.blocks.15.attn (policy, 16h/1b): qk 0.074 ov 0.043 cond 3.2e+03
+[41/48] transformer.blocks.16.attn (policy, 16h/1b): qk 0.073 ov 0.031 cond 3.5e+03
+[42/48] transformer.blocks.17.attn (policy, 16h/1b): qk 0.073 ov 0.031 cond 2.2e+03
+[43/48] transformer.blocks.18.attn (policy, 16h/1b): qk 0.076 ov 0.032 cond 1.8e+03
+[44/48] transformer.blocks.19.attn (policy, 16h/1b): qk 0.075 ov 0.043 cond 1.1e+03
+[45/48] transformer.blocks.20.attn (policy, 16h/1b): qk 0.074 ov 0.047 cond 1.1e+03
+[46/48] transformer.blocks.21.attn (policy, 16h/1b): qk 0.075 ov 0.043 cond 1.0e+03
+[47/48] transformer.blocks.22.attn (policy, 16h/1b): qk 0.075 ov 0.048 cond 7.2e+02
+[48/48] transformer.blocks.23.attn (policy, 16h/1b): qk 0.076 ov 0.038 cond 8.1e+02
+student vs teacher (same noise): {'relative_l2': 0.08643680065870285, 'relative_l2_position': 0.025191612541675568, 'relative_l2_rotation6d': 0.08277484774589539, 'gripper_mae': 0.02371184155344963, 'mse': 0.0024895546957850456}
+saved /scratch/shahils/xvla_lu/converted/rt2_lu_h16_v4_k100.pt
+[Thu Dec  3 14:10:41 EST 2026] convert rt2_lu_h16_v1_k100 heads_per_base=16 value_heads_per_base=1
+6272 recorded observations; 256 calibration, 256 held out
+Florence2ForConditionalGeneration has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+teacher noise floor (different noise seeds): {'relative_l2': 0.004322112072259188, 'relative_l2_position': 0.0007363680051639676, 'relative_l2_rotation6d': 0.007630972191691399, 'gripper_mae': 0.0001739400759106502, 'mse': 6.224731805559713e-06}
+[1/48] vlm.vision_tower.blocks.0.0.spatial_block.window_attn.fn (vision, 8h/1b): qk 0.043 ov 0.000 cond 4.8e+01
+[2/48] vlm.vision_tower.blocks.1.0.spatial_block.window_attn.fn (vision, 16h/1b): qk 0.145 ov 0.000 cond 7.9e+02
+[3/48] vlm.vision_tower.blocks.2.0.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.155 ov 0.000 cond 4.7e+03
+[4/48] vlm.vision_tower.blocks.2.1.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.259 ov 0.000 cond 2.1e+03
+[5/48] vlm.vision_tower.blocks.2.2.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.335 ov 0.000 cond 2.7e+03
+[6/48] vlm.vision_tower.blocks.2.3.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.321 ov 0.000 cond 2.3e+03
+[7/48] vlm.vision_tower.blocks.2.4.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.219 ov 0.000 cond 1.4e+03
+[8/48] vlm.vision_tower.blocks.2.5.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.172 ov 0.000 cond 1.2e+03
+[9/48] vlm.vision_tower.blocks.2.6.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.152 ov 0.000 cond 1.1e+03
+[10/48] vlm.vision_tower.blocks.2.7.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.114 ov 0.000 cond 7.7e+02
+[11/48] vlm.vision_tower.blocks.2.8.spatial_block.window_attn.fn (vision, 32h/2b): qk 0.100 ov 0.000 cond 4.9e+02
+[12/48] vlm.vision_tower.blocks.3.0.spatial_block.window_attn.fn (vision, 64h/4b): qk 0.165 ov 0.000 cond 1.1e+03
+[13/48] vlm.language_model.model.encoder.layers.0.self_attn (text, 16h/1b): qk 0.059 ov 0.000 cond 1.2e+03
+[14/48] vlm.language_model.model.encoder.layers.1.self_attn (text, 16h/1b): qk 0.067 ov 0.000 cond 7.5e+02
+[15/48] vlm.language_model.model.encoder.layers.2.self_attn (text, 16h/1b): qk 0.071 ov 0.000 cond 4.3e+02
+[16/48] vlm.language_model.model.encoder.layers.3.self_attn (text, 16h/1b): qk 0.069 ov 0.000 cond 5.6e+02
+[17/48] vlm.language_model.model.encoder.layers.4.self_attn (text, 16h/1b): qk 0.066 ov 0.000 cond 3.6e+02
+[18/48] vlm.language_model.model.encoder.layers.5.self_attn (text, 16h/1b): qk 0.069 ov 0.000 cond 4.2e+02
+[19/48] vlm.language_model.model.encoder.layers.6.self_attn (text, 16h/1b): qk 0.068 ov 0.000 cond 4.5e+02
+[20/48] vlm.language_model.model.encoder.layers.7.self_attn (text, 16h/1b): qk 0.074 ov 0.000 cond 3.0e+02
+[21/48] vlm.language_model.model.encoder.layers.8.self_attn (text, 16h/1b): qk 0.084 ov 0.000 cond 3.9e+02
+[22/48] vlm.language_model.model.encoder.layers.9.self_attn (text, 16h/1b): qk 0.083 ov 0.000 cond 3.5e+02
+[23/48] vlm.language_model.model.encoder.layers.10.self_attn (text, 16h/1b): qk 0.090 ov 0.000 cond 3.5e+02
+[24/48] vlm.language_model.model.encoder.layers.11.self_attn (text, 16h/1b): qk 0.083 ov 0.000 cond 5.7e+02
+[25/48] transformer.blocks.0.attn (policy, 16h/1b): qk 0.269 ov 0.000 cond 1.8e+03
+[26/48] transformer.blocks.1.attn (policy, 16h/1b): qk 0.314 ov 0.000 cond 1.3e+03
+[27/48] transformer.blocks.2.attn (policy, 16h/1b): qk 0.350 ov 0.000 cond 1.6e+03
+[28/48] transformer.blocks.3.attn (policy, 16h/1b): qk 0.421 ov 0.000 cond 1.9e+03
+[29/48] transformer.blocks.4.attn (policy, 16h/1b): qk 0.385 ov 0.000 cond 2.3e+03
+[30/48] transformer.blocks.5.attn (policy, 16h/1b): qk 0.458 ov 0.000 cond 2.7e+03
+[31/48] transformer.blocks.6.attn (policy, 16h/1b): qk 0.480 ov 0.000 cond 2.5e+03
+[32/48] transformer.blocks.7.attn (policy, 16h/1b): qk 0.491 ov 0.000 cond 2.5e+03
+[33/48] transformer.blocks.8.attn (policy, 16h/1b): qk 0.476 ov 0.000 cond 3.2e+03
+[34/48] transformer.blocks.9.attn (policy, 16h/1b): qk 0.476 ov 0.000 cond 3.0e+03
+[35/48] transformer.blocks.10.attn (policy, 16h/1b): qk 0.400 ov 0.000 cond 2.8e+03
+[36/48] transformer.blocks.11.attn (policy, 16h/1b): qk 0.293 ov 0.000 cond 2.8e+03
+[37/48] transformer.blocks.12.attn (policy, 16h/1b): qk 0.137 ov 0.000 cond 3.7e+03
+[38/48] transformer.blocks.13.attn (policy, 16h/1b): qk 0.109 ov 0.000 cond 2.6e+03
+[39/48] transformer.blocks.14.attn (policy, 16h/1b): qk 0.083 ov 0.000 cond 3.1e+03
+[40/48] transformer.blocks.15.attn (policy, 16h/1b): qk 0.074 ov 0.000 cond 3.3e+03
+[41/48] transformer.blocks.16.attn (policy, 16h/1b): qk 0.073 ov 0.000 cond 3.6e+03
+[42/48] transformer.blocks.17.attn (policy, 16h/1b): qk 0.073 ov 0.000 cond 2.2e+03
+[43/48] transformer.blocks.18.attn (policy, 16h/1b): qk 0.076 ov 0.000 cond 1.8e+03
+[44/48] transformer.blocks.19.attn (policy, 16h/1b): qk 0.075 ov 0.000 cond 1.2e+03
+[45/48] transformer.blocks.20.attn (policy, 16h/1b): qk 0.074 ov 0.000 cond 1.1e+03
+[46/48] transformer.blocks.21.attn (policy, 16h/1b): qk 0.075 ov 0.000 cond 1.0e+03
+[47/48] transformer.blocks.22.attn (policy, 16h/1b): qk 0.075 ov 0.000 cond 7.3e+02
+[48/48] transformer.blocks.23.attn (policy, 16h/1b): qk 0.075 ov 0.000 cond 8.5e+02
+student vs teacher (same noise): {'relative_l2': 0.062071602791547775, 'relative_l2_position': 0.01848485879600048, 'relative_l2_rotation6d': 0.0615316778421402, 'gripper_mae': 0.014687711372971535, 'mse': 0.0012838365510106087}
+saved /scratch/shahils/xvla_lu/converted/rt2_lu_h16_v1_k100.pt
+[Thu Dec  3 14:20:27 EST 2026] CONVERT DONE
