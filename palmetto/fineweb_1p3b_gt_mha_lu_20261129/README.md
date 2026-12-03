@@ -55,4 +55,20 @@ Loss on the full validation split (20,971,520 targets):
 
 On the fixed validation subset (1,048,576 targets) the loss at update 38,000 is 2.632.
 
-Final checkpoint `checkpoints/step_000038147.pt` (SHA-256 `8defaf5a…e7e27e`); milestones at 5B, 10B and 20B targets are in `milestones/`. The baselines' losses at 20B are on DeltaAI and are not compared here yet.
+Final checkpoint `checkpoints/step_000038147.pt` (SHA-256 `8defaf5a…e7e27e`); milestones at 5B, 10B and 20B targets are in `milestones/`.
+
+### Against the DeltaAI runs (read 2026-12-03)
+
+Same data, schedule and seed 0; one run per model. Loss is from each run's `metrics.jsonl`.
+
+| Model | Total parameters | Full validation, 10B | Full validation, 20B | Fixed subset, update 38,000 |
+|---|---|---|---|---|
+| MHA (`fineweb_1p3b_mha_30b_seed0_gh200x4_20261107`) | 1,315,526,656 | 2.718 | 2.575 | 2.602 |
+| GQA, 4 KV heads (`fineweb_1p3b_gqa_kv4_30b_seed0_gh200x4_20261109`) | 1,164,531,712 | 2.731 | 2.589 | 2.617 |
+| Residual GT-MHA, 4 bases, 8 generators (`fineweb_1p3b_gt_mha_c4g8_30b_seed0_gh200x4_20261106`) | 1,095,331,840 | 2.747 | 2.604 | 2.633 |
+| LU GT-MHA, 4 bases (this run) | 1,093,752,832 | 2.748 | 2.605 | 2.632 |
+
+- At 20B targets LU GT-MHA is 0.030 above MHA and 0.016 above GQA, with 16.9% and 6.1% fewer parameters. The gaps at 10B are the same size (0.030 and 0.017).
+- LU GT-MHA and the earlier residual GT-MHA are equal to three decimals at both milestones (2.6046 against 2.6044 at 20B).
+- The three DeltaAI runs used 4 GH200 and this run 4 H200; each model has one seed, so there is no estimate of seed spread at this scale.
+- Talking-Heads has no 20B result: the `arai3` run stopped at 5.37B targets with a full-validation loss of 5.69 at 5B, and the `anayak2` run stopped at 1.30B. No MLA run directory was found under the three DeltaAI accounts or on Palmetto.
