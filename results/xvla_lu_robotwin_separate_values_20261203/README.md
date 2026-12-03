@@ -66,3 +66,26 @@ The two models near the 110M attention parameters of the 16/b baselines are dist
 | LU 4/b, values in pairs (`rt2_lu_h4_v2_k100`, 105.6M) | 22092610 | 22092611 / 22092612 | 22092613 / 22092614 | 22092615 / 22092616 |
 
 They are compared with the pooled three-seed results of `../xvla_lu_robotwin_20261128/STATUS.md` (original 67.1, GQA 16/b 64.4, collaborative 16/b 64.7, GQA 4/b 66.1, collaborative 4/b 65.7).
+
+### Distillation result (2026-12-03)
+
+Both jobs completed on nodeai07 (one H100): 22092603 in 1 h 14 min, 22092610 in 1 h 12 min. The X-VLA conversion tests ran first in each job (9 passed). Held-out action error after 4,000 steps, same 256 held-out recorded observations and the same selection rule as the baselines (`../xvla_lu_robotwin_20261128/healing_metrics/*_best_distill_xvla.json`):
+
+| Model | Attention parameters | lr 2e-5 | lr 5e-6 | Selected |
+|---|---|---|---|---|
+| LU 16/b, values per head | 112.6M | 8.1% | **2.8%** | 5e-6 |
+| LU 4/b, values in pairs | 105.6M | 6.8% | **2.8%** | 5e-6 |
+| LU 16/b, one value group per base | 64.0M | 4.8% | 3.5% | 5e-6 |
+| LU 4/b, one value group per base | 92.6M | 6.9% | 3.8% | 5e-6 (hand-picked) |
+| GQA 16/b | 110.0M | 4.7% | 4.3% | 5e-6 |
+| Collaborative 16/b | 110.1M | 6.0% | 3.8% | 5e-6 |
+| GQA 4/b | 129.4M | 5.0% | 3.5% | 5e-6 |
+| Collaborative 4/b | 129.6M | 5.4% | 2.6% | 5e-6 |
+
+- After distillation both new models are closer to the original than the 16/b baselines at the same size (2.8% against 3.8% and 4.3%), and about level with collaborative 4/b (2.6%), which has 15–24% more attention parameters.
+- lr 2e-5 is worse for both new models than for any baseline (6.8–8.1%); every model selects 5e-6.
+- As before, held-out error is a proxy and has not ranked RoboTwin success; the evaluation below decides.
+
+Records and job logs are in `distillation/`. The selected checkpoints are `/scratch/shahils/xvla_lu/converted/rt2_lu_h{16_v1,4_v2}_k100_lr5e6_distill_xvla.pt`, linked as `..._best_distill_xvla.pt`.
+
+The dependent evaluations started as the distillations finished. At 16:00 EST, LU 16/b seed 1 a/b and seed 2 a ran on L40 (vnode001–003), seed 2 b and seed 3 a on L40S (node0498); the other seven were waiting for GPUs.

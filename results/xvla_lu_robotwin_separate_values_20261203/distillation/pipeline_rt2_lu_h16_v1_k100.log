@@ -1,0 +1,197 @@
+[Thu Dec  3 14:35:10 EST 2026] rt2_lu_h16_v1_k100 target=lu heads_per_base=16 node=nodeai07.palmetto.clemson.edu gpu=NVIDIA H100 80GB HBM3
+26 record shards
+9 passed in 3.43s
+[Thu Dec  3 14:35:14 EST 2026] distill lr=2e-5
+6016 training observations, 256 held out
+Florence2ForConditionalGeneration has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+step 0 held-out {"relative_l2": 0.06206851825118065, "relative_l2_position": 0.01848413422703743, "relative_l2_rotation6d": 0.0615292489528656, "gripper_mae": 0.014688302762806416, "mse": 0.0012837081449106336}
+step 50 loss 0.22232 30s
+step 100 loss 0.16501 55s
+step 150 loss 0.10454 81s
+step 200 loss 0.12861 107s
+step 250 loss 0.19416 133s
+step 300 loss 0.08782 158s
+step 350 loss 0.13190 184s
+step 400 loss 0.13546 210s
+step 450 loss 0.15242 236s
+step 500 loss 0.08526 261s
+step 500 held-out {"relative_l2": 0.08220802247524261, "relative_l2_position": 0.02038702555000782, "relative_l2_rotation6d": 0.08733150362968445, "gripper_mae": 0.022425394505262375, "mse": 0.002251937985420227}
+step 550 loss 0.19801 299s
+step 600 loss 0.09491 325s
+step 650 loss 0.13055 351s
+step 700 loss 0.11961 376s
+step 750 loss 0.58040 402s
+step 800 loss 0.08418 428s
+step 850 loss 0.17827 454s
+step 900 loss 0.10105 479s
+step 950 loss 0.11128 505s
+step 1000 loss 0.10949 531s
+step 1000 held-out {"relative_l2": 0.08579212427139282, "relative_l2_position": 0.023251501843333244, "relative_l2_rotation6d": 0.0861678421497345, "gripper_mae": 0.020527511835098267, "mse": 0.0024525837507098913}
+step 1050 loss 0.12358 569s
+step 1100 loss 0.10252 594s
+step 1150 loss 0.06963 620s
+step 1200 loss 0.11583 646s
+step 1250 loss 0.31246 672s
+step 1300 loss 0.07191 697s
+step 1350 loss 0.19393 723s
+step 1400 loss 0.10399 749s
+step 1450 loss 0.10609 774s
+step 1500 loss 0.07702 800s
+step 1500 held-out {"relative_l2": 0.08923264592885971, "relative_l2_position": 0.02492806874215603, "relative_l2_rotation6d": 0.11383792012929916, "gripper_mae": 0.01830931566655636, "mse": 0.002653283765539527}
+step 1550 loss 0.09209 838s
+step 1600 loss 0.08747 863s
+step 1650 loss 0.08418 889s
+step 1700 loss 0.11415 915s
+step 1750 loss 0.12937 940s
+step 1800 loss 0.12917 966s
+step 1850 loss 0.07133 992s
+step 1900 loss 0.10091 1018s
+step 1950 loss 0.10758 1043s
+step 2000 loss 0.12270 1069s
+step 2000 held-out {"relative_l2": 0.07860610634088516, "relative_l2_position": 0.025138692930340767, "relative_l2_rotation6d": 0.08253047615289688, "gripper_mae": 0.018943382427096367, "mse": 0.0020589425694197416}
+step 2050 loss 0.07286 1107s
+step 2100 loss 0.07185 1132s
+step 2150 loss 0.08299 1158s
+step 2200 loss 0.04762 1184s
+step 2250 loss 0.10491 1210s
+step 2300 loss 0.09315 1235s
+step 2350 loss 0.07791 1261s
+step 2400 loss 0.08278 1287s
+step 2450 loss 0.12254 1312s
+step 2500 loss 0.11679 1338s
+step 2500 held-out {"relative_l2": 0.0765884667634964, "relative_l2_position": 0.02404898591339588, "relative_l2_rotation6d": 0.08312662690877914, "gripper_mae": 0.01706194505095482, "mse": 0.0019546058028936386}
+step 2550 loss 0.07373 1375s
+step 2600 loss 0.04125 1401s
+step 2650 loss 0.09390 1426s
+step 2700 loss 0.06113 1452s
+step 2750 loss 0.12754 1478s
+step 2800 loss 0.06147 1504s
+step 2850 loss 0.05692 1529s
+step 2900 loss 0.03390 1555s
+step 2950 loss 0.05438 1581s
+step 3000 loss 0.08164 1607s
+step 3000 held-out {"relative_l2": 0.0806594118475914, "relative_l2_position": 0.025450339540839195, "relative_l2_rotation6d": 0.08583518117666245, "gripper_mae": 0.017535652965307236, "mse": 0.0021679173223674297}
+step 3050 loss 0.06279 1644s
+step 3100 loss 0.07737 1670s
+step 3150 loss 0.08411 1696s
+step 3200 loss 0.04593 1721s
+step 3250 loss 0.04776 1747s
+step 3300 loss 0.07804 1773s
+step 3350 loss 0.08612 1798s
+step 3400 loss 0.04316 1824s
+step 3450 loss 0.06658 1850s
+step 3500 loss 0.07724 1875s
+step 3500 held-out {"relative_l2": 0.08159150928258896, "relative_l2_position": 0.02555151842534542, "relative_l2_rotation6d": 0.08708067983388901, "gripper_mae": 0.017285088077187538, "mse": 0.002218315377831459}
+step 3550 loss 0.10879 1913s
+step 3600 loss 0.09555 1939s
+step 3650 loss 0.05177 1964s
+step 3700 loss 0.09933 1990s
+step 3750 loss 0.07934 2016s
+step 3800 loss 0.07765 2041s
+step 3850 loss 0.11678 2067s
+step 3900 loss 0.07656 2093s
+step 3950 loss 0.07140 2118s
+step 4000 loss 0.06057 2144s
+step 4000 held-out {"relative_l2": 0.08101149648427963, "relative_l2_position": 0.025333145633339882, "relative_l2_rotation6d": 0.08647751063108444, "gripper_mae": 0.01712890900671482, "mse": 0.0021868913900107145}
+saved /scratch/shahils/xvla_lu/converted/rt2_lu_h16_v1_k100_distill_xvla.pt
+[Thu Dec  3 15:12:00 EST 2026] distill lr=5e-6
+6016 training observations, 256 held out
+Florence2ForConditionalGeneration has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+step 0 held-out {"relative_l2": 0.06206851825118065, "relative_l2_position": 0.01848413422703743, "relative_l2_rotation6d": 0.0615292489528656, "gripper_mae": 0.014688302762806416, "mse": 0.0012837081449106336}
+step 50 loss 0.22013 27s
+step 100 loss 0.16814 53s
+step 150 loss 0.10090 79s
+step 200 loss 0.13258 105s
+step 250 loss 0.09268 131s
+step 300 loss 0.46728 156s
+step 350 loss 0.10736 182s
+step 400 loss 0.12125 208s
+step 450 loss 0.11118 234s
+step 500 loss 0.05451 260s
+step 500 held-out {"relative_l2": 0.03472054377198219, "relative_l2_position": 0.011737694032490253, "relative_l2_rotation6d": 0.03300389647483826, "gripper_mae": 0.01080167107284069, "mse": 0.00040169525891542435}
+step 550 loss 0.07277 298s
+step 600 loss 0.07344 323s
+step 650 loss 0.10234 349s
+step 700 loss 0.10919 375s
+step 750 loss 0.05288 401s
+step 800 loss 0.07101 427s
+step 850 loss 0.16264 453s
+step 900 loss 0.08199 479s
+step 950 loss 0.08290 505s
+step 1000 loss 0.07463 530s
+step 1000 held-out {"relative_l2": 0.033816080540418625, "relative_l2_position": 0.010074404068291187, "relative_l2_rotation6d": 0.029357608407735825, "gripper_mae": 0.010295028798282146, "mse": 0.00038103910628706217}
+step 1050 loss 0.11190 568s
+step 1100 loss 0.07287 594s
+step 1150 loss 0.04615 620s
+step 1200 loss 0.10787 646s
+step 1250 loss 0.08191 672s
+step 1300 loss 0.06551 698s
+step 1350 loss 0.14554 723s
+step 1400 loss 0.06894 749s
+step 1450 loss 0.10021 775s
+step 1500 loss 0.06482 801s
+step 1500 held-out {"relative_l2": 0.03201914206147194, "relative_l2_position": 0.009899556636810303, "relative_l2_rotation6d": 0.026805896311998367, "gripper_mae": 0.009244282729923725, "mse": 0.00034161924850195646}
+step 1550 loss 0.08723 838s
+step 1600 loss 0.07531 864s
+step 1650 loss 0.07683 890s
+step 1700 loss 0.08745 916s
+step 1750 loss 0.10345 942s
+step 1800 loss 0.12646 967s
+step 1850 loss 0.06581 993s
+step 1900 loss 0.10347 1019s
+step 1950 loss 0.12954 1045s
+step 2000 loss 0.11961 1071s
+step 2000 held-out {"relative_l2": 0.029049936681985855, "relative_l2_position": 0.00955910049378872, "relative_l2_rotation6d": 0.02520718425512314, "gripper_mae": 0.009180997498333454, "mse": 0.0002811996091622859}
+step 2050 loss 0.06153 1108s
+step 2100 loss 0.06817 1134s
+step 2150 loss 0.08193 1160s
+step 2200 loss 0.04525 1186s
+step 2250 loss 0.09086 1212s
+step 2300 loss 0.08019 1238s
+step 2350 loss 0.07376 1264s
+step 2400 loss 0.07965 1289s
+step 2450 loss 0.12029 1315s
+step 2500 loss 0.11879 1341s
+step 2500 held-out {"relative_l2": 0.031128838658332825, "relative_l2_position": 0.008880149573087692, "relative_l2_rotation6d": 0.025467080995440483, "gripper_mae": 0.009090732783079147, "mse": 0.00032288659713231027}
+step 2550 loss 0.06784 1379s
+step 2600 loss 0.04334 1404s
+step 2650 loss 0.08441 1430s
+step 2700 loss 0.05722 1456s
+step 2750 loss 0.12529 1482s
+step 2800 loss 0.05893 1508s
+step 2850 loss 0.05390 1534s
+step 2900 loss 0.03350 1559s
+step 2950 loss 0.04626 1585s
+step 3000 loss 0.08079 1611s
+step 3000 held-out {"relative_l2": 0.028596078976988792, "relative_l2_position": 0.008786785416305065, "relative_l2_rotation6d": 0.024673854932188988, "gripper_mae": 0.00828818790614605, "mse": 0.0002724805672187358}
+step 3050 loss 0.06231 1649s
+step 3100 loss 0.07595 1674s
+step 3150 loss 0.08158 1700s
+step 3200 loss 0.04400 1726s
+step 3250 loss 0.04725 1752s
+step 3300 loss 0.07755 1778s
+step 3350 loss 0.08315 1803s
+step 3400 loss 0.04508 1829s
+step 3450 loss 0.06635 1855s
+step 3500 loss 0.07683 1881s
+step 3500 held-out {"relative_l2": 0.028164004907011986, "relative_l2_position": 0.008220942690968513, "relative_l2_rotation6d": 0.0241533350199461, "gripper_mae": 0.008397608064115047, "mse": 0.0002643089392222464}
+step 3550 loss 0.10125 1918s
+step 3600 loss 0.09517 1944s
+step 3650 loss 0.05059 1970s
+step 3700 loss 0.09940 1995s
+step 3750 loss 0.08129 2021s
+step 3800 loss 0.07961 2047s
+step 3850 loss 0.11616 2072s
+step 3900 loss 0.07855 2098s
+step 3950 loss 0.04784 2124s
+step 4000 loss 0.06109 2150s
+step 4000 held-out {"relative_l2": 0.028253832831978798, "relative_l2_position": 0.008346998132765293, "relative_l2_rotation6d": 0.024757180362939835, "gripper_mae": 0.008316585794091225, "mse": 0.0002659981546457857}
+saved /scratch/shahils/xvla_lu/converted/rt2_lu_h16_v1_k100_lr5e6_distill_xvla.pt
+SELECTED {"heldout_relative_l2_at_step_4000": {"2e-5": 0.08101149648427963, "5e-6": 0.028253832831978798}, "selected_lr": "5e-6", "selected": "rt2_lu_h16_v1_k100_lr5e6_distill_xvla.pt"}
+[Thu Dec  3 15:48:50 EST 2026] BASELINE PIPELINE DONE
