@@ -21,10 +21,15 @@ for package in pytest _pytest pluggy iniconfig pygments; do
     test -d "$module_site/$package"
     ln -s "$module_site/$package" "$pytest_dir/$package"
 done
+# pytest also installs a one-file module, py.py, beside its packages.
+test -f "$module_site/py.py"
+ln -s "$module_site/py.py" "$pytest_dir/py.py"
 export PYTHONPATH="$PWD/src:$pytest_dir"
 python -c 'import torch, transformers
 root = "/work/hdd/bicn/anayak2/venvs/lgma-clean/"
-assert torch.__file__.startswith(root) and transformers.__file__.startswith(root), (torch.__file__, transformers.__file__)'
+assert torch.__file__.startswith(root) and transformers.__file__.startswith(root), (torch.__file__, transformers.__file__)
+import pytest
+print("pytest", pytest.__version__, pytest.__file__)'
 python -m pytest -c /dev/null tests/test_fixed_base_lu.py tests/test_lgma_attention.py \
     -q -p no:cacheprovider --basetemp "$job_dir/pytest-$SLURM_JOB_ID" -rfE
 python -m pytest -c /dev/null tests/test_bert_integration.py -k fixed_base_lu \

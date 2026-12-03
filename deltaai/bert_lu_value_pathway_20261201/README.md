@@ -33,7 +33,7 @@ The BERT LU training code is not on this branch; it is revision `8786bfa` of the
 - `changes_from_parent_snapshot.diff`: the edits to `src/lgma/bert.py`, `experiments/train_bert_mlm.py` and `tests/test_bert_integration.py`; the edited files are here in full.
 - `launch/`: shared settings, the preflight and the training launcher.
 
-Snapshot on DeltaAI: `/work/hdd/bicn/anayak2/lgma_jobs/bert_lu_value_pathway_seed42_20261201/source`, revision `f82df6ad18f4a5af5f28fe7aa370d64c4c952e40` of its own small repository. The first revision, `c5c29b0`, is kept beside it as `source-c5c29b0`; the two differ only in how the preflight finds pytest.
+Snapshot on DeltaAI: `/work/hdd/bicn/anayak2/lgma_jobs/bert_lu_value_pathway_seed42_20261201/source`, revision `c0def5b9e968cd89a10c44ea4c9b4835ef9ca8fb` of its own small repository. The earlier revisions `c5c29b0` and `f82df6a` are kept beside it as `source-c5c29b0` and `source-f82df6a`; the three differ only in how the preflight finds pytest.
 
 ## Jobs
 
@@ -41,7 +41,8 @@ Snapshot on DeltaAI: `/work/hdd/bicn/anayak2/lgma_jobs/bert_lu_value_pathway_see
 |---|---|---|
 | Palmetto 22027822 | CPU tests of the attention module | 121 passed, 5 skipped (CUDA); 1 failure unrelated to the change (`test_lu_export` needs `experiments/export_fixed_base_lu.py`, which was not staged) |
 | DeltaAI 3707868 | Preflight (revision `c5c29b0`): LU and BERT tests on GPU, four-rank two-step run and resume on the smoke data | Failed 2026-12-02 01:29 CST after 10 s, before any test ran: the training environment `lgma-clean` has no pytest. Training job 3707869, which depended on it, was cancelled |
-| DeltaAI 3712059 | Preflight (revision `f82df6a`): the same checks, with pytest linked from the miniforge module while torch and transformers still come from `lgma-clean` | Pending when this was written |
-| DeltaAI 3712060 | Seed 42 training (`launch/train_bert_mlm_lu_value_pathway_anayak2_gh200x4.slurm`), starts if 3712059 passes | Pending when this was written |
+| DeltaAI 3712059 | Preflight (revision `f82df6a`): the same checks, with pytest linked from the miniforge module while torch and transformers still come from `lgma-clean` | Failed 2026-12-03 16:13 CST after 7 min, at `import pytest` before any test ran: pytest 9.1.1 imports `py`, a one-file module (`py.py`) it installs beside its packages, which was not linked. Training job 3712060 was cancelled |
+| DeltaAI 3720568 | Preflight (revision `c0def5b`): the same checks, also linking `py.py` and importing pytest before the tests | Pending when this was written |
+| DeltaAI 3720569 | Seed 42 training (`launch/train_bert_mlm_lu_value_pathway_anayak2_gh200x4.slurm`), starts if 3720568 passes | Pending when this was written |
 
 Run directory: `/work/hdd/bicn/anayak2/lgma_runs/bert_base_lu_valueres_g8_wikitext103_seed42_v1`.
