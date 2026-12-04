@@ -44,6 +44,10 @@ MODELS = {  # name -> {seed: glob of eval dirs relative to ROOT}
     "collab_h4_nodistill": {1: "xvla_lu/robotwin_evals/rt2_collab_h4_k100_nodistill_seed1_*"},
     # LU 16/b distilled at lr 5e-6, which has the lower held-out error (3.46% vs 4.79% at lr 2e-5).
     "lu_h16_lr5e-6": {s: f"xvla_lu/robotwin_evals/rt2_lu_h16_k100_lr5e6_distill_xvla_seed{s}_*" for s in (1, 2, 3)},
+    # LU with separate value groups (../xvla_lu_robotwin_separate_values_20261203): 16/b with values per head
+    # (112.6M attention parameters) and 4/b with values in pairs (105.6M), distilled with the baselines' recipe.
+    "lu_h16_v1": {s: f"xvla_lu/robotwin_evals/rt2_lu_h16_v1_k100_best_seed{s}_*" for s in (1, 2, 3)},
+    "lu_h4_v2": {s: f"xvla_lu/robotwin_evals/rt2_lu_h4_v2_k100_best_seed{s}_*" for s in (1, 2, 3)},
     # Repeat runs of the untouched original on the seed-1 scenes: the evaluation is not repeatable run to run.
     # rep2 is a second run; steps0 serves the untouched weights from the fine-tuned checkpoint format.
     "original_rep2": {1: "xvla_lu/robotwin_evals/rt2_xvla_original_rep2_seed1_*"},
@@ -58,7 +62,8 @@ DISTILLED = ("lu_h4_lr5e-6", "lu_h16_lr5e-6", "gqa_h4", "gqa_h16", "collab_h4", 
 # Multi-seed comparisons: every distilled model against the original, and every LU model against every baseline.
 POOLED_PAIRS = ([(m, "original_pooled") for m in DISTILLED]
                 + [(lu, base) for lu in DISTILLED[:2] for base in DISTILLED[2:]]
-                + [("lu_h4_lr5e-6", "lu_h16_lr5e-6")])
+                + [("lu_h4_lr5e-6", "lu_h16_lr5e-6")]
+                + [(sep, m) for sep in ("lu_h16_v1", "lu_h4_v2") for m in ("original_pooled",) + DISTILLED])
 # Extra comparisons beyond "every model vs original": (model, reference).
 EXTRA_PAIRS = [("ft_lu_h16", "ft_orig"), ("ft_lu_h4", "ft_orig"),
                ("ft_orig_text", "ft_orig"), ("ft_orig_mixed", "ft_orig"), ("ft_orig_lr1e-6", "ft_orig"),
