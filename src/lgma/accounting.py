@@ -22,6 +22,7 @@ class AttentionAccounting:
     base_heads: int
     generated_heads_per_base: int
     lu_metric_parameters: int = 0
+    lu_value_parameters: int = 0
 
 
 def count_parameters(module: nn.Module, trainable_only: bool = True) -> int:
@@ -147,8 +148,13 @@ def attention_accounting(
         generated_heads_per_base=getattr(attention_module, "generated_heads_per_base", 1),
         lu_metric_parameters=count_named_parameters(
             attention_module, ("lu_lower", "lu_upper", "lu_log_diag")
-        ),
+        ) - lu_value_parameter_count(attention_module),
+        lu_value_parameters=lu_value_parameter_count(attention_module),
     )
+
+
+def lu_value_parameter_count(module: nn.Module) -> int:
+    return count_named_parameters(module, ("value_lu_lower", "value_lu_upper", "value_lu_log_diag"))
 
 
 def measure_tokens_per_second(

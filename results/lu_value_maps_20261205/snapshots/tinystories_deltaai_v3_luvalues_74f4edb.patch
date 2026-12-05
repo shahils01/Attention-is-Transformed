@@ -1,0 +1,1049 @@
+From 74f4edb156e4cf897bcf1d12c5cfa81e974e7540 Mon Sep 17 00:00:00 2001
+From: GT-MHA protocol <noreply@example.invalid>
+Date: Fri, 4 Dec 2026 23:03:25 -0500
+Subject: [PATCH] Protocol with LU value maps: every non-anchor head maps its
+ base's values by L diag(exp(s)) U
+
+The LU arm adds value_transform='lu'; everything else equals the 500k-horizon protocol.
+Every tensor shared with the plain LU arm is initialized exactly as there at the same
+seed, and the value factors are drawn per attention module from their own qualified seed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ ...inystories_lu_gqa4_v3_luvalues_h500k.json} |  10 +-
+ ...es_lu_gqa4_v3_luvalues_h500k_sources.json} |  16 +-
+ experiments/tinystories_lu_protocol.py        |   6 +-
+ experiments/tinystories_protocol_training.py  |  27 +-
+ experiments/train_tinystories.py              |   6 +-
+ src/lgma/accounting.py                        |   8 +-
+ src/lgma/attention.py                         | 117 ++++++++-
+ src/lgma/diagnostics.py                       |   5 +
+ src/lgma/lu_export.py                         |  18 +-
+ src/lgma/transformer.py                       |   6 +-
+ tests/test_fixed_base_lu.py                   | 152 +++++++++++-
+ tests/test_lu_value_maps.py                   | 234 ++++++++++++++++++
+ tests/test_tinystories_lu_values_protocol.py  |  82 ++++++
+ 13 files changed, 650 insertions(+), 37 deletions(-)
+ rename experiments/protocols/{tinystories_lu_gqa4_v2_h500k.json => tinystories_lu_gqa4_v3_luvalues_h500k.json} (95%)
+ rename experiments/protocols/{tinystories_lu_gqa4_v2_h500k_sources.json => tinystories_lu_gqa4_v3_luvalues_h500k_sources.json} (55%)
+ create mode 100644 tests/test_lu_value_maps.py
+ create mode 100644 tests/test_tinystories_lu_values_protocol.py
+
+diff --git a/experiments/protocols/tinystories_lu_gqa4_v2_h500k.json b/experiments/protocols/tinystories_lu_gqa4_v3_luvalues_h500k.json
+similarity index 95%
+rename from experiments/protocols/tinystories_lu_gqa4_v2_h500k.json
+rename to experiments/protocols/tinystories_lu_gqa4_v3_luvalues_h500k.json
+index 46569aa..8675dc1 100644
+--- a/experiments/protocols/tinystories_lu_gqa4_v2_h500k.json
++++ b/experiments/protocols/tinystories_lu_gqa4_v3_luvalues_h500k.json
+@@ -1,6 +1,6 @@
+ {
+   "schema_version": 1,
+-  "protocol_id": "tinystories_lu_gqa4_v2_h500k",
++  "protocol_id": "tinystories_lu_gqa4_v3_luvalues_h500k",
+   "seeds": [
+     0,
+     100,
+@@ -339,7 +339,8 @@
+         "head_generator_symmetric_cap": null,
+         "lu_init_scale": 0.02,
+         "fuse_lu_queries": true,
+-        "sdpa_gqa_mode": "native"
++        "sdpa_gqa_mode": "native",
++        "value_transform": "lu"
+       },
+       "initialization": {
+         "q_proj": "xavier_uniform",
+@@ -347,7 +348,10 @@
+         "lu_off_diagonal_std": "0.02 / sqrt(64)",
+         "lu_log_pivot_std": 0.02,
+         "trainable_generators": 0,
+-        "value_transform": "none"
++        "value_transform": "one fixed identity anchor and three learned L @ diag(exp(s)) @ U value maps per base, applied after aggregation",
++        "value_lu_off_diagonal_std": "0.02 / sqrt(64)",
++        "value_lu_log_pivot_std": 0.02,
++        "value_lu_seed": "qualified per attention module; all other tensors drawn as in the plain LU arm"
+       }
+     },
+     "gqa": {
+diff --git a/experiments/protocols/tinystories_lu_gqa4_v2_h500k_sources.json b/experiments/protocols/tinystories_lu_gqa4_v3_luvalues_h500k_sources.json
+similarity index 55%
+rename from experiments/protocols/tinystories_lu_gqa4_v2_h500k_sources.json
+rename to experiments/protocols/tinystories_lu_gqa4_v3_luvalues_h500k_sources.json
+index d4af876..2dc915f 100644
+--- a/experiments/protocols/tinystories_lu_gqa4_v2_h500k_sources.json
++++ b/experiments/protocols/tinystories_lu_gqa4_v3_luvalues_h500k_sources.json
+@@ -1,21 +1,21 @@
+ {
+   "experiments/evaluate_lu_protocol.py": "19b608e309e7f5e28106f2cc3256fc5b0312ad09cf25099a156d20ff8954023d",
+-  "experiments/protocols/tinystories_lu_gqa4_v2_h500k.json": "0e3d068047cef0130a7b9cc5c365bc50ac7a1dca7f9e16d7e26d54b50a3d012f",
+-  "experiments/tinystories_lu_protocol.py": "025c8a048ad82ce61b929543a5bbbf9e97a4f73c816bd04d48f59c4b2df732d3",
+-  "experiments/tinystories_protocol_training.py": "cf41798a9ce20d67bfcec65519b28f670ba82bfa6c698c8614eaeaf8869b64b8",
++  "experiments/protocols/tinystories_lu_gqa4_v3_luvalues_h500k.json": "8e38a0ec549ba7faf1baea570421bdd40975b0215edddb743c32de9beb933baf",
++  "experiments/tinystories_lu_protocol.py": "9f933835eacb1da5e6e1b603846b14d3041b586d07840d5b772858679e1d6f27",
++  "experiments/tinystories_protocol_training.py": "78ac7b8f9c091a2b2819eeb7c43e268753292a3a6e5052dcc4fee98b137ce19d",
+   "experiments/tinystories_runtime.py": "253ac348b9187511652a0aa33066ea537b81e946465afefa63e726945fca05ba",
+-  "experiments/train_tinystories.py": "34c2aff7de00aac793f4e8cfb5934267e9fc6e90101313568a41ae20d37e9f11",
++  "experiments/train_tinystories.py": "754c32e86f401a22e27aaa1a2a715c39752306dd8e0858b98d57a28b30bb8978",
+   "src/lgma/__init__.py": "188841fece555794477c93a986d7a9e0131cc97f9fcfba83e6b5f813b45c4bc6",
+-  "src/lgma/accounting.py": "7cc728b353e2c2a04f281f7432d2cb8cf5b65b6ea49ed79b45113ac95413c9e2",
+-  "src/lgma/attention.py": "bb9acc9ad6d541137bac1d77f4730f3dc10da7fade9c658166639d254941428e",
++  "src/lgma/accounting.py": "1e1f984f4d8c731fbb84621919fa709f19e9ef8b6aa94832b17465b9c5a1480a",
++  "src/lgma/attention.py": "601541cd3206f3520c6b1a68d168158f13105910ae24e2a387b6d8d3a554d02e",
+   "src/lgma/baselines.py": "8e35e0c2d2bd20af85a773178a2423e831c09128d2a608f83c0472ea19374ff4",
+   "src/lgma/checkpointing.py": "d1fa41e7bf5a5e11d112b805b6ac6e44e67c0c916dda7ce183ac68397bc58a3e",
+-  "src/lgma/diagnostics.py": "c24da0f08eca67dd0843fbc7c6721bd89ae2a6a785da0a75f742a01272f7afe0",
++  "src/lgma/diagnostics.py": "a6a65ac6a9202e3732adb82fcaca589c71a803dcacf04000fac5d8abd8fc0757",
+   "src/lgma/kv_cache.py": "aa74edf3f6b7cc16dc7c9197d8c0168cf6448b67e30ebbba2b17c672baf53b29",
+   "src/lgma/lu_kernel.py": "d72c29a2051e39f74ae70ce974702e801e834dcd4093fddbd2205d7737a82aae",
+   "src/lgma/packed_data.py": "2cde3eae71342225662e8ce18dc0c26ea73ff749883ba4ae734507989d53bf79",
+   "src/lgma/synthetic.py": "fb2ea4254c11ac9a2c630f60d960bd9c94ed1f704f091366b6c76aec549912e4",
+   "src/lgma/tracking.py": "852cd33027375d3d46b41407c6515adf6d94d4a42fcc2975d45a41b966645610",
+-  "src/lgma/transformer.py": "7d279983c379529b54fb05f59178fbe88ab60ae598445ed421a3e3cca751b494",
++  "src/lgma/transformer.py": "86bf28c0bf4700ed0cae02be553a00760e920f517470b7b91a7ea6a41e779653",
+   "src/lgma/vision.py": "8925475d7b1f80bdcad5d7ad61e30533d8df597dd29ad3cbebf0dd49d3ffdb4b"
+ }
+diff --git a/experiments/tinystories_lu_protocol.py b/experiments/tinystories_lu_protocol.py
+index 3f35d34..29e1a5d 100644
+--- a/experiments/tinystories_lu_protocol.py
++++ b/experiments/tinystories_lu_protocol.py
+@@ -12,9 +12,9 @@ from pathlib import Path
+ 
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+-PROTOCOL_ID = "tinystories_lu_gqa4_v2_h500k"
++PROTOCOL_ID = "tinystories_lu_gqa4_v3_luvalues_h500k"
+ PROTOCOL_PATH = ROOT / "experiments" / "protocols" / f"{PROTOCOL_ID}.json"
+-PROTOCOL_SHA256 = "0e3d068047cef0130a7b9cc5c365bc50ac7a1dca7f9e16d7e26d54b50a3d012f"
++PROTOCOL_SHA256 = "8e38a0ec549ba7faf1baea570421bdd40975b0215edddb743c32de9beb933baf"
+ SOURCE_RECEIPT_PATH = PROTOCOL_PATH.with_name(f"{PROTOCOL_ID}_sources.json")
+ SOURCE_PATHS = (
+     "experiments/evaluate_lu_protocol.py",
+@@ -353,6 +353,8 @@ def validate_model_structure(protocol: dict, arm: str, model) -> dict:
+                 "lu_upper": head_dim * (head_dim - 1) // 2,
+                 "lu_log_diag": head_dim,
+             }
++            if config["value_transform"] == "lu":
++                factors.update({f"value_{name}": entries for name, entries in list(factors.items())})
+             expected_factors = {
+                 name: [kv_heads, query_heads // kv_heads - 1, entries]
+                 for name, entries in factors.items()
+diff --git a/experiments/tinystories_protocol_training.py b/experiments/tinystories_protocol_training.py
+index 78c0efe..72c83a5 100644
+--- a/experiments/tinystories_protocol_training.py
++++ b/experiments/tinystories_protocol_training.py
+@@ -83,10 +83,16 @@ def qualified_seed(seed: int, role: str) -> int:
+ 
+ 
+ def initialize_locked_model(model_type, vocab_size: int, config: dict, seed: int):
+-    """Keep native query/LU initialization and share qualified backbone and K/V/O draws."""
++    """Keep native query/LU initialization and share qualified backbone and K/V/O draws.
++
++    With LU value maps the model is first drawn as the plain LU arm, so every shared tensor
++    (queries and query LU factors included) is identical to that arm at the same seed; the value
++    factors then get their own qualified draws with the query factors' distribution.
++    """
++    lu_values = config.get("value_transform") == "lu"
+     with torch.random.fork_rng(devices=[]):
+         torch.random.default_generator.manual_seed(qualified_seed(seed, f"model:{config['attention_type']}"))
+-        model = model_type(vocab_size=vocab_size, **config)
++        model = model_type(vocab_size=vocab_size, **({**config, "value_transform": "none"} if lu_values else config))
+         for name, module in model.named_modules():
+             if not isinstance(module, (nn.Embedding, nn.Linear, nn.LayerNorm)):
+                 continue
+@@ -100,6 +106,23 @@ def initialize_locked_model(model_type, vocab_size: int, config: dict, seed: int
+                     nn.init.zeros_(module.bias)
+             else:
+                 module.reset_parameters()
++        if lu_values:
++            plain = model
++            model = model_type(vocab_size=vocab_size, **config)
++            keys = model.load_state_dict(plain.state_dict(), strict=False)
++            if keys.unexpected_keys or not keys.missing_keys or any(
++                ".value_lu_" not in key for key in keys.missing_keys
++            ):
++                raise RuntimeError(f"LU value-map model differs from the plain LU arm: {keys}")
++            for name, module in model.named_modules():
++                if not hasattr(module, "value_lu_lower"):
++                    continue
++                torch.random.default_generator.manual_seed(qualified_seed(seed, f"{name}.value_lu"))
++                triangle_std = module.lu_init_scale / module.value_dim ** 0.5
++                with torch.no_grad():
++                    module.value_lu_lower.normal_(std=triangle_std)
++                    module.value_lu_upper.normal_(std=triangle_std)
++                    module.value_lu_log_diag.normal_(std=module.lu_init_scale)
+     return model
+ 
+ 
+diff --git a/experiments/train_tinystories.py b/experiments/train_tinystories.py
+index 0e4622e..f40daf3 100644
+--- a/experiments/train_tinystories.py
++++ b/experiments/train_tinystories.py
+@@ -335,6 +335,7 @@ def parse_args() -> argparse.Namespace:
+             "lie_residual",
+             "lie_quadratic",
+             "unconstrained",
++            "lu",
+         ],
+         default=None,
+     )
+@@ -757,7 +758,10 @@ def build_lu_run_manifest(
+         if not torch.equal(metrics, identity.expand_as(metrics)):
+             raise RuntimeError(f"fixed LU score metrics are not identity at layer {index}")
+         factors = {}
+-        for name in ("lu_lower", "lu_upper", "lu_log_diag"):
++        for name in (
++            "lu_lower", "lu_upper", "lu_log_diag",
++            "value_lu_lower", "value_lu_upper", "value_lu_log_diag",
++        ):
+             parameter = getattr(attn, name, None)
+             if parameter is not None:
+                 values = parameter.detach().cpu().contiguous()
+diff --git a/src/lgma/accounting.py b/src/lgma/accounting.py
+index b87176c..7c4b11e 100644
+--- a/src/lgma/accounting.py
++++ b/src/lgma/accounting.py
+@@ -22,6 +22,7 @@ class AttentionAccounting:
+     base_heads: int
+     generated_heads_per_base: int
+     lu_metric_parameters: int = 0
++    lu_value_parameters: int = 0
+ 
+ 
+ def count_parameters(module: nn.Module, trainable_only: bool = True) -> int:
+@@ -147,10 +148,15 @@ def attention_accounting(
+         generated_heads_per_base=getattr(attention_module, "generated_heads_per_base", 1),
+         lu_metric_parameters=count_named_parameters(
+             attention_module, ("lu_lower", "lu_upper", "lu_log_diag")
+-        ),
++        ) - lu_value_parameter_count(attention_module),
++        lu_value_parameters=lu_value_parameter_count(attention_module),
+     )
+ 
+ 
++def lu_value_parameter_count(module: nn.Module) -> int:
++    return count_named_parameters(module, ("value_lu_lower", "value_lu_upper", "value_lu_log_diag"))
++
++
+ def measure_tokens_per_second(
+     step_fn: Callable[[], object],
+     tokens_per_step: int,
+diff --git a/src/lgma/attention.py b/src/lgma/attention.py
+index f7f6781..81b0ee9 100644
+--- a/src/lgma/attention.py
++++ b/src/lgma/attention.py
+@@ -85,6 +85,7 @@ class LieGeneratedMetricAttention(nn.Module):
+         raw_mixing_init: str = "direct",
+         lu_init_scale: float = 0.02,
+         fuse_lu_queries: bool = True,
++        num_value_generators: int | None = None,
+     ) -> None:
+         super().__init__()
+         if d_model <= 0 or num_heads <= 0 or head_dim <= 0:
+@@ -113,17 +114,30 @@ class LieGeneratedMetricAttention(nn.Module):
+             "lie_residual",
+             "lie_quadratic",
+             "unconstrained",
++            "lu",
+         }:
+             raise ValueError(f"unsupported value_transform: {value_transform}")
++        if value_transform == "lu" and metric_mode != "lu":
++            raise ValueError("value_transform='lu' requires LU metric mode")
+         if metric_mode == "unconstrained" and generator_type == "diagonal":
+             raise ValueError("unconstrained metric_mode requires dense metrics")
+         if metric_mode == "unconstrained" and head_generator_symmetric_cap is not None:
+             raise ValueError(
+                 "head_generator_symmetric_cap is unavailable for unconstrained metric_mode"
+             )
++        if num_value_generators is None:
++            num_value_generators = num_generators
++        if num_value_generators < 0:
++            raise ValueError("num_value_generators must be non-negative")
+         if metric_mode == "lu":
+-            if value_transform != "none":
+-                raise ValueError("LU metric mode requires value_transform='none'")
++            # LU heads may keep the base values, add the residual value pathway
++            # V_h = I + sum_m w_hm G_m, or give every non-anchor head its own LU
++            # value map V_h = L_h diag(exp(s_h)) U_h. Both maps act after
++            # aggregation, so the cache still holds one value per base.
++            if value_transform not in {"none", "lie_residual", "lu"}:
++                raise ValueError(
++                    "LU metric mode requires value_transform 'none', 'lie_residual' or 'lu'"
++                )
+             if metric_beta != 1.0:
+                 raise ValueError("LU metric mode requires metric_beta=1.0")
+             if metric_clip_min is not None or metric_clip_max is not None:
+@@ -188,6 +202,10 @@ class LieGeneratedMetricAttention(nn.Module):
+         self.learn_head_temperature = learn_head_temperature
+         self.value_transform = value_transform
+         self.value_transform_mode = self._resolve_value_transform_mode(value_transform, metric_mode)
++        uses_value_generators = self.value_transform_mode in {"exp", "residual", "quadratic"}
++        if uses_value_generators and num_value_generators == 0:
++            raise ValueError("a generated value transform requires num_value_generators > 0")
++        self.num_value_generators = num_value_generators if uses_value_generators else 0
+         self.fuse_base_qkv = fuse_base_qkv
+         self.fold_value_transform_into_output = fold_value_transform_into_output
+         self.sdpa_gqa_mode = sdpa_gqa_mode
+@@ -235,12 +253,30 @@ class LieGeneratedMetricAttention(nn.Module):
+             )
+         elif self.value_transform_mode in {"exp", "residual", "quadratic"}:
+             if generator_type == "diagonal":
+-                self.value_generators = nn.Parameter(torch.empty(num_generators, self.value_dim))
++                self.value_generators = nn.Parameter(
++                    torch.empty(num_value_generators, self.value_dim)
++                )
+             else:
+                 self.value_generators = nn.Parameter(
+-                    torch.empty(num_generators, self.value_dim, self.value_dim)
++                    torch.empty(num_value_generators, self.value_dim, self.value_dim)
+                 )
+-            self.value_theta = nn.Parameter(torch.empty(num_heads, num_generators))
++            self.value_theta = nn.Parameter(torch.empty(num_heads, num_value_generators))
++        elif self.value_transform_mode == "lu" and self.generated_value_heads_per_base > 1:
++            # The first head of every value group is the identity anchor; the others
++            # get L diag(exp(s)) U maps of the value space, as queries do in a base.
++            dim = self.value_dim
++            lower = torch.tril_indices(dim, dim, offset=-1)
++            upper = torch.triu_indices(dim, dim, offset=1)
++            self.register_buffer(
++                "_value_lu_lower_indices", lower[0] * dim + lower[1], persistent=False
++            )
++            self.register_buffer(
++                "_value_lu_upper_indices", upper[0] * dim + upper[1], persistent=False
++            )
++            shape = (self.num_value_base_heads, self.generated_value_heads_per_base - 1)
++            self.value_lu_lower = nn.Parameter(torch.empty(*shape, lower.shape[-1]))
++            self.value_lu_upper = nn.Parameter(torch.empty(*shape, upper.shape[-1]))
++            self.value_lu_log_diag = nn.Parameter(torch.empty(*shape, dim))
+ 
+         self.reset_parameters()
+ 
+@@ -277,6 +313,12 @@ class LieGeneratedMetricAttention(nn.Module):
+             generator_std = self.generator_init_scale / math.sqrt(self.value_dim)
+             nn.init.normal_(self.value_generators, mean=0.0, std=generator_std)
+             self._init_head_coordinates(self.value_theta)
++        if hasattr(self, "value_lu_lower"):
++            # Same near-identity initialization as the query-side LU factors.
++            triangle_std = self.lu_init_scale / math.sqrt(self.value_dim)
++            nn.init.normal_(self.value_lu_lower, std=triangle_std)
++            nn.init.normal_(self.value_lu_upper, std=triangle_std)
++            nn.init.normal_(self.value_lu_log_diag, std=self.lu_init_scale)
+ 
+     @staticmethod
+     def _resolve_value_transform_mode(value_transform: str, metric_mode: str) -> str:
+@@ -296,9 +338,11 @@ class LieGeneratedMetricAttention(nn.Module):
+             nn.init.zeros_(coordinates)
+             return
+ 
++        # The metric and value coordinates can have different generator counts.
++        num_generators = coordinates.shape[-1]
+         with torch.no_grad():
+             if self.theta_init == "balanced_simplex":
+-                if self.num_generators == 1:
++                if num_generators == 1:
+                     # There is no head-diversity degree of freedom with one
+                     # generator. Keep the sole coefficient nonzero for raw
+                     # mixing; softmax mixing maps it to one regardless.
+@@ -312,17 +356,17 @@ class LieGeneratedMetricAttention(nn.Module):
+                     assignments = torch.arange(
+                         self.num_heads,
+                         device=coordinates.device,
+-                    ).remainder(self.num_generators)
++                    ).remainder(num_generators)
+                     directions = torch.full_like(
+                         coordinates,
+-                        -1.0 / self.num_generators,
++                        -1.0 / num_generators,
+                     )
+                     directions.scatter_(
+                         1,
+                         assignments[:, None],
+-                        1.0 - 1.0 / self.num_generators,
++                        1.0 - 1.0 / num_generators,
+                     )
+-            elif self.theta_init == "circle" and self.num_generators >= 2:
++            elif self.theta_init == "circle" and num_generators >= 2:
+                 head_ids = torch.arange(
+                     self.num_heads,
+                     device=coordinates.device,
+@@ -341,10 +385,10 @@ class LieGeneratedMetricAttention(nn.Module):
+                 directions = torch.zeros_like(coordinates)
+                 directions[:, 0] = torch.cos(angles)
+                 directions[:, 1] = torch.sin(angles)
+-                if self.num_generators > 2:
++                if num_generators > 2:
+                     noise = torch.randn(
+                         self.num_heads,
+-                        self.num_generators - 2,
++                        num_generators - 2,
+                         device=coordinates.device,
+                         dtype=coordinates.dtype,
+                     )
+@@ -474,6 +518,8 @@ class LieGeneratedMetricAttention(nn.Module):
+ 
+     def compute_value_head_generators(self) -> torch.Tensor:
+         """Return per-head value Lie-algebra elements before mapping to transforms."""
++        if self.value_transform_mode == "lu":
++            raise ValueError("LU value maps use factors instead of generators")
+         if self.value_transform_mode == "none":
+             return self.v_proj.weight.new_zeros(
+                 self.num_heads, self.value_dim, self.value_dim
+@@ -544,6 +590,39 @@ class LieGeneratedMetricAttention(nn.Module):
+         upper = upper.view(*shape, dim, dim) + identity
+         return lower, pivots, upper
+ 
++    def compute_value_lu_factors(
++        self, *, dtype: torch.dtype | None = None
++    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
++        """Return the value maps' unit lower factors, positive pivots, and unit upper factors."""
++        if self.value_transform_mode != "lu":
++            raise ValueError("compute_value_lu_factors requires value_transform='lu'")
++        weight = self.v_proj.weight
++        if dtype is None:
++            dtype = (
++                torch.float32 if weight.dtype in (torch.float16, torch.bfloat16) else weight.dtype
++            )
++        dim = self.value_dim
++        shape = (self.num_value_base_heads, self.generated_value_heads_per_base - 1)
++        if self.generated_value_heads_per_base == 1:
++            empty = weight.new_empty((*shape, dim, dim), dtype=dtype)
++            return empty, weight.new_empty((*shape, dim), dtype=dtype), empty
++
++        identity = torch.eye(dim, device=weight.device, dtype=dtype)
++        zeros = weight.new_zeros((*shape, dim * dim), dtype=dtype)
++        lower = zeros.index_copy(-1, self._value_lu_lower_indices, self.value_lu_lower.to(dtype))
++        upper = zeros.index_copy(-1, self._value_lu_upper_indices, self.value_lu_upper.to(dtype))
++        pivots = self.value_lu_log_diag.to(dtype).exp()
++        lower = lower.view(*shape, dim, dim) + identity
++        upper = upper.view(*shape, dim, dim) + identity
++        return lower, pivots, upper
++
++    def _compute_value_lu_nonanchor_transforms(
++        self, dtype: torch.dtype | None = None
++    ) -> torch.Tensor:
++        lower, pivots, upper = self.compute_value_lu_factors(dtype=dtype)
++        with torch.autocast(device_type=lower.device.type, enabled=False):
++            return (lower * pivots.unsqueeze(-2)) @ upper
++
+     def _compute_lu_nonanchor_metrics(self, dtype: torch.dtype | None = None) -> torch.Tensor:
+         lower, pivots, upper = self.compute_lu_factors(dtype=dtype)
+         # Keep factor construction precise under mixed-precision training.
+@@ -607,6 +686,12 @@ class LieGeneratedMetricAttention(nn.Module):
+         return self._dense_generators()
+ 
+     def compute_value_transforms(self) -> torch.Tensor:
++        if self.value_transform_mode == "lu":
++            nonanchors = self._compute_value_lu_nonanchor_transforms()
++            identity = torch.eye(
++                self.value_dim, device=nonanchors.device, dtype=nonanchors.dtype
++            ).expand(self.num_value_base_heads, 1, self.value_dim, self.value_dim)
++            return torch.cat((identity, nonanchors), dim=1).flatten(0, 1)
+         if self.value_transform_mode == "none":
+             eye = torch.eye(
+                 self.value_dim,
+@@ -817,7 +902,13 @@ class LieGeneratedMetricAttention(nn.Module):
+             seq_len,
+             self.value_dim,
+         )
+-        if self.value_transform_mode in {"exp", "residual", "quadratic"} and self.generator_type == "diagonal":
++        if self.value_transform_mode == "lu":
++            if self.generated_value_heads_per_base > 1:
++                nonanchors = self._compute_value_lu_nonanchor_transforms().to(values.dtype)
++                with torch.autocast(device_type=values.device.type, enabled=False):
++                    transformed = torch.einsum("nbktd,bkde->nbkte", values[:, :, 1:], nonanchors)
++                values = torch.cat((values[:, :, :1], transformed), dim=2)
++        elif self.value_transform_mode in {"exp", "residual", "quadratic"} and self.generator_type == "diagonal":
+             diagonal = torch.einsum(
+                 "hm,md->hd",
+                 self.value_theta_weights(),
+diff --git a/src/lgma/diagnostics.py b/src/lgma/diagnostics.py
+index d1abb68..9b07bce 100644
+--- a/src/lgma/diagnostics.py
++++ b/src/lgma/diagnostics.py
+@@ -144,6 +144,8 @@ def grouped_gradient_norms(module: nn.Module) -> dict[str, float]:
+     }
+     if getattr(module, "metric_mode", None) == "lu":
+         groups["lu_factors"] = ("lu_lower", "lu_upper", "lu_log_diag")
++        if getattr(module, "value_transform_mode", None) == "lu":
++            groups["lu_value_factors"] = ("value_lu_lower", "value_lu_upper", "value_lu_log_diag")
+     else:
+         groups["theta"] = ("theta",)
+         groups["generators"] = ("generators", "raw_metrics")
+@@ -154,6 +156,9 @@ def grouped_gradient_norms(module: nn.Module) -> dict[str, float]:
+         for name, param in module.named_parameters():
+             if param.grad is None or not any(part in name for part in names):
+                 continue
++            # Query factors are named inside the value factors' names; keep them apart.
++            if group == "lu_factors" and name.startswith("value_"):
++                continue
+             found = True
+             squared += float(param.grad.detach().float().pow(2).sum().cpu())
+         output[f"grad_norm_{group}"] = squared**0.5 if found else 0.0
+diff --git a/src/lgma/lu_export.py b/src/lgma/lu_export.py
+index 52da796..e22a652 100644
+--- a/src/lgma/lu_export.py
++++ b/src/lgma/lu_export.py
+@@ -24,8 +24,8 @@ def fold_lu_attention(module: LieGeneratedMetricAttention) -> GroupedQueryAttent
+         raise ValueError("standard GQA requires base_dim == value_dim == head_dim")
+     if module.num_base_heads != module.num_value_base_heads:
+         raise ValueError("standard GQA requires matching key and value groups")
+-    if module.value_transform_mode != "none":
+-        raise ValueError("folding requires value_transform='none'")
++    if module.value_transform_mode not in {"none", "lu"}:
++        raise ValueError("folding requires value_transform 'none' or 'lu'")
+ 
+     query = module.q_proj
+     projections = (query, module.k_proj, module.v_proj, module.out_proj)
+@@ -106,6 +106,20 @@ def fold_lu_attention(module: LieGeneratedMetricAttention) -> GroupedQueryAttent
+     folded.k_proj.load_state_dict(module.k_proj.state_dict())
+     folded.v_proj.load_state_dict(module.v_proj.state_dict())
+     folded.out_proj.load_state_dict(module.out_proj.state_dict())
++    if module.value_transform_mode == "lu":
++        # A head's output is (A_h V) N_h W_O,h, so N_h folds into its output-projection
++        # block: the block's [d_model, value_dim] weight becomes W_O,h^T N_h^T.
++        with torch.autocast(device_type=device.type, enabled=False):
++            maps = module.compute_value_transforms().to(fold_dtype)
++            blocks = module.out_proj.weight.to(fold_dtype).view(
++                module.d_model, module.num_heads, module.value_dim
++            )
++            out_weight = torch.einsum("hde,ohe->ohd", maps, blocks).reshape(
++                module.d_model, module.num_heads * module.value_dim
++            ).to(dtype)
++        if not torch.isfinite(out_weight).all():
++            raise ValueError("folded output weights are nonfinite at the export dtype")
++        folded.out_proj.weight.copy_(out_weight)
+     return folded.eval()
+ 
+ 
+diff --git a/src/lgma/transformer.py b/src/lgma/transformer.py
+index 30a8d00..9593a4b 100644
+--- a/src/lgma/transformer.py
++++ b/src/lgma/transformer.py
+@@ -177,8 +177,8 @@ def build_attention(
+             causal=causal,
+         )
+     if attention_type == "gt_mha_lu":
+-        if num_generators != 0 or value_transform != "none":
+-            raise ValueError("gt_mha_lu requires zero generators and value_transform='none'")
++        if num_generators != 0 or value_transform not in {"none", "lu"}:
++            raise ValueError("gt_mha_lu requires zero generators and value_transform 'none' or 'lu'")
+         return LieGeneratedMetricAttention(
+             d_model=d_model,
+             num_heads=num_heads,
+@@ -195,7 +195,7 @@ def build_attention(
+             metric_clip_max=metric_clip_max,
+             logit_scale_mode=logit_scale_mode,
+             learn_head_temperature=learn_head_temperature,
+-            value_transform="none",
++            value_transform=value_transform,
+             num_base_heads=num_base_heads,
+             fuse_base_qkv=fuse_base_qkv,
+             sdpa_gqa_mode=sdpa_gqa_mode,
+diff --git a/tests/test_fixed_base_lu.py b/tests/test_fixed_base_lu.py
+index e12e95e..707bbc8 100644
+--- a/tests/test_fixed_base_lu.py
++++ b/tests/test_fixed_base_lu.py
+@@ -46,7 +46,7 @@ def dense_reference_metrics(layer):
+     return torch.stack(matrices)
+ 
+ 
+-def dense_reference_attention(layer, inputs, context, attention_mask, padding_mask):
++def dense_reference_attention(layer, inputs, context, attention_mask, padding_mask, value_maps=None):
+     batch, query_length, _ = inputs.shape
+     key_length = context.shape[1]
+     w_q = layer.q_proj.weight.view(layer.num_base_heads, layer.base_dim, layer.d_model)
+@@ -72,7 +72,8 @@ def dense_reference_attention(layer, inputs, context, attention_mask, padding_ma
+         if padding_mask is not None:
+             scores = scores.masked_fill(padding_mask[:, None, :], -torch.inf)
+         probabilities = scores.softmax(-1)
+-        heads.append(probabilities @ values)
++        aggregated = probabilities @ values
++        heads.append(aggregated if value_maps is None else aggregated @ value_maps[head])
+         weights.append(probabilities)
+     output = F.linear(torch.cat(heads, dim=-1), layer.out_proj.weight, layer.out_proj.bias)
+     return output.reshape(batch, query_length, layer.d_model), torch.stack(weights, dim=1)
+@@ -194,6 +195,153 @@ def test_fixed_base_lu_rejects_incompatible_settings(overrides, match):
+         make_lu_attention(**overrides)
+ 
+ 
++def make_lu_value_attention(**overrides):
++    """LU queries plus the residual value pathway of the earlier GT-MHA BERT recipe."""
++    settings = {
++        "value_transform": "lie_residual", "num_value_generators": 5,
++        "theta_init": "random_sphere", "theta_init_scale": 0.02,
++        "generator_mixing": "softmax", "stabilize_generators": False,
++    }
++    settings.update(overrides)
++    return make_lu_attention(**settings)
++
++
++def dense_reference_value_maps(layer):
++    """Assemble V_h = I + sum_m softmax(theta_h)_m G_m one head at a time."""
++    eye = torch.eye(layer.value_dim, dtype=layer.value_generators.dtype)
++    maps = []
++    for head in range(layer.num_heads):
++        weights = layer.value_theta[head].softmax(-1)
++        generator = sum(
++            weights[index] * layer.value_generators[index]
++            for index in range(layer.num_value_generators)
++        )
++        maps.append(eye + generator)
++    return torch.stack(maps)
++
++
++@pytest.mark.parametrize("need_weights", [False, True])
++@pytest.mark.parametrize("fold", [False, True])
++def test_fixed_base_lu_residual_value_pathway_matches_dense_fp64(need_weights, fold):
++    torch.manual_seed(21)
++    layer = make_lu_value_attention(
++        causal=True, bias=True, fuse_base_qkv=True, fuse_lu_queries=False,
++        sdpa_gqa_mode="expand", fold_value_transform_into_output=fold,
++    ).double()
++    with torch.no_grad():
++        for parameter in (layer.lu_lower, layer.lu_upper, layer.lu_log_diag):
++            parameter.normal_(std=0.4)
++        layer.value_generators.normal_(std=0.5)
++        layer.value_theta.normal_(std=1.0)
++        for projection in (layer.q_proj, layer.k_proj, layer.v_proj, layer.out_proj):
++            projection.bias.normal_(std=0.2)
++    reference = make_lu_value_attention(causal=True, bias=True).double()
++    reference.load_state_dict(layer.state_dict())
++    x = torch.randn(2, 5, 13, dtype=torch.float64, requires_grad=True)
++    ref_x = x.detach().clone().requires_grad_()
++
++    actual = layer(x, need_weights=need_weights)
++    expected, ref_weights = dense_reference_attention(
++        reference, ref_x, ref_x, None, None, value_maps=dense_reference_value_maps(reference),
++    )
++    if need_weights:
++        actual, weights = actual
++        torch.testing.assert_close(weights, ref_weights, rtol=1e-12, atol=1e-12)
++    torch.testing.assert_close(actual, expected, rtol=1e-12, atol=1e-12)
++    # The value maps must change the output, or the comparison above proves nothing about them.
++    plain, _ = dense_reference_attention(reference, ref_x, ref_x, None, None)
++    assert (plain - expected).abs().max() > 1e-3
++
++    loss_gradient = torch.randn_like(actual)
++    actual.backward(loss_gradient)
++    expected.backward(loss_gradient)
++    torch.testing.assert_close(x.grad, ref_x.grad, rtol=1e-11, atol=1e-11)
++    for (name, parameter), (ref_name, ref_parameter) in zip(
++        layer.named_parameters(), reference.named_parameters()
++    ):
++        assert name == ref_name
++        assert parameter.grad is not None
++        torch.testing.assert_close(parameter.grad, ref_parameter.grad, rtol=1e-11, atol=1e-11)
++    assert layer.value_generators.grad.abs().max() > 0
++    assert layer.value_theta.grad.abs().max() > 0
++
++
++def test_fixed_base_lu_residual_value_pathway_parameters_and_initialization():
++    torch.manual_seed(5)
++    sizes = {"num_heads": 12, "num_base_heads": 4, "d_model": 768, "head_dim": 64}
++    layer = make_lu_value_attention(num_value_generators=8, **sizes)
++    plain = make_lu_attention(**sizes)
++    assert set(dict(layer.named_parameters())) == {
++        "q_proj.weight", "k_proj.weight", "v_proj.weight", "out_proj.weight",
++        "lu_lower", "lu_upper", "lu_log_diag", "value_generators", "value_theta",
++    }
++    assert layer.num_generators == 0 and layer.num_value_generators == 8
++    assert plain.num_value_generators == 0
++    assert layer.value_generators.shape == (8, 64, 64)
++    assert layer.value_theta.shape == (12, 8)
++    # Earlier recipe: generator entries N(0, 0.02 / sqrt(64)), coordinates on a sphere of radius 0.02.
++    assert layer.value_generators.std().item() == pytest.approx(0.02 / 8, rel=0.05)
++    torch.testing.assert_close(layer.value_theta.norm(dim=-1), torch.full((12,), 0.02), rtol=1e-5, atol=0)
++    assert (layer.value_theta_weights() - 1 / 8).abs().max() < 0.01
++    distance = (layer.compute_value_transforms() - torch.eye(64)).flatten(1).norm(dim=-1) / 8
++    assert 0.005 < distance.min() and distance.max() < 0.01
++
++    with_values = attention_accounting(layer, sequence_length=128, dtype=torch.bfloat16)
++    without = attention_accounting(plain, sequence_length=128, dtype=torch.bfloat16)
++    assert with_values.total_parameters == without.total_parameters + 8 * 64 * 64 + 12 * 8
++    assert with_values.kv_cache_bytes_per_token_per_layer == without.kv_cache_bytes_per_token_per_layer
++
++
++def test_fixed_base_lu_zero_value_generators_equal_plain_lu():
++    torch.manual_seed(3)
++    layer = make_lu_value_attention(lu_init_scale=0.3).double()
++    plain = make_lu_attention(lu_init_scale=0.3).double()
++    with torch.no_grad():
++        layer.value_generators.zero_()
++    plain.load_state_dict(
++        {name: value for name, value in layer.state_dict().items() if not name.startswith("value_")}
++    )
++    x = torch.randn(2, 5, 13, dtype=torch.float64)
++    torch.testing.assert_close(layer(x), plain(x), rtol=1e-12, atol=1e-12)
++    torch.testing.assert_close(
++        layer(x, need_weights=True)[0], plain(x, need_weights=True)[0], rtol=1e-12, atol=1e-12,
++    )
++
++
++def test_fixed_base_lu_residual_value_pathway_keeps_base_sized_cache():
++    torch.manual_seed(17)
++    layer = make_lu_value_attention(causal=True, sdpa_gqa_mode="expand").double().eval()
++    with torch.no_grad():
++        layer.value_generators.normal_(std=0.5)
++    x = torch.randn(2, 6, 13, dtype=torch.float64)
++    with torch.no_grad():
++        full = layer(x)
++        cache = None
++        steps = []
++        for position in range(6):
++            output, cache = layer(x[:, position:position + 1], past_key_value=cache, use_cache=True)
++            steps.append(output)
++    torch.testing.assert_close(torch.cat(steps, dim=1), full, rtol=1e-11, atol=1e-11)
++    keys, values = cache
++    assert keys.shape == (2, layer.num_base_heads, 6, layer.base_dim)
++    assert values.shape == (2, layer.num_value_base_heads, 6, layer.value_dim)
++
++
++@pytest.mark.parametrize(
++    "overrides,match",
++    [
++        ({"value_transform": "lie_residual"}, "num_value_generators"),
++        ({"value_transform": "lie_residual", "num_value_generators": -1}, "num_value_generators"),
++        ({"value_transform": "lie"}, "value_transform"),
++        ({"value_transform": "lie_exp", "num_value_generators": 4}, "value_transform"),
++        ({"value_transform": "unconstrained"}, "value_transform"),
++    ],
++)
++def test_fixed_base_lu_rejects_unsupported_value_pathways(overrides, match):
++    with pytest.raises(ValueError, match=match):
++        make_lu_attention(**overrides)
++
++
+ @pytest.mark.parametrize("overrides", [{"num_generators": 8}, {"value_transform": "lie"}])
+ def test_fixed_base_lu_builder_rejects_legacy_generator_and_value_options(overrides):
+     with pytest.raises(ValueError, match="requires zero generators"):
+diff --git a/tests/test_lu_value_maps.py b/tests/test_lu_value_maps.py
+new file mode 100644
+index 0000000..d2e74a3
+--- /dev/null
++++ b/tests/test_lu_value_maps.py
+@@ -0,0 +1,234 @@
++"""LU value maps: every non-anchor head maps its base's aggregated values by L diag(exp(s)) U."""
++from __future__ import annotations
++
++import math
++
++import pytest
++import torch
++import torch.nn.functional as F
++
++from lgma.accounting import attention_accounting
++from lgma.attention import LieGeneratedMetricAttention
++from lgma.diagnostics import grouped_gradient_norms
++from lgma.lu_export import export_lu_model, fold_lu_attention
++from lgma.transformer import TinyTransformerLM, build_attention
++
++
++def make_layer(**overrides):
++    settings = {
++        "d_model": 13, "num_heads": 6, "head_dim": 4, "num_base_heads": 2,
++        "num_generators": 0, "metric_mode": "lu", "value_transform": "lu",
++    }
++    settings.update(overrides)
++    return LieGeneratedMetricAttention(**settings)
++
++
++def dense_lu(dim, lower_entries, upper_entries, log_diag, dtype):
++    """L diag(exp(s)) U, assembled one matrix at a time from the stored triangle entries."""
++    eye = torch.eye(dim, dtype=dtype)
++    lower, upper = eye.clone(), eye.clone()
++    lower[tuple(torch.tril_indices(dim, dim, offset=-1))] = lower_entries
++    upper[tuple(torch.triu_indices(dim, dim, offset=1))] = upper_entries
++    return lower @ torch.diag(log_diag.exp()) @ upper
++
++
++def dense_query_maps(layer):
++    dtype = layer.q_proj.weight.dtype
++    maps = []
++    for base in range(layer.num_base_heads):
++        maps.append(torch.eye(layer.base_dim, dtype=dtype))
++        for head in range(layer.generated_heads_per_base - 1):
++            maps.append(dense_lu(
++                layer.base_dim, layer.lu_lower[base, head], layer.lu_upper[base, head],
++                layer.lu_log_diag[base, head], dtype,
++            ))
++    return maps
++
++
++def dense_value_maps(layer):
++    dtype = layer.v_proj.weight.dtype
++    maps = []
++    for group in range(layer.num_value_base_heads):
++        maps.append(torch.eye(layer.value_dim, dtype=dtype))
++        for head in range(layer.generated_value_heads_per_base - 1):
++            maps.append(dense_lu(
++                layer.value_dim, layer.value_lu_lower[group, head], layer.value_lu_upper[group, head],
++                layer.value_lu_log_diag[group, head], dtype,
++            ))
++    return maps
++
++
++def dense_reference(layer, x, value_maps=True):
++    """Every head computed separately: softmax(x W_Q M_h (x W_K)^T / sqrt(d)) x W_V N_h, then W_O."""
++    batch, length, _ = x.shape
++    w_q = layer.q_proj.weight.view(layer.num_base_heads, layer.base_dim, layer.d_model)
++    w_k = layer.k_proj.weight.view(layer.num_base_heads, layer.base_dim, layer.d_model)
++    w_v = layer.v_proj.weight.view(layer.num_value_base_heads, layer.value_dim, layer.d_model)
++    b_q = layer.q_proj.bias.split(layer.base_dim) if layer.q_proj.bias is not None else [None] * layer.num_base_heads
++    b_k = layer.k_proj.bias.split(layer.base_dim) if layer.k_proj.bias is not None else [None] * layer.num_base_heads
++    b_v = (layer.v_proj.bias.split(layer.value_dim) if layer.v_proj.bias is not None
++           else [None] * layer.num_value_base_heads)
++    query_maps, maps = dense_query_maps(layer), dense_value_maps(layer)
++    future = torch.ones(length, length, dtype=torch.bool).triu(1)
++    heads = []
++    for head in range(layer.num_heads):
++        base = head // layer.generated_heads_per_base
++        group = head // layer.generated_value_heads_per_base
++        query = F.linear(x, w_q[base], b_q[base])
++        keys = F.linear(x, w_k[base], b_k[base])
++        values = F.linear(x, w_v[group], b_v[group])
++        scores = query @ query_maps[head] @ keys.transpose(-2, -1) / math.sqrt(layer.base_dim)
++        if layer.causal:
++            scores = scores.masked_fill(future, -torch.inf)
++        aggregated = scores.softmax(-1) @ values
++        heads.append(aggregated @ maps[head] if value_maps else aggregated)
++    output = F.linear(torch.cat(heads, dim=-1), layer.out_proj.weight, layer.out_proj.bias)
++    return output.reshape(batch, length, layer.d_model)
++
++
++@torch.no_grad()
++def randomize(layer, std=0.4):
++    for name in ("lu_lower", "lu_upper", "lu_log_diag", "value_lu_lower", "value_lu_upper", "value_lu_log_diag"):
++        getattr(layer, name).normal_(std=std)
++    for projection in (layer.q_proj, layer.k_proj, layer.v_proj, layer.out_proj):
++        if projection.bias is not None:
++            projection.bias.normal_(std=0.2)
++
++
++@pytest.mark.parametrize("fold", [False, True])
++@pytest.mark.parametrize("value_groups", [2, 3])
++def test_lu_value_maps_match_per_head_fp64_forward_and_gradients(fold, value_groups):
++    torch.manual_seed(31)
++    settings = {"causal": True, "bias": True, "num_value_base_heads": value_groups}
++    layer = make_layer(
++        **settings, fuse_base_qkv=True, fuse_lu_queries=False, sdpa_gqa_mode="expand",
++        fold_value_transform_into_output=fold,
++    ).double()
++    randomize(layer)
++    reference = make_layer(**settings).double()
++    reference.load_state_dict(layer.state_dict())
++    x = torch.randn(2, 5, 13, dtype=torch.float64, requires_grad=True)
++    ref_x = x.detach().clone().requires_grad_()
++
++    actual = layer(x)
++    expected = dense_reference(reference, ref_x)
++    torch.testing.assert_close(actual, expected, rtol=1e-12, atol=1e-12)
++    # The value maps must change the output, or the comparison proves nothing about them.
++    assert (dense_reference(reference, ref_x, value_maps=False) - expected).abs().max() > 1e-3
++    # The explicit path (attention weights returned) applies the same maps.
++    torch.testing.assert_close(layer(x, need_weights=True)[0], expected, rtol=1e-12, atol=1e-12)
++
++    gradient = torch.randn_like(actual)
++    actual.backward(gradient)
++    expected.backward(gradient)
++    torch.testing.assert_close(x.grad, ref_x.grad, rtol=1e-11, atol=1e-11)
++    for (name, parameter), (ref_name, ref_parameter) in zip(layer.named_parameters(), reference.named_parameters()):
++        assert name == ref_name and parameter.grad is not None
++        torch.testing.assert_close(parameter.grad, ref_parameter.grad, rtol=1e-11, atol=1e-11)
++    for name in ("value_lu_lower", "value_lu_upper", "value_lu_log_diag"):
++        assert getattr(layer, name).grad.abs().max() > 0
++
++
++def test_lu_value_maps_parameters_initialization_and_cost():
++    torch.manual_seed(5)
++    sizes = {"num_heads": 16, "num_base_heads": 4, "d_model": 1024, "head_dim": 64}
++    layer = make_layer(**sizes)
++    plain = make_layer(**sizes, value_transform="none")
++    assert set(dict(layer.named_parameters())) == {
++        "q_proj.weight", "k_proj.weight", "v_proj.weight", "out_proj.weight",
++        "lu_lower", "lu_upper", "lu_log_diag", "value_lu_lower", "value_lu_upper", "value_lu_log_diag",
++    }
++    assert layer.value_lu_lower.shape == layer.value_lu_upper.shape == (4, 3, 64 * 63 // 2)
++    assert layer.value_lu_log_diag.shape == (4, 3, 64)
++    # Same near-identity initialization as the query factors.
++    assert layer.value_lu_lower.std().item() == pytest.approx(0.02 / 8, rel=0.05)
++    assert layer.value_lu_upper.std().item() == pytest.approx(0.02 / 8, rel=0.05)
++    assert layer.value_lu_log_diag.std().item() == pytest.approx(0.02, rel=0.12)
++
++    maps = layer.compute_value_transforms().double()
++    assert maps.shape == (16, 64, 64)
++    assert torch.equal(maps[::4], torch.eye(64, dtype=maps.dtype).expand(4, -1, -1))
++    torch.testing.assert_close(maps, torch.stack(dense_value_maps(layer.double())), rtol=1e-6, atol=1e-6)
++    sign, log_magnitude = torch.linalg.slogdet(maps.view(4, 4, 64, 64)[:, 1:])
++    assert torch.equal(sign, torch.ones_like(sign))
++    torch.testing.assert_close(log_magnitude, layer.value_lu_log_diag.double().sum(-1), rtol=1e-6, atol=1e-6)
++
++    with_maps = attention_accounting(layer, sequence_length=512, dtype=torch.bfloat16)
++    without = attention_accounting(plain, sequence_length=512, dtype=torch.bfloat16)
++    assert without.total_parameters == 1_884_160
++    assert with_maps.total_parameters == 1_884_160 + 12 * 64**2
++    assert with_maps.lu_value_parameters == 12 * 64**2 and without.lu_value_parameters == 0
++    assert with_maps.lu_metric_parameters == without.lu_metric_parameters == 12 * 64**2
++    assert with_maps.kv_cache_bytes_per_token_per_layer == without.kv_cache_bytes_per_token_per_layer
++
++
++def test_lu_value_maps_with_identity_factors_equal_plain_lu():
++    torch.manual_seed(3)
++    layer = make_layer(lu_init_scale=0.3).double()
++    plain = make_layer(lu_init_scale=0.3, value_transform="none").double()
++    with torch.no_grad():
++        for name in ("value_lu_lower", "value_lu_upper", "value_lu_log_diag"):
++            getattr(layer, name).zero_()
++    plain.load_state_dict({k: v for k, v in layer.state_dict().items() if not k.startswith("value_")})
++    x = torch.randn(2, 5, 13, dtype=torch.float64)
++    torch.testing.assert_close(layer(x), plain(x), rtol=1e-12, atol=1e-12)
++
++
++def test_lu_value_maps_keep_base_sized_cache():
++    torch.manual_seed(17)
++    layer = make_layer(causal=True, sdpa_gqa_mode="expand").double().eval()
++    randomize(layer)
++    x = torch.randn(2, 6, 13, dtype=torch.float64)
++    with torch.no_grad():
++        full = layer(x)
++        cache, steps = None, []
++        for position in range(6):
++            output, cache = layer(x[:, position:position + 1], past_key_value=cache, use_cache=True)
++            steps.append(output)
++    torch.testing.assert_close(torch.cat(steps, dim=1), full, rtol=1e-11, atol=1e-11)
++    keys, values = cache
++    assert keys.shape == (2, layer.num_base_heads, 6, layer.base_dim)
++    assert values.shape == (2, layer.num_value_base_heads, 6, layer.value_dim)
++
++
++@torch.no_grad()
++def test_lu_value_maps_fold_into_gqa_output_projection():
++    torch.manual_seed(41)
++    layer = make_layer(causal=True, sdpa_gqa_mode="expand").double().eval()
++    randomize(layer)
++    folded = fold_lu_attention(layer)
++    x = torch.randn(2, 5, 13, dtype=torch.float64)
++    torch.testing.assert_close(folded(x), layer(x), rtol=1e-11, atol=1e-11)
++
++    settings = {
++        "vocab_size": 19, "d_model": 16, "num_layers": 2, "num_heads": 6, "num_base_heads": 2,
++        "head_dim": 4, "attention_type": "gt_mha_lu", "num_generators": 0, "metric_mode": "lu",
++        "value_transform": "lu", "context_length": 8, "lu_init_scale": 0.3, "sdpa_gqa_mode": "expand",
++    }
++    model = TinyTransformerLM(**settings).double().eval()
++    assert model.first_attention.value_transform_mode == "lu"
++    tokens = torch.randint(0, 19, (2, 8))
++    torch.testing.assert_close(export_lu_model(model)(tokens), model(tokens), rtol=1e-11, atol=1e-11)
++
++
++def test_lu_value_map_gradients_are_reported_apart_from_query_factors():
++    torch.manual_seed(2)
++    layer = make_layer()
++    layer(torch.randn(2, 5, 13)).square().mean().backward()
++    norms = grouped_gradient_norms(layer)
++    query = sum(float(getattr(layer, n).grad.pow(2).sum()) for n in ("lu_lower", "lu_upper", "lu_log_diag"))
++    value = sum(float(getattr(layer, n).grad.pow(2).sum())
++                for n in ("value_lu_lower", "value_lu_upper", "value_lu_log_diag"))
++    assert norms["grad_norm_lu_factors"] == pytest.approx(query**0.5, rel=1e-5)
++    assert norms["grad_norm_lu_value_factors"] == pytest.approx(value**0.5, rel=1e-5)
++    assert "grad_norm_lu_value_factors" not in grouped_gradient_norms(make_layer(value_transform="none"))
++
++
++def test_lu_value_maps_require_lu_scores_and_are_built_by_the_lu_factory():
++    with pytest.raises(ValueError, match="requires LU metric mode"):
++        LieGeneratedMetricAttention(d_model=8, num_heads=4, head_dim=4, num_generators=2, value_transform="lu")
++    layer = build_attention("gt_mha_lu", d_model=8, num_heads=4, head_dim=4, num_base_heads=2, value_transform="lu")
++    assert layer.value_transform_mode == "lu" and layer.value_lu_log_diag.shape == (2, 1, 4)
++    one_head_per_group = make_layer(num_value_base_heads=6)
++    assert not hasattr(one_head_per_group, "value_lu_lower")
++    assert torch.equal(one_head_per_group.compute_value_transforms(), torch.eye(4).expand(6, -1, -1))
+diff --git a/tests/test_tinystories_lu_values_protocol.py b/tests/test_tinystories_lu_values_protocol.py
+new file mode 100644
+index 0000000..f0210ee
+--- /dev/null
++++ b/tests/test_tinystories_lu_values_protocol.py
+@@ -0,0 +1,82 @@
++"""The LU-value-map protocol: frozen sources, launch command, structure, and pairing with the plain LU arm."""
++from __future__ import annotations
++
++import argparse
++import sys
++from pathlib import Path
++
++import torch
++
++EXPERIMENTS = Path(__file__).resolve().parents[1] / "experiments"
++sys.path.insert(0, str(EXPERIMENTS))
++
++import tinystories_lu_protocol as lock
++import tinystories_protocol_training as protocol_training
++import train_tinystories as trainer
++from lgma.transformer import TinyTransformerLM
++
++
++def lu_config(monkeypatch, tmp_path):
++    protocol = lock.load_protocol()
++    options = argparse.Namespace(
++        arm="gt_mha_lu", seed=100, train_path=tmp_path / "train.txt", val_path=tmp_path / "valid.txt",
++        output_dir=tmp_path / "run", resume_checkpoint=None, **dict.fromkeys(lock.TRACKING_OPTIONS),
++    )
++    command = lock.build_training_command(protocol, options)
++    assert command[command.index("--value_transform") + 1] == "lu"
++    monkeypatch.setattr(sys, "argv", command[8:])
++    args = trainer.parse_args()
++    config = trainer.model_config_from_args(args)
++    lock.validate_training_args(protocol, args, config)
++    return protocol, config
++
++
++def test_frozen_protocol_and_sources_verify():
++    protocol = lock.load_protocol()
++    assert protocol["protocol_id"] == lock.PROTOCOL_ID and "luvalues" in lock.PROTOCOL_ID
++    assert protocol["training"]["arguments"]["lr_schedule_steps"] == 500000
++    assert protocol["training"]["arguments"]["steps"] == 250000
++    assert lock.model_config_for(protocol, "gt_mha_lu")["value_transform"] == "lu"
++    assert lock.model_config_for(protocol, "gqa")["value_transform"] == "none"
++    lock.validate_source_fingerprints(lock.source_fingerprints())
++
++
++def test_lu_value_model_passes_structure_check_and_pairs_with_plain_lu(monkeypatch, tmp_path):
++    protocol, config = lu_config(monkeypatch, tmp_path)
++    vocab = protocol["data"]["tokenizer"]["vocab_size"]
++    model = protocol_training.initialize_locked_model(TinyTransformerLM, vocab, config, 100)
++    proof = lock.validate_model_structure(protocol, "gt_mha_lu", model)
++    assert all("value_lu_lower" in layer["extra_parameter_shapes"] for layer in proof["attention_layers"])
++
++    plain = protocol_training.initialize_locked_model(
++        TinyTransformerLM, vocab, {**config, "value_transform": "none"}, 100,
++    )
++    plain_state, state = plain.state_dict(), model.state_dict()
++    assert set(state) - set(plain_state) == {
++        f"blocks.{i}.attn.value_lu_{part}" for i in range(12) for part in ("lower", "upper", "log_diag")
++    }
++    for name, tensor in plain_state.items():
++        assert torch.equal(state[name], tensor), name
++    assert protocol_training.common_initialization_sha256(state) == protocol_training.common_initialization_sha256(plain_state)
++
++    attention = model.blocks[0].attn
++    assert attention.value_lu_lower.shape == (4, 3, 2016) and attention.value_lu_log_diag.shape == (4, 3, 64)
++    lower = torch.cat([block.attn.value_lu_lower.flatten() for block in model.blocks])
++    log_diag = torch.cat([block.attn.value_lu_log_diag.flatten() for block in model.blocks])
++    assert abs(lower.std().item() - 0.02 / 8) < 0.02 / 8 * 0.02
++    assert abs(log_diag.std().item() - 0.02) < 0.02 * 0.05
++    # Value factors of different layers are independent draws.
++    assert not torch.equal(model.blocks[0].attn.value_lu_lower, model.blocks[1].attn.value_lu_lower)
++    # A different seed changes the value factors too.
++    other = protocol_training.initialize_locked_model(TinyTransformerLM, vocab, config, 0)
++    assert not torch.equal(other.blocks[0].attn.value_lu_lower, attention.value_lu_lower)
++
++    plain_attention = sum(p.numel() for b in plain.blocks for p in b.attn.parameters())
++    attention_parameters = sum(p.numel() for b in model.blocks for p in b.attn.parameters())
++    assert plain_attention == 12 * 1_884_160
++    assert attention_parameters == plain_attention + 12 * 12 * 64 * 64
++
++    tokens = torch.randint(0, vocab, (2, 16))
++    model.eval()
++    with torch.no_grad():
++        assert torch.isfinite(model(tokens)).all()
+-- 
+2.54.0 (Apple Git-157)
+

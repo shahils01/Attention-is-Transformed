@@ -335,6 +335,7 @@ def parse_args() -> argparse.Namespace:
             "lie_residual",
             "lie_quadratic",
             "unconstrained",
+            "lu",
         ],
         default=None,
     )
@@ -757,7 +758,10 @@ def build_lu_run_manifest(
         if not torch.equal(metrics, identity.expand_as(metrics)):
             raise RuntimeError(f"fixed LU score metrics are not identity at layer {index}")
         factors = {}
-        for name in ("lu_lower", "lu_upper", "lu_log_diag"):
+        for name in (
+            "lu_lower", "lu_upper", "lu_log_diag",
+            "value_lu_lower", "value_lu_upper", "value_lu_log_diag",
+        ):
             parameter = getattr(attn, name, None)
             if parameter is not None:
                 values = parameter.detach().cpu().contiguous()

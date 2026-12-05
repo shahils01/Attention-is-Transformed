@@ -24,8 +24,8 @@ def fold_lu_attention(module: LieGeneratedMetricAttention) -> GroupedQueryAttent
         raise ValueError("standard GQA requires base_dim == value_dim == head_dim")
     if module.num_base_heads != module.num_value_base_heads:
         raise ValueError("standard GQA requires matching key and value groups")
-    if module.value_transform_mode != "none":
-        raise ValueError("folding requires value_transform='none'")
+    if module.value_transform_mode not in {"none", "lu"}:
+        raise ValueError("folding requires value_transform 'none' or 'lu'")
 
     query = module.q_proj
     projections = (query, module.k_proj, module.v_proj, module.out_proj)
@@ -106,6 +106,20 @@ def fold_lu_attention(module: LieGeneratedMetricAttention) -> GroupedQueryAttent
     folded.k_proj.load_state_dict(module.k_proj.state_dict())
     folded.v_proj.load_state_dict(module.v_proj.state_dict())
     folded.out_proj.load_state_dict(module.out_proj.state_dict())
+    if module.value_transform_mode == "lu":
+        # A head's output is (A_h V) N_h W_O,h, so N_h folds into its output-projection
+        # block: the block's [d_model, value_dim] weight becomes W_O,h^T N_h^T.
+        with torch.autocast(device_type=device.type, enabled=False):
+            maps = module.compute_value_transforms().to(fold_dtype)
+            blocks = module.out_proj.weight.to(fold_dtype).view(
+                module.d_model, module.num_heads, module.value_dim
+            )
+            out_weight = torch.einsum("hde,ohe->ohd", maps, blocks).reshape(
+                module.d_model, module.num_heads * module.value_dim
+            ).to(dtype)
+        if not torch.isfinite(out_weight).all():
+            raise ValueError("folded output weights are nonfinite at the export dtype")
+        folded.out_proj.weight.copy_(out_weight)
     return folded.eval()
 
 

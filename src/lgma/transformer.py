@@ -177,8 +177,8 @@ def build_attention(
             causal=causal,
         )
     if attention_type == "gt_mha_lu":
-        if num_generators != 0 or value_transform != "none":
-            raise ValueError("gt_mha_lu requires zero generators and value_transform='none'")
+        if num_generators != 0 or value_transform not in {"none", "lu"}:
+            raise ValueError("gt_mha_lu requires zero generators and value_transform 'none' or 'lu'")
         return LieGeneratedMetricAttention(
             d_model=d_model,
             num_heads=num_heads,
@@ -195,7 +195,7 @@ def build_attention(
             metric_clip_max=metric_clip_max,
             logit_scale_mode=logit_scale_mode,
             learn_head_temperature=learn_head_temperature,
-            value_transform="none",
+            value_transform=value_transform,
             num_base_heads=num_base_heads,
             fuse_base_qkv=fuse_base_qkv,
             sdpa_gqa_mode=sdpa_gqa_mode,

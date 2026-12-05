@@ -114,8 +114,11 @@ class LieGeneratedMetricAttention(nn.Module):
             "lie_residual",
             "lie_quadratic",
             "unconstrained",
+            "lu",
         }:
             raise ValueError(f"unsupported value_transform: {value_transform}")
+        if value_transform == "lu" and metric_mode != "lu":
+            raise ValueError("value_transform='lu' requires LU metric mode")
         if metric_mode == "unconstrained" and generator_type == "diagonal":
             raise ValueError("unconstrained metric_mode requires dense metrics")
         if metric_mode == "unconstrained" and head_generator_symmetric_cap is not None:
@@ -127,12 +130,13 @@ class LieGeneratedMetricAttention(nn.Module):
         if num_value_generators < 0:
             raise ValueError("num_value_generators must be non-negative")
         if metric_mode == "lu":
-            # LU heads may keep the base values or add the residual value pathway
-            # V_h = I + sum_m w_hm G_m. It is applied after aggregation, so the
-            # cache still holds one value per base.
-            if value_transform not in {"none", "lie_residual"}:
+            # LU heads may keep the base values, add the residual value pathway
+            # V_h = I + sum_m w_hm G_m, or give every non-anchor head its own LU
+            # value map V_h = L_h diag(exp(s_h)) U_h. Both maps act after
+            # aggregation, so the cache still holds one value per base.
+            if value_transform not in {"none", "lie_residual", "lu"}:
                 raise ValueError(
-                    "LU metric mode requires value_transform 'none' or 'lie_residual'"
+                    "LU metric mode requires value_transform 'none', 'lie_residual' or 'lu'"
                 )
             if metric_beta != 1.0:
                 raise ValueError("LU metric mode requires metric_beta=1.0")
@@ -257,6 +261,22 @@ class LieGeneratedMetricAttention(nn.Module):
                     torch.empty(num_value_generators, self.value_dim, self.value_dim)
                 )
             self.value_theta = nn.Parameter(torch.empty(num_heads, num_value_generators))
+        elif self.value_transform_mode == "lu" and self.generated_value_heads_per_base > 1:
+            # The first head of every value group is the identity anchor; the others
+            # get L diag(exp(s)) U maps of the value space, as queries do in a base.
+            dim = self.value_dim
+            lower = torch.tril_indices(dim, dim, offset=-1)
+            upper = torch.triu_indices(dim, dim, offset=1)
+            self.register_buffer(
+                "_value_lu_lower_indices", lower[0] * dim + lower[1], persistent=False
+            )
+            self.register_buffer(
+                "_value_lu_upper_indices", upper[0] * dim + upper[1], persistent=False
+            )
+            shape = (self.num_value_base_heads, self.generated_value_heads_per_base - 1)
+            self.value_lu_lower = nn.Parameter(torch.empty(*shape, lower.shape[-1]))
+            self.value_lu_upper = nn.Parameter(torch.empty(*shape, upper.shape[-1]))
+            self.value_lu_log_diag = nn.Parameter(torch.empty(*shape, dim))
 
         self.reset_parameters()
 
@@ -293,6 +313,12 @@ class LieGeneratedMetricAttention(nn.Module):
             generator_std = self.generator_init_scale / math.sqrt(self.value_dim)
             nn.init.normal_(self.value_generators, mean=0.0, std=generator_std)
             self._init_head_coordinates(self.value_theta)
+        if hasattr(self, "value_lu_lower"):
+            # Same near-identity initialization as the query-side LU factors.
+            triangle_std = self.lu_init_scale / math.sqrt(self.value_dim)
+            nn.init.normal_(self.value_lu_lower, std=triangle_std)
+            nn.init.normal_(self.value_lu_upper, std=triangle_std)
+            nn.init.normal_(self.value_lu_log_diag, std=self.lu_init_scale)
 
     @staticmethod
     def _resolve_value_transform_mode(value_transform: str, metric_mode: str) -> str:
@@ -492,6 +518,8 @@ class LieGeneratedMetricAttention(nn.Module):
 
     def compute_value_head_generators(self) -> torch.Tensor:
         """Return per-head value Lie-algebra elements before mapping to transforms."""
+        if self.value_transform_mode == "lu":
+            raise ValueError("LU value maps use factors instead of generators")
         if self.value_transform_mode == "none":
             return self.v_proj.weight.new_zeros(
                 self.num_heads, self.value_dim, self.value_dim
@@ -562,6 +590,39 @@ class LieGeneratedMetricAttention(nn.Module):
         upper = upper.view(*shape, dim, dim) + identity
         return lower, pivots, upper
 
+    def compute_value_lu_factors(
+        self, *, dtype: torch.dtype | None = None
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Return the value maps' unit lower factors, positive pivots, and unit upper factors."""
+        if self.value_transform_mode != "lu":
+            raise ValueError("compute_value_lu_factors requires value_transform='lu'")
+        weight = self.v_proj.weight
+        if dtype is None:
+            dtype = (
+                torch.float32 if weight.dtype in (torch.float16, torch.bfloat16) else weight.dtype
+            )
+        dim = self.value_dim
+        shape = (self.num_value_base_heads, self.generated_value_heads_per_base - 1)
+        if self.generated_value_heads_per_base == 1:
+            empty = weight.new_empty((*shape, dim, dim), dtype=dtype)
+            return empty, weight.new_empty((*shape, dim), dtype=dtype), empty
+
+        identity = torch.eye(dim, device=weight.device, dtype=dtype)
+        zeros = weight.new_zeros((*shape, dim * dim), dtype=dtype)
+        lower = zeros.index_copy(-1, self._value_lu_lower_indices, self.value_lu_lower.to(dtype))
+        upper = zeros.index_copy(-1, self._value_lu_upper_indices, self.value_lu_upper.to(dtype))
+        pivots = self.value_lu_log_diag.to(dtype).exp()
+        lower = lower.view(*shape, dim, dim) + identity
+        upper = upper.view(*shape, dim, dim) + identity
+        return lower, pivots, upper
+
+    def _compute_value_lu_nonanchor_transforms(
+        self, dtype: torch.dtype | None = None
+    ) -> torch.Tensor:
+        lower, pivots, upper = self.compute_value_lu_factors(dtype=dtype)
+        with torch.autocast(device_type=lower.device.type, enabled=False):
+            return (lower * pivots.unsqueeze(-2)) @ upper
+
     def _compute_lu_nonanchor_metrics(self, dtype: torch.dtype | None = None) -> torch.Tensor:
         lower, pivots, upper = self.compute_lu_factors(dtype=dtype)
         # Keep factor construction precise under mixed-precision training.
@@ -625,6 +686,12 @@ class LieGeneratedMetricAttention(nn.Module):
         return self._dense_generators()
 
     def compute_value_transforms(self) -> torch.Tensor:
+        if self.value_transform_mode == "lu":
+            nonanchors = self._compute_value_lu_nonanchor_transforms()
+            identity = torch.eye(
+                self.value_dim, device=nonanchors.device, dtype=nonanchors.dtype
+            ).expand(self.num_value_base_heads, 1, self.value_dim, self.value_dim)
+            return torch.cat((identity, nonanchors), dim=1).flatten(0, 1)
         if self.value_transform_mode == "none":
             eye = torch.eye(
                 self.value_dim,
@@ -835,7 +902,13 @@ class LieGeneratedMetricAttention(nn.Module):
             seq_len,
             self.value_dim,
         )
-        if self.value_transform_mode in {"exp", "residual", "quadratic"} and self.generator_type == "diagonal":
+        if self.value_transform_mode == "lu":
+            if self.generated_value_heads_per_base > 1:
+                nonanchors = self._compute_value_lu_nonanchor_transforms().to(values.dtype)
+                with torch.autocast(device_type=values.device.type, enabled=False):
+                    transformed = torch.einsum("nbktd,bkde->nbkte", values[:, :, 1:], nonanchors)
+                values = torch.cat((values[:, :, :1], transformed), dim=2)
+        elif self.value_transform_mode in {"exp", "residual", "quadratic"} and self.generator_type == "diagonal":
             diagonal = torch.einsum(
                 "hm,md->hd",
                 self.value_theta_weights(),

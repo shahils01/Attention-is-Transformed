@@ -144,6 +144,8 @@ def grouped_gradient_norms(module: nn.Module) -> dict[str, float]:
     }
     if getattr(module, "metric_mode", None) == "lu":
         groups["lu_factors"] = ("lu_lower", "lu_upper", "lu_log_diag")
+        if getattr(module, "value_transform_mode", None) == "lu":
+            groups["lu_value_factors"] = ("value_lu_lower", "value_lu_upper", "value_lu_log_diag")
     else:
         groups["theta"] = ("theta",)
         groups["generators"] = ("generators", "raw_metrics")
@@ -153,6 +155,9 @@ def grouped_gradient_norms(module: nn.Module) -> dict[str, float]:
         found = False
         for name, param in module.named_parameters():
             if param.grad is None or not any(part in name for part in names):
+                continue
+            # Query factors are named inside the value factors' names; keep them apart.
+            if group == "lu_factors" and name.startswith("value_"):
                 continue
             found = True
             squared += float(param.grad.detach().float().pow(2).sum().cpu())
