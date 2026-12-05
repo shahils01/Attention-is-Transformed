@@ -136,3 +136,17 @@ Decided before any of their results: LU 16/b with values in groups of 4 (`rt2_lu
 | LU 4/b, values per head (131.5M) | 22128323 | 22128324 / 22128325 | 22128326 / 22128327 | 22128328 / 22128329 |
 
 The job scripts and the installed converter have the same SHA-256 as the recorded copies and this branch (checked at submission).
+
+### Distillation of the other two settings (2026-12-04)
+
+Both jobs completed on nodeai07 (one H100): 22128316 in 1 h 12 min, 22128323 in 1 h 13 min; the X-VLA conversion tests passed first in each (9 passed). Same recipe and selection rule as above:
+
+| Model | Attention parameters | lr 2e-5 | lr 5e-6 | Selected |
+|---|---|---|---|---|
+| LU 16/b, values in groups of 4 | 73.7M | 6.7% | **3.1%** | 5e-6 |
+| LU 4/b, values per head | 131.5M | 7.6% | **4.3%** | 5e-6 |
+
+- LU 16/b with values in groups of 4 (73.7M) is closer to the original than both 16/b baselines (3.8% collaborative, 4.3% GQA), which have 49% more attention parameters.
+- LU 4/b with values per head (131.5M) is the farthest of all distilled models from the original, behind collaborative 4/b (2.6%) and GQA 4/b (3.5%) at about the same size and behind LU 4/b with values in pairs (2.8%), although before distillation it was closer than values in pairs (3.3% against 4.2%). It is reported in the evaluation either way, as committed above.
+
+Records and logs are in `distillation/`. At 23:30 EST the six evaluations of LU 16/b with values in groups of 4 ran on A40 (node0424: seed 1) and L40S (node0498: seeds 2 and 3); the six of LU 4/b with values per head were waiting for GPUs.

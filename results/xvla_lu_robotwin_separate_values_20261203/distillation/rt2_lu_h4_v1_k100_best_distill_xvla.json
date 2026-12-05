@@ -1,0 +1,8 @@
+{
+ "heldout_relative_l2_at_step_4000": {
+  "2e-5": 0.07587648928165436,
+  "5e-6": 0.04259306564927101
+ },
+ "selected_lr": "5e-6",
+ "selected": "rt2_lu_h4_v1_k100_lr5e6_distill_xvla.pt"
+}
