@@ -1,4 +1,4 @@
-# BERT LU GT-MHA with the residual value pathway (pilot, 2026-12-01)
+# BERT LU GT-MHA with the residual value pathway (pilot, 2026-12-01; cancelled 2026-12-04, not run)
 
 Question: does LU GT-MHA on BERT close its validation-loss gap when heads also get a per-head value map, as the earlier GT-MHA variants had? Background is in `results/bert_lu_head_diversity_20261130/README.md`: LU is behind MHA, GQA and the earlier GT-MHA variants on every matched seed, and the earlier variants transform values while LU transforms only queries.
 
@@ -43,6 +43,6 @@ Snapshot on DeltaAI: `/work/hdd/bicn/anayak2/lgma_jobs/bert_lu_value_pathway_see
 | DeltaAI 3707868 | Preflight (revision `c5c29b0`): LU and BERT tests on GPU, four-rank two-step run and resume on the smoke data | Failed 2026-12-02 01:29 CST after 10 s, before any test ran: the training environment `lgma-clean` has no pytest. Training job 3707869, which depended on it, was cancelled |
 | DeltaAI 3712059 | Preflight (revision `f82df6a`): the same checks, with pytest linked from the miniforge module while torch and transformers still come from `lgma-clean` | Failed 2026-12-03 16:13 CST after 7 min, at `import pytest` before any test ran: pytest 9.1.1 imports `py`, a one-file module (`py.py`) it installs beside its packages, which was not linked. Training job 3712060 was cancelled |
 | DeltaAI 3720568 | Preflight (revision `c0def5b`): the same checks, also linking `py.py` and importing pytest before the tests | Passed 2026-12-04 02:51 CST in 16 min on gh021: pytest 9.1.1 from the linked directory; LU and attention tests 85 passed, BERT integration 2 passed; four-rank two-step run and resume (eval loss 8.962 straight, 8.964 resumed); 14,980,224 attention-block parameters |
-| DeltaAI 3720569 | Seed 42 training (`launch/train_bert_mlm_lu_value_pathway_anayak2_gh200x4.slurm`), released by 3720568 | Waiting for priority at 2026-12-04 02:53 CST; Slurm's estimated start 2026-12-05 04:14 CST |
+| DeltaAI 3720569 | Seed 42 training (`launch/train_bert_mlm_lu_value_pathway_anayak2_gh200x4.slurm`), released by 3720568 | Cancelled 2026-12-04 before it started: the value pathway is to use LU maps on the base values, like the query side, rather than the earlier generator recipe |
 
 Run directory: `/work/hdd/bicn/anayak2/lgma_runs/bert_base_lu_valueres_g8_wikitext103_seed42_v1`.
