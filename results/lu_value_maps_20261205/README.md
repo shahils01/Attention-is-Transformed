@@ -53,8 +53,8 @@ The error is the CUDA-guard test, which needs a GPU (the job was CPU-only). In t
 |---|---|---|---|
 | TinyStories seed 0 | sshaik4, DeltaAI | 3727471 | 4 GH200 |
 | TinyStories seed 100 | Palmetto | 22130693 | 4 H100 or H200 |
-| BERT preflight (tests on GPU, four-rank two-step run and resume) | anayak2, DeltaAI | 3727477 | 4 GH200 |
-| BERT seed 42 training, starts if the preflight passes | anayak2, DeltaAI | 3727478 | 4 GH200 |
+| BERT preflight (tests on GPU, four-rank two-step run and resume) | anayak2, DeltaAI | 3727477 | 4 GH200; passed 2026-12-05 (95 tests, run and resume, attention parameters 14,979,072 = 14,585,856 + 12·8·64²) |
+| BERT seed 42 training | anayak2, DeltaAI | 3727478 | 4 GH200; queued on priority after the preflight (estimated start 2026-12-06 04:00) |
 
 All submitted 2026-12-04 (CST/EST evening).
 
