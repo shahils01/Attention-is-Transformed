@@ -94,17 +94,19 @@ The dependent evaluations started as the distillations finished. At 16:00 EST, L
 
 50 tasks × 20 episodes per seed, the unseen-scene seeds 1–3 of `../xvla_lu_robotwin_20261128/STATUS.md`. Each (seed, task) is a unit of 20 scene-paired episodes; ± is one paired standard error over the 150 task-seeds. Computed by `../xvla_lu_robotwin_20261128/analyze.py` (the two models added as `lu_h16_v1` and `lu_h4_v2`); output in `robotwin/`.
 
-| Model | Attention parameters | Success (%) | vs original |
-|---|---|---|---|
-| Original X-VLA (pooled runs) | | 67.1 | |
-| **LU 4/b, values in pairs** | 105.6M | **66.2** | −0.9 ± 0.7 |
-| **LU 16/b, values per head** | 112.6M | **65.9** | −1.2 ± 0.7 |
-| GQA 4/b | 129.4M | 66.1 | −1.0 ± 0.7 |
-| Collaborative 4/b | 129.6M | 65.7 | −1.4 |
-| LU 4/b, one value group per base | 92.6M | 65.5 | −1.5 |
-| Collaborative 16/b | 110.1M | 64.7 | −2.4 |
-| GQA 16/b | 110.0M | 64.4 | −2.7 |
-| LU 16/b, one value group per base | 64.0M | 64.1 | −3.0 |
+Every model in this table has all 50 tasks on each of seeds 1, 2 and 3 (150 task-seeds).
+
+| Model | Attention parameters | Success (%) | vs original (± 1 SE) | vs original by seed (1, 2, 3) |
+|---|---|---|---|---|
+| Original X-VLA (pooled runs) | | 67.1 | | |
+| **LU 4/b, values in pairs** | 105.6M | **66.2** | −0.9 ± 0.7 | −0.8, −0.3, −1.6 |
+| **LU 16/b, values per head** | 112.6M | **65.9** | −1.2 ± 0.7 | −2.3, −1.4, +0.1 |
+| GQA 4/b | 129.4M | 66.1 | −1.0 ± 0.7 | −0.7, −2.4, +0.1 |
+| Collaborative 4/b | 129.6M | 65.7 | −1.4 ± 0.7 | −0.6, −2.3, −1.2 |
+| LU 4/b, one value group per base | 92.6M | 65.5 | −1.5 ± 0.7 | −1.0, −2.6, −1.0 |
+| Collaborative 16/b | 110.1M | 64.7 | −2.4 ± 0.7 | −2.2, −2.6, −2.3 |
+| GQA 16/b | 110.0M | 64.4 | −2.7 ± 0.7 | −3.8, −2.6, −1.7 |
+| LU 16/b, one value group per base | 64.0M | 64.1 | −3.0 ± 0.7 | −3.1, −4.3, −1.5 |
 
 Paired differences (percentage points, ± 1 SE; per-seed differences for seeds 1, 2, 3):
 
@@ -112,9 +114,9 @@ Paired differences (percentage points, ± 1 SE; per-seed differences for seeds 1
 |---|---|---|
 | vs GQA 16/b (110.0M) | +1.5 ± 0.7 (+1.5, +1.2, +1.8) | +1.8 ± 0.7 (+3.0, +2.3, +0.1) |
 | vs collaborative 16/b (110.1M) | +1.2 ± 0.7 (−0.1, +1.2, +2.4) | +1.5 ± 0.7 (+1.4, +2.3, +0.7) |
-| vs GQA 4/b (129.4M) | −0.2 ± 0.7 | +0.1 ± 0.7 |
-| vs collaborative 4/b (129.6M) | +0.2 ± 0.7 | +0.5 ± 0.7 |
-| vs the same LU without separate values | +1.8 ± 0.7 (vs LU 16/b) | +0.6 ± 0.7 (vs LU 4/b) |
+| vs GQA 4/b (129.4M) | −0.2 ± 0.7 (−1.6, +1.0, +0.0) | +0.1 ± 0.7 (−0.1, +2.1, −1.7) |
+| vs collaborative 4/b (129.6M) | +0.2 ± 0.7 (−1.7, +0.9, +1.3) | +0.5 ± 0.7 (−0.2, +2.0, −0.4) |
+| vs the same LU without separate values | +1.8 ± 0.7 (+0.8, +2.9, +1.6), vs LU 16/b | +0.6 ± 0.7 (+0.2, +2.3, −0.6), vs LU 4/b |
 
 - At the 110M budget of the 16/b baselines both models are above GQA and collaborative attention, by 1.2 to 1.8 points (about 2 SE), on every seed but one per-seed difference (−0.1).
 - Both are level with the 4/b baselines, which have 15–23% more attention parameters.
