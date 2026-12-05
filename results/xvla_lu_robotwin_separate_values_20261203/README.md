@@ -123,3 +123,14 @@ Paired differences (percentage points, ± 1 SE; per-seed differences for seeds 1
 - An interim read with 131 of 150 LU 4/b task-seeds showed 68.2 on that subset; the 19 task-seeds that finished last lowered the full figure to 66.2.
 
 Hardware: LU 16/b ran on L40 (vnode001–003, vnode005) and L40S (node0498); LU 4/b on L40 (vnode004, vnode006, vnode007), L40S (node0498) and, for seed 1 and seed 3 tasks 1–25, A40 (node0424, about 8.4 h each instead of 4.5 h). The original's seed 2 and 3 runs were on A40 and the baselines on L40/L40S, so a small hardware effect is not ruled out.
+
+## The other two settings (queued 2026-12-04)
+
+Decided before any of their results: LU 16/b with values in groups of 4 (`rt2_lu_h16_v4_k100`, 73.7M) and LU 4/b with values per head (`rt2_lu_h4_v1_k100`, 131.5M) are distilled and evaluated with the same scripts, recipe and seeds as the two above, and reported whatever they score, so all four separate-value settings appear in the results. Before distillation the 131.5M model was behind collaborative 4/b on held-out action error (3.3% against 2.0%), so it may land below the 4/b baselines.
+
+| Model | Distillation job | Seed 1 (tasks 1–25 / 26–50) | Seed 2 | Seed 3 |
+|---|---|---|---|---|
+| LU 16/b, values in groups of 4 (73.7M) | 22128316 | 22128317 / 22128318 | 22128319 / 22128320 | 22128321 / 22128322 |
+| LU 4/b, values per head (131.5M) | 22128323 | 22128324 / 22128325 | 22128326 / 22128327 | 22128328 / 22128329 |
+
+The job scripts and the installed converter have the same SHA-256 as the recorded copies and this branch (checked at submission).
