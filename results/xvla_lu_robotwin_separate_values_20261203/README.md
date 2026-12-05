@@ -121,7 +121,7 @@ Paired differences (percentage points, ± 1 SE; per-seed differences for seeds 1
 - At the 110M budget of the 16/b baselines both models are above GQA and collaborative attention, by 1.2 to 1.8 points (about 2 SE), on every seed but one per-seed difference (−0.1).
 - Both are level with the 4/b baselines, which have 15–23% more attention parameters.
 - Separate values helped LU 16/b clearly (+1.8 ± 0.7, all seeds positive) and LU 4/b less (+0.6 ± 0.7). The LU 16/b gain is the larger because its single shared value subspace had the larger error (0.291 against 0.211).
-- These two models were chosen before evaluation (the two separate-value settings nearest 110M); the other two settings were not evaluated. The comparisons above are the ones planned; no seeds or tasks were added or dropped.
+- These two models were chosen before evaluation (the two separate-value settings nearest 110M). The other two settings were added afterwards and evaluated whatever they scored (below). The comparisons above are the ones planned; no seeds or tasks were added or dropped.
 - An interim read with 131 of 150 LU 4/b task-seeds showed 68.2 on that subset; the 19 task-seeds that finished last lowered the full figure to 66.2.
 
 Hardware: LU 16/b ran on L40 (vnode001–003, vnode005) and L40S (node0498); LU 4/b on L40 (vnode004, vnode006, vnode007), L40S (node0498) and, for seed 1 and seed 3 tasks 1–25, A40 (node0424, about 8.4 h each instead of 4.5 h). The original's seed 2 and 3 runs were on A40 and the baselines on L40/L40S, so a small hardware effect is not ruled out.
@@ -150,3 +150,42 @@ Both jobs completed on nodeai07 (one H100): 22128316 in 1 h 12 min, 22128323 in 
 - LU 4/b with values per head (131.5M) is the farthest of all distilled models from the original, behind collaborative 4/b (2.6%) and GQA 4/b (3.5%) at about the same size and behind LU 4/b with values in pairs (2.8%), although before distillation it was closer than values in pairs (3.3% against 4.2%). It is reported in the evaluation either way, as committed above.
 
 Records and logs are in `distillation/`. At 23:30 EST the six evaluations of LU 16/b with values in groups of 4 ran on A40 (node0424: seed 1) and L40S (node0498: seeds 2 and 3); the six of LU 4/b with values per head were waiting for GPUs.
+
+### RoboTwin result of the other two settings (completed 2026-12-05)
+
+Same evaluation, seeds and analysis as above (`analyze.py`, models `lu_h16_v4` and `lu_h4_v1`); every model has all 150 task-seeds. Output in `robotwin/summary_all_four.json` and `robotwin/comparisons_other_two.txt`; the earlier comparison lines (`robotwin/comparisons.txt`) reproduce unchanged.
+
+All ten models, pooled over seeds 1–3:
+
+| Model | Attention parameters | Success (%) | vs original (± 1 SE) | vs original by seed (1, 2, 3) |
+|---|---|---|---|---|
+| Original X-VLA (pooled runs) | | 67.1 | | |
+| LU 4/b, values in pairs | 105.6M | 66.2 | −0.9 ± 0.7 | −0.8, −0.3, −1.6 |
+| GQA 4/b | 129.4M | 66.1 | −1.0 ± 0.7 | −0.7, −2.4, +0.1 |
+| LU 16/b, values per head | 112.6M | 65.9 | −1.2 ± 0.7 | −2.3, −1.4, +0.1 |
+| Collaborative 4/b | 129.6M | 65.7 | −1.4 ± 0.7 | −0.6, −2.3, −1.2 |
+| LU 4/b, one value group per base | 92.6M | 65.5 | −1.5 ± 0.7 | −1.0, −2.6, −1.0 |
+| **LU 4/b, values per head** | 131.5M | **65.4** | −1.6 ± 0.7 | −2.7, −1.1, −1.1 |
+| **LU 16/b, values in groups of 4** | 73.7M | **65.0** | −2.1 ± 0.7 | −3.0, −2.1, −1.2 |
+| Collaborative 16/b | 110.1M | 64.7 | −2.4 ± 0.7 | −2.2, −2.6, −2.3 |
+| GQA 16/b | 110.0M | 64.4 | −2.7 ± 0.7 | −3.8, −2.6, −1.7 |
+| LU 16/b, one value group per base | 64.0M | 64.1 | −3.0 ± 0.7 | −3.1, −4.3, −1.5 |
+
+Paired differences (percentage points, ± 1 SE; seeds 1, 2, 3):
+
+| Comparison | LU 16/b, values in groups of 4 (73.7M) | LU 4/b, values per head (131.5M) |
+|---|---|---|
+| vs GQA 16/b (110.0M) | +0.6 ± 0.7 (+0.8, +0.5, +0.5) | +1.1 ± 0.7 (+1.1, +1.5, +0.6) |
+| vs collaborative 16/b (110.1M) | +0.3 ± 0.8 (−0.8, +0.5, +1.1) | +0.7 ± 0.7 (−0.5, +1.5, +1.2) |
+| vs GQA 4/b (129.4M) | −1.1 ± 0.7 (−2.3, +0.3, −1.3) | −0.6 ± 0.7 (−2.0, +1.3, −1.2) |
+| vs collaborative 4/b (129.6M) | −0.7 ± 0.7 (−2.4, +0.2, +0.0) | −0.3 ± 0.7 (−2.1, +1.2, +0.1) |
+| vs the same LU with one value group per base | +0.9 ± 0.7 (+0.1, +2.2, +0.3), vs LU 16/b | −0.1 ± 0.7 (−1.7, +1.5, −0.1), vs LU 4/b |
+| vs LU 16/b, values per head (112.6M) | −0.9 ± 0.7 (−0.7, −0.7, −1.3) | −0.4 ± 0.7 (−0.4, +0.3, −1.2) |
+| vs LU 4/b, values in pairs (105.6M) | −1.2 ± 0.7 (−2.2, −1.8, +0.4) | −0.7 ± 0.7 (−1.9, −0.8, +0.5) |
+
+- LU 16/b with values in groups of 4 (73.7M) is level with both 16/b baselines (+0.6 and +0.3, within 1 SE) with 33% fewer attention parameters. Its lower held-out error after distillation (3.1% against 3.8–4.3%) did not turn into a higher success rate.
+- LU 4/b with values per head (131.5M) is level with the 4/b baselines of the same size (−0.6 and −0.3) and no better than LU 4/b with one value group (−0.1) or with values in pairs (−0.7). As its held-out error suggested, widening the values beyond pairs does not help at 4/b.
+- Across the four separate-value settings success rises from 73.7M to about 110M and not beyond: the two settings near 110M (66.2 and 65.9) remain the best LU models and the only ones above the 16/b baselines by about 2 SE.
+- Seed 1 was the weakest seed for both new models (−3.0 and −2.7 against the original).
+
+Hardware: LU 16/b with values in groups of 4 ran seed 1 on A40 (node0424, 8.4 and 9.3 h) and seeds 2 and 3 on L40S (node0498, 4.3–4.6 h); LU 4/b with values per head ran all six halves on L40 (vnode001–006, 4.5–4.8 h). As above, a small hardware effect is not ruled out.
