@@ -1,0 +1,36 @@
+#!/bin/bash
+#SBATCH --account=cuuser_yue6_imitation_learning_shahil
+#SBATCH --partition=work1
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --gres=gpu:1
+#SBATCH --constraint=gpu_a100_40gb|gpu_a100_80gb
+#SBATCH --cpus-per-task=6
+#SBATCH --mem=48G
+#SBATCH --requeue
+#SBATCH --output=/scratch/shahils/bert_lu_glue_palmetto_20261206/logs/%x-%A_%a.log
+# One GLUE fine-tuning run per array task. SPECS (exported) is a file of lines
+# "PRETRAIN_SEED TASK LR FT_SEED STAGE EPOCHS METRIC GRAD_ACCUM"; flags follow the baselines' paper sweeps
+# (deltaai/finetune_bert_all_attention_glue_hivar_adaptive_sweep_arai3.slurm and its stable/STS-B siblings).
+set -euo pipefail
+source /scratch/shahils/bert_lu_glue_palmetto_20261206/code_launch/env.sh
+read -r pseed task lr fseed stage epochs metric accum < <(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "$SPECS")
+method=gt_mha_lu_s${pseed}
+name=glue_lu_papersweep_v1_${task}_${method}_lr${lr//e-/em}_seed${fseed}_${stage}
+out=$G/runs/$name
+echo "$(date -Is) job=$SLURM_JOB_ID task=$SLURM_ARRAY_TASK_ID node=$SLURM_JOB_NODELIST restart=${SLURM_RESTART_COUNT:-0} run=$name"
+nvidia-smi --query-gpu=name --format=csv,noheader
+if [[ -s "$out/eval_results.json" ]]; then echo "already complete"; exit 0; fi
+rm -rf "$out"   # a requeued attempt restarts from scratch (same seed)
+python -u experiments/finetune_bert_glue.py \
+    --model-name-or-path "$G/models/bert_base_lu_wikitext103_seed${pseed}_v1" --task "$task" \
+    --attention-type gt_mha_lu --num-base-heads 4 --num-generators 0 --gt-qk-base-dim 64 --gt-value-head-dim 64 \
+    --use-sdpa --fuse-base-qkv --sdpa-gqa-mode native --no-enforce-paper-gt-mha \
+    --max-sequence-length 128 --per-device-train-batch-size 32 --per-device-eval-batch-size 64 \
+    --gradient-accumulation-steps "$accum" --learning-rate "$lr" \
+    --weight-decay 0.01 --warmup-ratio 0.1 --num-train-epochs "$epochs" \
+    --save-total-limit 1 --metric-for-best-model "$metric" --greater-is-better \
+    --seed "$fseed" --bf16 --num-workers 2 \
+    --output-dir "$out" --report-to none --run-name "$name"
+test -s "$out/eval_results.json"
+echo "$(date -Is) done $name $(grep -o "\"eval_$metric\": [-0-9.e]*" "$out/eval_results.json")"
