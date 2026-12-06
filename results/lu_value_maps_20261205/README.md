@@ -51,8 +51,8 @@ The error is the CUDA-guard test, which needs a GPU (the job was CPU-only). In t
 
 | Run | Account / cluster | Job | Hardware |
 |---|---|---|---|
-| TinyStories seed 0 | sshaik4, DeltaAI | 3727471 | 4 GH200 |
-| TinyStories seed 100 | Palmetto | 22130693, then 22160178 | 4 H100 or H200; 22130693 (nodeai07, 4 H100) failed 2026-12-05 at the step-1000 checkpoint, resubmitted unchanged 2026-12-06 with nodeai07 excluded |
+| TinyStories seed 0 | sshaik4, DeltaAI | 3727471 | 4 GH200; cancelled 2026-12-06 at checkpoint 16,000 (below) |
+| TinyStories seed 100 | Palmetto | 22130693, then 22160178 | 4 H100 or H200; 22130693 (nodeai07, 4 H100) failed 2026-12-05 at the step-1000 checkpoint; 22160178 (nodeai07 excluded) cancelled 2026-12-06 before it started (below) |
 | BERT preflight (tests on GPU, four-rank two-step run and resume) | anayak2, DeltaAI | 3727477 | 4 GH200; passed 2026-12-05 (95 tests, run and resume, attention parameters 14,979,072 = 14,585,856 + 12·8·64²) |
 | BERT seed 42 training | anayak2, DeltaAI | 3727478 | 4 GH200; queued on priority after the preflight (estimated start 2026-12-06 04:00) |
 
@@ -72,5 +72,13 @@ All submitted 2026-12-04 (CST/EST evening).
 - Both runs log `grad_norm_lu_value_factors` (0.0078 at step 600 on DeltaAI), so the value factors are present and training.
 - Throughput on 4 GH200: 1.20M tokens/s with LU values against 1.30M for plain LU (about 8% slower), so 250k steps take about 61 hours.
 - Palmetto 22130693 failed at step 1000 inside the checkpoint's RNG gather (`dist.gather_object`: `NCCL Error 1: unhandled cuda error`) on nodeai07, before writing its first checkpoint. The v3 sources leave that code unchanged from `palmetto_v2_h500k`, whose seed-100 run passed the same gather at every checkpoint on nodeai05, so the cause looks like the node. Resubmitted as 22160178 with `--exclude=nodeai07`; the launcher moves the attempt without a checkpoint to `aborted_attempts/` and starts again from the same seeded initialization.
+
+## TinyStories runs cancelled (2026-12-06)
+
+Both TinyStories value-map runs were cancelled at the user's request. Plain LU GT-MHA already gives the TinyStories result: full-validation NLL 0.2869 ± 0.0003 over seeds 0, 100 and 200, with 22.61M attention parameters (`../tinystories_lu_v2_h500k_eval_20261205`). The BERT value-map run decides whether value maps become part of the method. If they do, TinyStories will need them too.
+
+- DeltaAI seed 0 (3727471) stopped at checkpoint 16,000 (training loss 0.344). Checkpoints 15,000 and 16,000 stay in `/work/hdd/bicn/sshaik4/lgma_runs/tinystories_lu_gqa4_v3_luvalues_h500k/gt_mha_lu/seed-0`, so the run can resume from there.
+- Palmetto seed 100 (22160178) never started. Cancelling it also frees the Palmetto H100/H200 queue for the BERT value-map job.
+- Neither run has a full-validation evaluation, so neither is a result.
 
 Comparisons: TinyStories seeds 0 and 100 against the plain LU runs of the same seeds (`v2_h500k`) on the full-validation evaluation; BERT seed 42 against `bert_base_lu_wikitext103_seed42_v1` (2.158 at step 100,000) on the fixed validation mask.
