@@ -52,7 +52,7 @@ The error is the CUDA-guard test, which needs a GPU (the job was CPU-only). In t
 | Run | Account / cluster | Job | Hardware |
 |---|---|---|---|
 | TinyStories seed 0 | sshaik4, DeltaAI | 3727471 | 4 GH200 |
-| TinyStories seed 100 | Palmetto | 22130693 | 4 H100 or H200 |
+| TinyStories seed 100 | Palmetto | 22130693, then 22160178 | 4 H100 or H200; 22130693 (nodeai07, 4 H100) failed 2026-12-05 at the step-1000 checkpoint, resubmitted unchanged 2026-12-06 with nodeai07 excluded |
 | BERT preflight (tests on GPU, four-rank two-step run and resume) | anayak2, DeltaAI | 3727477 | 4 GH200; passed 2026-12-05 (95 tests, run and resume, attention parameters 14,979,072 = 14,585,856 + 12·8·64²) |
 | BERT seed 42 training | anayak2, DeltaAI | 3727478 | 4 GH200; queued on priority after the preflight (estimated start 2026-12-06 04:00) |
 
@@ -61,5 +61,16 @@ All submitted 2026-12-04 (CST/EST evening).
 - TinyStories DeltaAI: cohort `/work/hdd/bicn/sshaik4/lgma_runs/tinystories_lu_gqa4_v3_luvalues_h500k`, launcher and W&B uploader in `launchers/` (W&B run `ts-lu-deltaai-v3luv-h500k-s0`).
 - TinyStories Palmetto: sources `/scratch/shahils/lu-training-sources/tinystories-lu-palmetto-v3-luvalues-h500k`, cohort `/scratch/shahils/lgma_runs/tinystories_lu_gqa4_palmetto_v3_luvalues_h500k` (W&B run `ts-lu-palmetto-v3luv-h500k-s100`).
 - BERT: `/work/hdd/bicn/anayak2/lgma_jobs/bert_lu_value_maps_seed42_20261205`, run directory `/work/hdd/bicn/anayak2/lgma_runs/bert_base_lu_valuelu_wikitext103_seed42_v1`.
+
+## First steps (2026-12-06)
+
+| Step | Plain LU seed 0 (`v2_h500k`, DeltaAI) | LU values seed 0 (DeltaAI, 3727471) | Plain LU seed 100 (`palmetto_v2_h500k`) | LU values seed 100 (Palmetto, 22130693) |
+|---|---|---|---|---|
+| 500 | 0.965 | 0.997 | 0.986 | 0.985 |
+| 1000 | 0.671 | | 0.674 | 0.677 |
+
+- Both runs log `grad_norm_lu_value_factors` (0.0078 at step 600 on DeltaAI), so the value factors are present and training.
+- Throughput on 4 GH200: 1.20M tokens/s with LU values against 1.30M for plain LU (about 8% slower), so 250k steps take about 61 hours.
+- Palmetto 22130693 failed at step 1000 inside the checkpoint's RNG gather (`dist.gather_object`: `NCCL Error 1: unhandled cuda error`) on nodeai07, before writing its first checkpoint. The v3 sources leave that code unchanged from `palmetto_v2_h500k`, whose seed-100 run passed the same gather at every checkpoint on nodeai05, so the cause looks like the node. Resubmitted as 22160178 with `--exclude=nodeai07`; the launcher moves the attempt without a checkpoint to `aborted_attempts/` and starts again from the same seeded initialization.
 
 Comparisons: TinyStories seeds 0 and 100 against the plain LU runs of the same seeds (`v2_h500k`) on the full-validation evaluation; BERT seed 42 against `bert_base_lu_wikitext103_seed42_v1` (2.158 at step 100,000) on the fixed validation mask.
