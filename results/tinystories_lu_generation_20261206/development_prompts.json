@@ -1,0 +1,230 @@
+{
+  "source_path": "/scratch/shahils/lgma_data/tinystory/TinyStoriesV2-GPT4-valid.txt",
+  "source_sha256": "6874bae9a4c1a4e7edcf0e53b86c17817e9cf881fc75ff2368da457b80c0585d",
+  "selection_seed": 20260919,
+  "eligible_stories": 27629,
+  "excluded_stories": 2,
+  "training_overlap_check": "not yet performed; development set only",
+  "prompts": [
+    {
+      "prompt_id": "dev_001",
+      "story_id": 4319,
+      "story_sha256": "160a8763c6bf0e467f15dcefbeb1b2791d3a809dbd05a8c194c4a47bb2c72d63",
+      "story_characters": 600,
+      "length_quartile": 1,
+      "prefix": "\nOnce upon a time, there was a little horse named Daisy. She lived in a stable with her friends, the cows, the pigs, and",
+      "prefix_characters": 120,
+      "reference_continuation": " the chickens. It was a hot day, and everyone was sweaty and tired.\nDaisy went to her friend, the cow, and said, \"I am hot and sweaty. Can you help me?\" The cow thought for a moment and said, \"Let me try.\" The cow used her tail to wipe Daisy's face. It felt nice and cool.\nDaisy was happy and thanked the cow. She then went to her other friends, the pigs and the chickens, and wiped their faces too. They all felt better and played together in the stable until the sun went down.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_002",
+      "story_id": 1076,
+      "story_sha256": "fa6753aab551d98ea9290a62fd5f6cd971f9c50f75e2c39c2cee89f7755c91a5",
+      "story_characters": 487,
+      "length_quartile": 1,
+      "prefix": "\nOnce upon a time, there was an elderly man. He lived in a little house. One day, he found a big nail on the floor. He decided",
+      "prefix_characters": 126,
+      "reference_continuation": " to keep it.\nThe elderly man met a friend. He showed the nail to his friend. His friend said, \"Wow, that's a big nail! Let's record a story about it.\" The elderly man smiled and nodded.\nThey started to record a story. The elderly man talked about the nail. They had lots of fun. When they finished, they listened to the story. They laughed and were very happy.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_003",
+      "story_id": 11823,
+      "story_sha256": "3eccacf831cf3f29a513f4d7fecc383f3aea1dc236174c568993e617c044bd0d",
+      "story_characters": 622,
+      "length_quartile": 1,
+      "prefix": "\n\nOnce upon a time there was a boy named Paul. He was three years old and he had a big dream.\nEvery day, Paul asked his parents",
+      "prefix_characters": 127,
+      "reference_continuation": " to let him go outside and play. He loved to play with his friends and run around in the sunshine.\nBut one day, Paul's parents said no. It made him sad, so he asked them why he couldn't go outside.\nHis dad said, \"Paul, today is an ordinary day. Let's stay inside so your dream can stay alive.\"\nPaul asked what they could do, so his dad suggested they could make a fort or play some games.\nPaul had lots of fun and when night came, he fell asleep with his special dream tucked away in his heart.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_004",
+      "story_id": 8143,
+      "story_sha256": "5a6d9fca9ead3daf39670e8a8436918ff7eaa270a92f5e3c3efd35fd72f0b2c8",
+      "story_characters": 556,
+      "length_quartile": 1,
+      "prefix": "\nOnce upon a time, there was a little boy named Tim. Tim loved to play sport. His favorite sport was catch. He played catch",
+      "prefix_characters": 123,
+      "reference_continuation": " with his friends every day. They were all very happy when they played.\nOne day, Tim threw the ball too hard. It hit his friend, Sam, on the head. Sam was sad and cried. Tim felt very bad. He said, \"I am sorry, Sam. I did not mean to hurt you.\"\nSam looked at Tim and said, \"I forgive you, Tim.\" Then they hugged and smiled. They played catch again and were happy. They knew that friends forgive each other and keep playing together.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_005",
+      "story_id": 18790,
+      "story_sha256": "45555f12b151e3536dcdbecf655907daa79f4f83e3105ab02f1f46666c02da3c",
+      "story_characters": 504,
+      "length_quartile": 1,
+      "prefix": "\nOnce upon a time, there was a playful rabbit. The rabbit liked to hop and play all day. The rabbit had many friends in the",
+      "prefix_characters": 123,
+      "reference_continuation": " forest.\nOne day, the rabbit met a new friend. The new friend was a big bird. The rabbit and the bird played together. The rabbit trusted the bird.\nBut one day, the bird did something unexpected. The bird took the rabbit high up in the sky. The rabbit was scared. But then, the bird showed the rabbit a beautiful place to play. The rabbit was happy and they played together again.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_006",
+      "story_id": 207,
+      "story_sha256": "95257f133b65f6a3a260d241c58424666743f078b05fe16bbcab9f80d1ca79c1",
+      "story_characters": 715,
+      "length_quartile": 2,
+      "prefix": "\nOnce upon a time, there was a little girl named Sue. She loved to smile and play with her toys. One day, she found a magic",
+      "prefix_characters": 123,
+      "reference_continuation": " box under her bed. Sue was very happy and excited to see what was inside the box.\nShe opened the box and found a big, red apple. Sue thought it was just a normal apple, but it was a magic apple! She took a bite and suddenly, her mouth felt spicy. Sue was surprised and didn't know what to do.\nSue ran to her mom and told her about the spicy apple. Her mom knew it was a magic apple, and she smiled at Sue. She told her to take another bite. When Sue did, the spicy feeling went away and turned into a sweet taste. Sue and her mom laughed and smiled, happy to share the magic apple together.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_007",
+      "story_id": 6254,
+      "story_sha256": "5d7209cc60b8d96f1a855b36c4045c2bc81a12dd96d8c485851afb6b16fe5aa7",
+      "story_characters": 700,
+      "length_quartile": 2,
+      "prefix": "\nOne day, a boy named Tom went to the park. He saw his friend, Sam. Sam was riding a bike with pedals. Tom wanted to ride",
+      "prefix_characters": 121,
+      "reference_continuation": " a bike too, but he did not know how to tie his shoes. His shoes kept coming off when he tried to pedal. Sam said, \"I can help you tie your shoes.\"\nSam showed Tom how to tie his shoes. Tom tried and tried, but he could not do it. Then, a big, healthy dog came running over. The dog picked up Tom's shoe in its mouth. The dog was trying to help Tom tie his shoe!\nTom laughed and said, \"Thank you, dog!\" The dog helped Tom tie his shoes. Now, Tom could ride a bike with Sam. They had lots of fun at the park. The big, healthy dog went home with Tom and became his new best friend.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_008",
+      "story_id": 18123,
+      "story_sha256": "08d22fd4383ad84fcc5caeaed9a98895f7770f00eb1450f79160ad4089ac8de6",
+      "story_characters": 710,
+      "length_quartile": 2,
+      "prefix": "\n\n\nTom and Sue were friends. They liked to play in the woods. One day, they saw a hut. It was old and dark. They wanted to",
+      "prefix_characters": 122,
+      "reference_continuation": " see inside.\nThey went to the hut. They opened the door. It was very quiet. They saw a big bed and a table. They saw a pot and a spoon. They saw a basket and a cloak.\nThey heard a noise. It was a growl. They turned around. They saw a wolf. It was big and angry. It had sharp teeth and claws. It wanted to eat them.\nThey were scared. They tried to run. But the wolf was faster. It jumped on them. It bit them. It hurt them. They cried and screamed. But no one heard them.\nThe wolf ate them. It was full and happy. It went to sleep on the bed. It was very quiet. The hut was dark. The end.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_009",
+      "story_id": 2325,
+      "story_sha256": "d3ecfb14e157a9dcf62222f3b543dc131cf62a60eb5d30e7f9d8e449e09bb76a",
+      "story_characters": 718,
+      "length_quartile": 2,
+      "prefix": "\nOnce upon a time, there was a big, thick rope. It was in a park where kids liked to play. One day, a little boy named Tim",
+      "prefix_characters": 122,
+      "reference_continuation": " went to the park with his mom. Tim saw the rope and wanted to play with it. He had a big smile on his face.\nTim tried to pull the rope, but it was too heavy. He asked his mom for help. Together, they pulled and pulled. Suddenly, the rope moved! Tim and his mom were very surprised. They did not know what would happen next.\nAs they pulled the rope more, a big door opened in the ground. Tim and his mom looked inside and saw a lot of toys! They were so happy. They took the toys out and shared them with all the kids in the park. Everyone had a fun day, and they all smiled and played together.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_010",
+      "story_id": 19976,
+      "story_sha256": "a85e5d2bf58f570cbd63d95bf52ccc523ca902a9f4c2c72fd5a20966ba3321a9",
+      "story_characters": 712,
+      "length_quartile": 2,
+      "prefix": "\n\nOnce upon a time there was a mommy. She had a big garden with lots of flowers and a big box of toys. But one day, something",
+      "prefix_characters": 125,
+      "reference_continuation": " bad happened.\nThe mommy was in the garden and her baby started to shout. There was water coming out of the hose! The water was so blue and it was going everywhere!\nThe mommy was very upset. She tried to stop the water, but she couldn't. It was a big mess! \nThe mommy was getting angry and shouted at the hose to stop. But the hose didn't listen. \nFinally, the mommy ran and turned off the hose. The water stopped and the garden was saved. The baby stopped shouting and the mommy smiled. \nThe mommy put the hose away so it couldn't get into trouble again. Everyone was happy in the end.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_011",
+      "story_id": 23645,
+      "story_sha256": "ff8ca926a3aadb0656bdb0a547558a2e9c58152b700e9aad708cce5fb00c7c81",
+      "story_characters": 766,
+      "length_quartile": 3,
+      "prefix": "\nOnce upon a time, in a small village, there was a little boy named Tim. Tim was a very good boy, but sometimes he was a",
+      "prefix_characters": 120,
+      "reference_continuation": " little harsh when he played with his toys. One day, Tim found a toy arrow in his room. He liked the arrow very much and played with it all day.\nTim's best friend, Sam, came over to play. Tim showed Sam his new toy arrow. They played with the arrow, but Tim was being harsh. He didn't want to share the arrow with Sam. Sam felt sad and asked Tim to be nice and share the toy.\nTim thought about what Sam said. He didn't want to make his friend sad. So, Tim quit being harsh and shared the arrow with Sam. They both played with the arrow and had lots of fun. From that day on, Tim always shared his toys with Sam and they were the best of friends.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_012",
+      "story_id": 2356,
+      "story_sha256": "1193601e67d2459d8d07b634310b1b2e969e035d09e99a2a469bd22470f1d77a",
+      "story_characters": 776,
+      "length_quartile": 3,
+      "prefix": "\nOnce upon a time, in a modest little house, there lived a girl named Sue. Sue loved to draw. One day, she drew a symbol",
+      "prefix_characters": 120,
+      "reference_continuation": " of a star on a piece of paper. She showed it to her mom and dad, and they liked it a lot.\nThe next day, something unexpected happened. Sue looked at the paper, and the star had changed! It was now a big, smiling sun. Sue was so surprised. She showed the new sun to her mom and dad, and they were surprised too.\nThey all wondered how the star had changed into a sun. Then, Sue had an idea. She took a new piece of paper and drew a symbol of a heart. That night, they all watched the paper. In the morning, the heart had changed into a happy face! Sue and her family laughed and clapped. They knew that Sue's drawings had a little bit of magic inside them.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_013",
+      "story_id": 17347,
+      "story_sha256": "f5170ec1e4d504231143ba22b7ed4978b6b9949de95e0f7792b33ef809c6793c",
+      "story_characters": 831,
+      "length_quartile": 3,
+      "prefix": "\nOnce upon a time, there was a girl named Lily. She loved to look at the sky and find rainbows. One day, she saw a very beautiful,",
+      "prefix_characters": 130,
+      "reference_continuation": " thick rainbow. She was so happy and wanted to marry the rainbow.\nLily told her mom, \"I want to marry the rainbow!\" Her mom said, \"You can't marry a rainbow, but you can love and enjoy it when it comes.\"\nOne day, Lily went to the park and saw a boy named Tim. He was looking at the same thick rainbow as Lily. They both smiled and became friends. They played and laughed together.\nAs they grew up, Lily and Tim always looked for rainbows together. They learned that even though they couldn't marry a rainbow, they could still love and enjoy it with friends.\nThe moral of the story is that some things in life can't be married or owned, but they can be loved and enjoyed with the people we care about.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_014",
+      "story_id": 21373,
+      "story_sha256": "d0ce47060f6dfb15eb0eff185137fb621458d3837516eea8147562c731e4ca70",
+      "story_characters": 801,
+      "length_quartile": 3,
+      "prefix": "\nOne day, a famous dog named Max wanted to play. Max was a big, brown dog who liked to run and jump. He had many friends",
+      "prefix_characters": 120,
+      "reference_continuation": " in the park. Max was so famous, he even had a special license with his name on it. He was very proud of his license.\nMax went to the park to meet his best friend, a little girl named Lily. They loved to play together. \"Max, let's play ball!\" Lily said. Max barked happily and wagged his tail. They played with the ball, running and laughing together.\nSuddenly, Max saw a big bird in the sky. He wanted to say hi to the bird. Max shouted, \"Hello, bird!\" The bird looked down and saw Max. The bird flew down and said, \"Hello, Max! I heard you are famous and have a special license.\" Max smiled and showed the bird his license. They all played together until it was time to go home.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_015",
+      "story_id": 10444,
+      "story_sha256": "8e9bb95a8926a5856afa31fc8080f61a23569f6c5b6958a3a910bd5a6b10711e",
+      "story_characters": 758,
+      "length_quartile": 3,
+      "prefix": "\nOnce upon a time, there was a little boy named Tim. Tim liked to draw. One day, he drew a big circle on a piece of paper.",
+      "prefix_characters": 122,
+      "reference_continuation": " The circle had two eyes, a nose, and a mouth. Tim was very happy with his drawing.\nLater that day, Tim's friend, Sue, came over to play. Tim showed her the circle he drew. Sue looked at the circle and said, \"Wow! That's a big circle! But it looks a little scared.\" Tim looked at the circle again and thought that maybe it did look scared.\nTim and Sue decided to make the circle feel better. They drew a big smile on the circle's face. Then they drew a sun, some trees, and flowers around the circle. The circle didn't look scared anymore. Tim and Sue were very happy. They played together all day, and the circle was their new friend.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_016",
+      "story_id": 21087,
+      "story_sha256": "5d578e81bb8be1ae4cdf621b4aa76c338c47165f242cb70217a5ecb5bcaeb523",
+      "story_characters": 869,
+      "length_quartile": 4,
+      "prefix": "\nOnce upon a time, there was a great big fish named Bob. Bob loved to swim in the sea all day long. He liked to dive deep",
+      "prefix_characters": 121,
+      "reference_continuation": " into the water and play with his friends. Bob had many friends like Sam the crab, Tim the turtle, and Lily the seahorse. They all had fun together.\nOne day, during a pretty sunset, Bob and his friends decided to play a game. They wanted to see who could dive the deepest into the sea. Sam, Tim, and Lily tried their best, but Bob was the biggest and the best at diving. He went down, down, down into the deep water, leaving his friends behind.\nAs Bob went deeper, it became very dark and he could not see his friends anymore. He felt scared and alone. Bob tried to swim back up to find his friends, but he was too deep and too tired. The great big fish named Bob stayed down in the dark water, never to see his friends or the pretty sunset again.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_017",
+      "story_id": 1620,
+      "story_sha256": "8bdc6fcede88de35b4de325f7448c88cd45a9b800af7575281544e8c7b793944",
+      "story_characters": 871,
+      "length_quartile": 4,
+      "prefix": "\n\nOnce upon a time there was a naughty prince. He loved to scatter things all around the castle. One day he scattered some",
+      "prefix_characters": 122,
+      "reference_continuation": " pebbles and rocks around the castle drawbridge. He thought it was funny to see everyone trip and slip on the pebbles. \nThe queen was not happy with the prince being so naughty. She scolded him and told him to gather the pebbles. But the prince was stubborn and kept scattering them. \nThe queen was fed up with the prince. She called for the prince's knight who came to the castle. The knight told the prince that he had to gather all the pebbles or he could not go outside the castle. \nThe prince was sad but he knew he had to do it. With help from his knight, the prince started to gather all the pebbles. After a long time, the prince was able to scatter all the pebbles and rocks. \nThe prince learned a lesson that day - never be naughty again!\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_018",
+      "story_id": 15611,
+      "story_sha256": "452a09d639d251516e60c334d0d7b7fd00bf5e4c58e7b04eebad707a6904937b",
+      "story_characters": 1018,
+      "length_quartile": 4,
+      "prefix": "\n\n\nSam and Mia liked to travel with their mom and dad. They went to many places and saw many things. One day, they went to",
+      "prefix_characters": 122,
+      "reference_continuation": " a big park with many animals. They saw lions, monkeys, elephants and more. They were very happy.\n\"Look, mom, look, dad, a tiger!\" Sam shouted. He saw a big orange and black animal behind a fence. It had sharp teeth and claws. It looked at Sam and Mia.\n\"Wow, a tiger!\" Mia said. She wanted to see it better. She ran to the fence and climbed on it. \"Hello, tiger, hello!\"\n\"Mia, no, be careful!\" mom and dad said. They ran to Mia and tried to pull her down. But it was too late. The tiger jumped and grabbed Mia with its mouth. It dragged her into its cage. Mia screamed and cried.\n\"Help, help, help!\" Sam, mom and dad shouted. They banged on the fence and called for help. But no one came. The tiger ate Mia and left only her bones. Sam, mom and dad were very sad. They wished they had been more careful. They wished they had never traveled to the park. They wished they had never seen the tiger.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_019",
+      "story_id": 7598,
+      "story_sha256": "e5ffada3e844032bcf5eb38a724588db9aee6f598a7f1463c0b31cd2c2091d11",
+      "story_characters": 879,
+      "length_quartile": 4,
+      "prefix": "\nOnce upon a time, in a land of big rocks, there lived a fast bug named Tim. Tim loved to race with his friends. They would",
+      "prefix_characters": 123,
+      "reference_continuation": " race from one rock to another. Tim always won because he was very fast.\nOne day, Tim saw a shiny mineral. It was so pretty! Tim wanted to keep it all for himself. He thought, \"I will not share this with my friends.\" Tim was being selfish.\nTim's friend, Sue, saw him with the mineral. Sue said, \"Can I see it too?\" Tim said, \"No, it is mine!\" Sue was sad. She told the other bugs. They all felt sad too. They didn't want to race with Tim anymore.\nTim saw his friends were sad. He knew he was being selfish. He said, \"I am sorry. Let's all share the shiny mineral.\" They all looked at the mineral together and were happy again.\nFrom that day on, Tim shared everything with his friends. They raced and played together, and they all lived happily ever after.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    },
+    {
+      "prompt_id": "dev_020",
+      "story_id": 15817,
+      "story_sha256": "b6b5dc837d005e09d8e38c8499b50c48099c9f3155295e8e00da16ee9e5694e9",
+      "story_characters": 1123,
+      "length_quartile": 4,
+      "prefix": "\n\nOnce upon a time there were two little birds named Lola and Gray. They liked to fly around the sky and explore. One day,",
+      "prefix_characters": 122,
+      "reference_continuation": " the two birds were soaring around when they came across a gas station. Gray was curious about it and wanted to see what it looked like inside.\nLola was very nervous about it. She warned Gray that gas was delicate and advised him to avoid it. But Gray didn't listen. He flew right inside the gas station and started exploring.\nA fuel truck arrived and the attendant started filling up the station with gas. He didn't see Gray inside and started pumping in the fuel. Soon enough, the entire station filled up with the delicate gas.\nGray was scared and confused. Suddenly, an old owl flew past and saw what was happening. He told Gray that he had to balance carefully or else the gas could explode.\nGray listened to the wise owl and quickly flew out of the station. He apologized to Lola for not taking her advice and thanked the old owl for saving his life.\nThe moral of the story is to listen to advice from experienced people. Even if it doesn't seem interesting, it might just save you from danger.\n",
+      "use": "engineering_only_exclude_from_final_evaluation"
+    }
+  ]
+}
