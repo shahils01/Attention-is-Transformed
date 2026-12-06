@@ -1,0 +1,5 @@
+# SHA-256 of the seed-100 endpoint files, hashed while streaming Palmetto -> DeltaAI (2026-12-05)
+6ec9942767763c1cb4acec4dea6424f9d2a0a4165a700681c8364144c28e8034  run_manifest.json
+3e0bd75fc4fc64fd7a9eb1bf654e27beecdb1f2c2a8310b8d15c90de43b811ef  final_report.json
+95bbfcfcf1ca70b6a590142b09ad7c692f2a2c95f5511a54e7bff32f890b519d  initialization_step_0.pt
+31499c301c1b537181a1cf9c1fa9909c75d3ca7b0e13e4da67127db0f5c971f6  checkpoint_final.pt

@@ -1,0 +1,5 @@
+# sshaik4 job 3729533
+0 /work/hdd/bicn/sshaik4/lgma_runs/tinystories_lu_gqa4_v2_h500k/sources/src /work/hdd/bicn/sshaik4/lgma_runs/tinystories_lu_gqa4_v2_h500k/gt_mha_lu/seed-0 /work/hdd/bicn/sshaik4/lgma_jobs/tinystories_lu_v2_h500k_eval_20261205/results_v2_h500k -
+100 /work/hdd/bicn/sshaik4/lgma_runs/tinystories_lu_gqa4_palmetto_v2_h500k/sources/src /work/hdd/bicn/sshaik4/lgma_runs/tinystories_lu_gqa4_palmetto_v2_h500k/gt_mha_lu/seed-100 /work/hdd/bicn/sshaik4/lgma_jobs/tinystories_lu_v2_h500k_eval_20261205/results_palmetto_v2_h500k 31499c301c1b537181a1cf9c1fa9909c75d3ca7b0e13e4da67127db0f5c971f6
+# arai3 job 3729534
+200 /work/hdd/bifg/arai3/lgma_runs/tinystories_lu_gqa4_v2_h500k/sources/src /work/hdd/bifg/arai3/lgma_runs/tinystories_lu_gqa4_v2_h500k/gt_mha_lu/seed-200 /work/hdd/bifg/arai3/lgma_jobs/tinystories_lu_v2_h500k_eval_20261205/results_v2_h500k -
