@@ -14,7 +14,7 @@
 
 | Job | What | Result |
 |---|---|---|
-| 22197901 | CPU encoder check, GQA seed 44 | queued |
+| 22197901 | CPU encoder check, GQA seed 44 | `ENCODER_OK`: 12 layers with `initialization: random`; encoder equals the saved state (max diff 0) |
 | 22197902 | grid: MNLI, QQP, QNLI (27), after the check | queued |
 | 22197903 | grid: SST-2, CoLA, MRPC, STS-B, RTE, WNLI (46), after the check | queued |
 | 22197904 | selection, then finals (seeds 45, 46), after both grids | queued |
