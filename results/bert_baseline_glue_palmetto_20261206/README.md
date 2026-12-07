@@ -43,7 +43,7 @@ Both use eager attention (no SDPA), as in the original sweeps.
 | 22180298 | grid: SST-2, CoLA, MRPC, STS-B, RTE, WNLI (184), after the smoke | running. Tasks 92–99 (Collaborative) failed at load; rerun in 22182550 |
 | 22180299 | selection, then final runs | cancelled while pending, replaced by 22182551 so selection also waits for the reruns (Palmetto does not let users change a job's dependency) |
 | 22182411 | smoke 2: the same Collaborative RTE grid run (index 128) with the manifest in place | failed at load: `gt_mha_state_dict.pt` missing |
-| 22182546 | CPU check of both Collaborative folders (`check_collab_state.slurm`) | queued |
-| 22182547 | smoke 3: the same Collaborative RTE run, after 22182546 succeeds | queued |
+| 22182546 | CPU check of both Collaborative folders (`check_collab_state.slurm`) | `COLLAB_STATE_OK`. Both state files equal `checkpoint-100000` on all 214 shared tensors (max diff 0; the state adds only the tied decoder entries). The loader takes the manifest path on all 12 layers, and the encoder equals the saved state |
+| 22182547 | smoke 3: the same Collaborative RTE run, after 22182546 succeeds | 0.5632, best at epoch 2. No attention weights newly initialised; audit `initialization: random` on 12 layers. The invalid run's best epoch scored the same 156/277, but its losses differ throughout (final train loss 0.51 here vs 0.64 there) |
 | 22182549 / 22182550 | reruns of the failed Collaborative grid tasks (big 54–65, small 92–99), after 22182547 succeeds | queued |
 | 22182551 | selection, then final runs (seeds 45, 46), after all four grid arrays | queued |
