@@ -86,7 +86,7 @@ Wall-clock times are not comparable: 3.7 h for MHA versus 17.4 h for LU, on unre
 
 The zip was uploaded to gluebenchmark.com by hand (private submission, 2026-12-07). **Official GLUE test score: 70.2.** The paper's baselines, same procedure: MHA 70.3, GQA 70.3, MQA 69.0, Collaborative MHA 68.9.
 
-Q/K/V attention parameters per layer, from the replacement audits:
+Q/K/V attention parameters per layer. MHA, Collaborative and LU come from the replacement audits. GQA is computed (Q 768×768, K and V 768×256, with biases) and not yet checked against an audit:
 
 | Method | Per layer |
 |---|---|
