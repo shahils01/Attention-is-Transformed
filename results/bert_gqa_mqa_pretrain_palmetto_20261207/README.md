@@ -25,7 +25,7 @@ A preempted job is requeued and resumes from its newest complete checkpoint.
 
 | Job | Encoder | Result |
 |---|---|---|
-| 22197886 | GQA seed 43 (`bert_base_gqa_kv4_random_seed43_v1`) | 4× L40S (node0498). Reference check passed: the GQA seed-44 rerun matched within 0.0007 train loss at every 100 steps (step 1,000: 7.5158 vs 7.5155), and its eval loss at 1,000 was 7.3283 vs 7.3278 (`REFERENCE_REPRODUCED`). Training started 2026-12-07 11:06 EST at about 9 min per 1,000 steps (about 15 h) |
+| 22197886 | GQA seed 43 (`bert_base_gqa_kv4_random_seed43_v1`) | 4× L40S (node0498). Reference check passed: the GQA seed-44 rerun matched within 0.0007 train loss at every 100 steps (step 1,000: 7.5158 vs 7.5155), and its eval loss at 1,000 was 7.3283 vs 7.3278 (`REFERENCE_REPRODUCED`). Training ran 2026-12-07 11:06–14:06 EST (10,742 s, 9.3 steps/s). `FINAL_CHECK_PASSED`: arguments equal the reference's except the allowed set, epoch 27.90957, step 100,000. MLM eval loss at 100k 2.1618 (GQA seed 42: 2.145; seed 44: 2.1501). Self-attention parameters 11,811,840, as in the reference. Copied to the GLUE folder as `models/gqa_s43` (sha256 checked; state `f8cd4ef7…`) |
 | 22197887 | MQA seed 43 (`bert_base_mqa_kv1h12_random_seed43_v1`) | queued |
 | 22197888 | MQA seed 44 (`bert_base_mqa_kv1h12_random_seed44_v1`) | queued |
 

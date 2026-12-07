@@ -29,7 +29,7 @@
 | Collaborative MHA | 43 | GH200 sweep (paper encoder) | earlier | 68.9 |
 | Collaborative MHA | 44 | Palmetto | 22197864 (after finals 22184545) | pending |
 | GQA | 42 | GH200 sweep (paper encoder) | earlier | 70.3 |
-| GQA | 43 | pretraining 22197886, then a Palmetto sweep (`bert_gqa_mqa_glue_palmetto_20261207`) | later | pending |
+| GQA | 43 | pretraining 22197886 (done), then a Palmetto sweep (22199685–22199688, `bert_gqa_mqa_glue_palmetto_20261207`) | later | pending |
 | GQA | 44 | Palmetto sweep (22197901–22197904) | later | pending |
 | MQA | 42 | earlier sweep not found on DeltaAI; new Palmetto sweep (22198871–22198874) | earlier | 69.0 (fine-tuning runs not found); new package possible after the sweep |
 | MQA | 43 | pretraining 22197887, then a Palmetto sweep | later | pending |

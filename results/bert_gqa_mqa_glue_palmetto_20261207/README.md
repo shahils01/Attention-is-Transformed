@@ -10,6 +10,7 @@
 |---|---|---|
 | GQA seed 44 | `anayak2/lgma_runs/bert_base_gqa_kv4_random_seed44_v1` (run root), MLM eval loss 2.1501 at 100k | sha256 equal to DeltaAI for all 9 files (state `0e12b191…`) |
 | MQA seed 42 | `arai3/lgma_runs/bert_base_mqa_kv1h12_random_seed42_v1` (run root), MLM eval loss 2.2177 at 100k | sha256 equal to DeltaAI for all 9 files (state `62c3b51a…`) |
+| GQA seed 43 | Palmetto pretraining 22197886 (`../bert_gqa_mqa_pretrain_palmetto_20261207`), MLM eval loss 2.1618 at 100k | the same 9 run-root files, sha256 equal to the run (state `f8cd4ef7…`) |
 
 ## Jobs
 
@@ -19,7 +20,11 @@
 | 22197902 | grid: MNLI, QQP, QNLI (27), after the check | queued |
 | 22197903 | grid: SST-2, CoLA, MRPC, STS-B, RTE, WNLI (46), after the check | queued |
 | 22197904 | selection, then finals (seeds 45, 46), after both grids | queued |
-| 22198871 | CPU encoder check, MQA seed 42 | queued |
+| 22198871 | CPU encoder check, MQA seed 42 | `ENCODER_OK`: 12 layers with `initialization: random`; encoder equals the saved state (max diff 0) |
 | 22198872 | grid: MNLI, QQP, QNLI (27), after the check | queued |
 | 22198873 | grid: SST-2, CoLA, MRPC, STS-B, RTE, WNLI (46), after the check | queued |
 | 22198874 | selection, then finals (seeds 45, 46), after both grids | queued |
+| 22199685 | CPU encoder check, GQA seed 43 | queued |
+| 22199686 | grid: MNLI, QQP, QNLI (27), after the check | queued |
+| 22199687 | grid: SST-2, CoLA, MRPC, STS-B, RTE, WNLI (46), after the check | queued |
+| 22199688 | selection, then finals (seeds 45, 46), after both grids | queued |
