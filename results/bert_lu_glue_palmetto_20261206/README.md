@@ -36,7 +36,9 @@ The outputs are in `/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu
 
 ## Pretraining protocol versus the MHA baseline (checked 2026-12-06)
 
-The paper's MHA encoder is `anayak2/lgma_runs/bert_base_mha_random_seed42_fixedval_v2`. Its saved arguments match the LU seed-42 encoder's on every training setting:
+**Correction.** The MHA encoder in the paper's GLUE table is seed 44 (`bert_base_mha_random_seed44_fixedval_v2`, per `hf_README.md` and the arai3 GLUE sweep scripts), not seed 42. It is not on anayak2 or sshaik4, so its arguments are not checked yet. The comparison below is against the seed-42 run of the same `fixedval_v2` series (`anayak2/lgma_runs/bert_base_mha_random_seed42_fixedval_v2`).
+
+The seed-42 MHA run's saved arguments match the LU seed-42 encoder's on every training setting:
 
 - 100,000 steps; learning rate 5e-5; 10,000 warm-up steps; weight decay 0.01.
 - 32 sequences per device × 2 accumulation steps; 128 tokens; MLM probability 0.15.
@@ -53,7 +55,7 @@ What differs:
 - **Dataset source.** MHA loaded `wikitext` from the hub; LU loaded a local copy of the same configuration.
 - **Logging.** MHA logged to W&B.
 
-The final MLM validation losses are 2.113 for MHA and 2.158 for LU.
+The final MLM validation losses are 2.113 for seed-42 MHA and 2.158 for LU. `hf_README.md` gives 2.0972 for the seed-44 MHA encoder used in GLUE.
 
 Wall-clock times are not comparable: 3.7 h for MHA versus 17.4 h for LU, on unrecorded or different nodes and loader settings.
 
@@ -81,3 +83,16 @@ Scores are on a 0–100 scale. Each cell is the mean ± sample SD over fine-tuni
 | MHA (`../glue_validation_audit`) | 32.09 ± 2.35 | 87.50 ± 0.23 | 82.40 ± 1.00 | 84.75 ± 0.52 | 87.66 ± 0.11 | 77.23 ± 0.23 | 86.12 ± 0.27 | 55.45 ± 1.29 | 56.34 | 74.15 |
 
 The mean of the best seed per task is 74.74 for LU s42, 74.93 for s43 and 74.63 for s44. These best-seed checkpoints are the ones submitted to the test server.
+
+## Baseline encoders in the paper's GLUE table
+
+Each method's encoder is the one with the lowest MLM validation loss among its pretraining seeds (`hf_README.md`):
+
+| Method | Encoder seed | MLM eval loss |
+|---|---|---|
+| MHA | 44 | 2.0972 |
+| GQA | 42 | 2.1450 |
+| MQA | 42 | 2.2177 |
+| Collaborative MHA | 43 | 2.1196 |
+| GT-MHA residual (old) | 44 | 2.0961 |
+| GT-MHA LU (this run) | 42 | 2.158 |
