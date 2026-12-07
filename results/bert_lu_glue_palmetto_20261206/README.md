@@ -36,9 +36,9 @@ The outputs are in `/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu
 
 ## Pretraining protocol versus the MHA baseline (checked 2026-12-06)
 
-**Correction.** The MHA encoder in the paper's GLUE table is seed 44 (`bert_base_mha_random_seed44_fixedval_v2`, per `hf_README.md` and the arai3 GLUE sweep scripts), not seed 42. It is not on anayak2 or sshaik4, so its arguments are not checked yet. The comparison below is against the seed-42 run of the same `fixedval_v2` series (`anayak2/lgma_runs/bert_base_mha_random_seed42_fixedval_v2`).
+**Correction.** The MHA encoder in the paper's GLUE table is seed 44 (`arai3/lgma_runs/bert_base_mha_random_seed44_fixedval_v2`), not seed 42. Its saved arguments were checked on 2026-12-06. Apart from the seed, they match the LU seed-42 encoder's on every training setting, as listed below for the seed-42 MHA run of the same series. It also ends at 27.90957 epochs. It read a local copy of `wikitext-103-raw-v1` (`arai3/lgma_data`).
 
-The seed-42 MHA run's saved arguments match the LU seed-42 encoder's on every training setting:
+The seed-42 MHA run's saved arguments (`anayak2/lgma_runs/bert_base_mha_random_seed42_fixedval_v2`) match the LU seed-42 encoder's on every training setting:
 
 - 100,000 steps; learning rate 5e-5; 10,000 warm-up steps; weight decay 0.01.
 - 32 sequences per device × 2 accumulation steps; 128 tokens; MLM probability 0.15.
@@ -67,7 +67,7 @@ Wall-clock times are not comparable: 3.7 h for MHA versus 17.4 h for LU, on unre
 2. `verify_validation.py` reloads each chosen checkpoint and requires its recomputed validation score to be within 0.005 of the trainer's.
 3. `generate_official_glue_submission.py` writes the 11 TSV files (MNLI's checkpoint also predicts AX) and the zip.
 
-`generate_official_glue_submission.py` is anayak2's `official_glue_identity_qk_20260909_v1` copy (sha256 af67caf9…). Only the method name and the WNLI provenance note are changed.
+`generate_official_glue_submission.py` is anayak2's `official_glue_identity_qk_20260909_v1` copy (sha256 af67caf9…). Only the method name and the WNLI provenance note are changed. Compared with the copy the baselines used (`arai3/lgma_jobs`, sha256 6e9821b4…), that version only adds checks: non-finite logits, the architecture and task in each checkpoint's manifest, and a parameter audit. Tokenization, BF16 inference and the label and STS-B formatting are identical.
 
 The zip is uploaded to gluebenchmark.com by hand. The baselines' official scores in the paper are MHA 70.3, GQA 70.3, MQA 69.0 and Collaborative MHA 68.9.
 
@@ -96,3 +96,14 @@ Each method's encoder is the one with the lowest MLM validation loss among its p
 | Collaborative MHA | 43 | 2.1196 |
 | GT-MHA residual (old) | 44 | 2.0961 |
 | GT-MHA LU (this run) | 42 | 2.158 |
+
+## Baseline encoders at step 100,000 on DeltaAI (checked 2026-12-06)
+
+| Method | Seed 42 | Seed 43 | Seed 44 |
+|---|---|---|---|
+| MHA (`fixedval_v2`) | anayak2 | anayak2 | arai3 (GLUE) |
+| GQA (`kv4`) | anayak2 (GLUE) | not found | anayak2 |
+| MQA (`kv1h12`) | arai3 (GLUE) | not found | not found |
+| Collaborative (`h12`) | arai3 | arai3 (GLUE) | anayak2 |
+
+"Not found" means it was absent from the anayak2, sshaik4 and arai3 run folders.
