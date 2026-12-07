@@ -84,7 +84,18 @@ Wall-clock times are not comparable: 3.7 h for MHA versus 17.4 h for LU, on unre
 | RTE | 5e-5 | 44 | 0.5957 |
 | WNLI (fixed) | 2e-5 | 42 | 0.5634 |
 
-The zip is uploaded to gluebenchmark.com by hand; the test score is pending that upload. The baselines' official scores in the paper are MHA 70.3, GQA 70.3, MQA 69.0 and Collaborative MHA 68.9.
+The zip was uploaded to gluebenchmark.com by hand (private submission, 2026-12-07). **Official GLUE test score: 70.2.** The paper's baselines, same procedure: MHA 70.3, GQA 70.3, MQA 69.0, Collaborative MHA 68.9.
+
+Q/K/V attention parameters per layer, from the replacement audits:
+
+| Method | Per layer |
+|---|---|
+| MHA | 1,771,776 |
+| GQA (4 KV heads) | 984,320 |
+| Collaborative MHA | 689,792 |
+| GT-MHA (LU) | 623,360 |
+
+The submitted 2-class model has 95,702,786 parameters in total. The baselines' official scores in the paper are MHA 70.3, GQA 70.3, MQA 69.0 and Collaborative MHA 68.9.
 
 ## Validation results (five fine-tuning seeds, 42–46, at the selected rate)
 
