@@ -29,7 +29,7 @@ The encoders are `bert_base_lu_wikitext103_seed{42,43,44}_v1` (anayak2, DeltaAI)
 | 22168603 | smoke: RTE, encoder 42, lr 2e-5, seed 42 (a grid run) | 55.23% validation accuracy, 8 epochs in 64 s |
 | 22168604 | grid: MNLI, QQP, QNLI (81 runs) | queued |
 | 22168605 | grid: SST-2, CoLA, MRPC, STS-B, RTE, WNLI (138 runs) | queued |
-| 22168606 | selection, then 48 final runs (seeds 45, 46) | 219 grid runs completed; final array 22174368 |
+| 22168606 | selection, then 48 final runs (seeds 45, 46) | 219 grid runs completed; final array 22174368: 48 completed |
 | 22176553 | official test package for encoder 42 (`official/`), after 22174368 | queued |
 
 The outputs are in `/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_<task>_gt_mha_lu_s<seed>_lr<lr>_seed<ft>_<grid|final|fixed>`. The official GLUE test submission (test predictions from the best checkpoint per task) is a later step.
@@ -68,3 +68,16 @@ Wall-clock times are not comparable: 3.7 h for MHA versus 17.4 h for LU, on unre
 `generate_official_glue_submission.py` is anayak2's `official_glue_identity_qk_20260909_v1` copy (sha256 af67caf9…). Only the method name and the WNLI provenance note are changed.
 
 The zip is uploaded to gluebenchmark.com by hand. The baselines' official scores in the paper are MHA 70.3, GQA 70.3, MQA 69.0 and Collaborative MHA 68.9.
+
+## Validation results (five fine-tuning seeds, 42–46, at the selected rate)
+
+Scores are on a 0–100 scale. Each cell is the mean ± sample SD over fine-tuning seeds 42–46. The 8-task mean leaves out WNLI.
+
+| Encoder | CoLA | SST-2 | MRPC | STS-B | QQP | MNLI | QNLI | RTE | WNLI | 8-task mean |
+|---|---|---|---|---|---|---|---|---|---|---|
+| LU s42 (paper) | 30.88 ± 2.73 | 87.45 ± 0.44 | 81.21 ± 0.77 | 83.89 ± 0.17 | 87.32 ± 0.11 | 77.01 ± 0.16 | 85.37 ± 0.18 | 56.17 ± 1.99 | 56.34 | 73.66 |
+| LU s43 | 31.17 ± 2.49 | 87.50 ± 0.67 | 82.66 ± 0.75 | 82.29 ± 0.63 | 86.90 ± 0.15 | 76.73 ± 0.19 | 85.24 ± 0.19 | 59.71 ± 1.82 | 56.34 | 74.02 |
+| LU s44 | 30.31 ± 2.37 | 87.64 ± 0.45 | 81.50 ± 1.30 | 84.12 ± 0.34 | 87.15 ± 0.11 | 76.84 ± 0.14 | 85.05 ± 0.58 | 55.60 ± 1.42 | 56.34 | 73.52 |
+| MHA (`../glue_validation_audit`) | 32.09 ± 2.35 | 87.50 ± 0.23 | 82.40 ± 1.00 | 84.75 ± 0.52 | 87.66 ± 0.11 | 77.23 ± 0.23 | 86.12 ± 0.27 | 55.45 ± 1.29 | 56.34 | 74.15 |
+
+The mean of the best seed per task is 74.74 for LU s42, 74.93 for s43 and 74.63 for s44. These best-seed checkpoints are the ones submitted to the test server.
