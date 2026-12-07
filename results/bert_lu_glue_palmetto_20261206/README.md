@@ -30,7 +30,8 @@ The encoders are `bert_base_lu_wikitext103_seed{42,43,44}_v1` (anayak2, DeltaAI)
 | 22168604 | grid: MNLI, QQP, QNLI (81 runs) | queued |
 | 22168605 | grid: SST-2, CoLA, MRPC, STS-B, RTE, WNLI (138 runs) | queued |
 | 22168606 | selection, then 48 final runs (seeds 45, 46) | 219 grid runs completed; final array 22174368: 48 completed |
-| 22176553 | official test package for encoder 42 (`official/`), after 22174368 | queued |
+| 22176553 | official test package for encoder 42 (`official/`), after 22174368 | failed after 16 s. Selection worked; reloading stopped on the LU module's `_lu_lower_indices`/`_lu_upper_indices`. These are non-persistent buffers, so they stay on the meta device after loading. Fixed by rebuilding them exactly as `lgma/attention.py` does, in `materialize_transformers_meta_buffers` |
+| 22180340 | official test package, resubmitted with that fix | queued |
 
 The outputs are in `/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_<task>_gt_mha_lu_s<seed>_lr<lr>_seed<ft>_<grid|final|fixed>`. The official GLUE test submission (test predictions from the best checkpoint per task) is a later step.
 
@@ -67,7 +68,7 @@ Wall-clock times are not comparable: 3.7 h for MHA versus 17.4 h for LU, on unre
 2. `verify_validation.py` reloads each chosen checkpoint and requires its recomputed validation score to be within 0.005 of the trainer's.
 3. `generate_official_glue_submission.py` writes the 11 TSV files (MNLI's checkpoint also predicts AX) and the zip.
 
-`generate_official_glue_submission.py` is anayak2's `official_glue_identity_qk_20260909_v1` copy (sha256 af67caf9…). Only the method name and the WNLI provenance note are changed. Compared with the copy the baselines used (`arai3/lgma_jobs`, sha256 6e9821b4…), that version only adds checks: non-finite logits, the architecture and task in each checkpoint's manifest, and a parameter audit. Tokenization, BF16 inference and the label and STS-B formatting are identical.
+`generate_official_glue_submission.py` is anayak2's `official_glue_identity_qk_20260909_v1` copy (sha256 af67caf9…). The changes are the method name, the WNLI provenance note, and rebuilding the LU index buffers in `materialize_transformers_meta_buffers`. Compared with the copy the baselines used (`arai3/lgma_jobs`, sha256 6e9821b4…), that version only adds checks: non-finite logits, the architecture and task in each checkpoint's manifest, and a parameter audit. Tokenization, BF16 inference and the label and STS-B formatting are identical.
 
 The zip is uploaded to gluebenchmark.com by hand. The baselines' official scores in the paper are MHA 70.3, GQA 70.3, MQA 69.0 and Collaborative MHA 68.9.
 

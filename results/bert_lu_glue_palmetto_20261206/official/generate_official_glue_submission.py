@@ -60,6 +60,16 @@ def materialize_transformers_meta_buffers(model: torch.nn.Module) -> list[str]:
                 replacement = values.expand(buffer.shape).clone()
             elif buffer_name == "token_type_ids":
                 replacement = torch.zeros(buffer.shape, dtype=buffer.dtype)
+            elif buffer_name in ("_lu_lower_indices", "_lu_upper_indices"):
+                # LU GT-MHA: flat indices of the strict lower/upper triangle, rebuilt exactly as
+                # lgma/attention.py registers them (non-persistent, so absent from the checkpoint).
+                dim = module.base_dim
+                rows, cols = (torch.tril_indices if "lower" in buffer_name else torch.triu_indices)(
+                    dim, dim, offset=-1 if "lower" in buffer_name else 1
+                )
+                replacement = (rows * dim + cols).to(buffer.dtype)
+                if replacement.shape != buffer.shape:
+                    raise ValueError(f"{qualified_name}: rebuilt {tuple(replacement.shape)}, expected {tuple(buffer.shape)}")
             else:
                 raise ValueError(f"unexpected meta buffer after strict loading: {qualified_name}")
             module._buffers[buffer_name] = replacement
