@@ -29,6 +29,42 @@ The encoders are `bert_base_lu_wikitext103_seed{42,43,44}_v1` (anayak2, DeltaAI)
 | 22168603 | smoke: RTE, encoder 42, lr 2e-5, seed 42 (a grid run) | 55.23% validation accuracy, 8 epochs in 64 s |
 | 22168604 | grid: MNLI, QQP, QNLI (81 runs) | queued |
 | 22168605 | grid: SST-2, CoLA, MRPC, STS-B, RTE, WNLI (138 runs) | queued |
-| 22168606 | selection, then 48 final runs (seeds 45, 46) | queued |
+| 22168606 | selection, then 48 final runs (seeds 45, 46) | 219 grid runs completed; final array 22174368 |
+| 22176553 | official test package for encoder 42 (`official/`), after 22174368 | queued |
 
 The outputs are in `/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_<task>_gt_mha_lu_s<seed>_lr<lr>_seed<ft>_<grid|final|fixed>`. The official GLUE test submission (test predictions from the best checkpoint per task) is a later step.
+
+## Pretraining protocol versus the MHA baseline (checked 2026-12-06)
+
+The paper's MHA encoder is `anayak2/lgma_runs/bert_base_mha_random_seed42_fixedval_v2`. Its saved arguments match the LU seed-42 encoder's on every training setting:
+
+- 100,000 steps; learning rate 5e-5; 10,000 warm-up steps; weight decay 0.01.
+- 32 sequences per device × 2 accumulation steps; 128 tokens; MLM probability 0.15.
+- BF16 with gradient checkpointing.
+- WikiText-103 raw train/validation splits; validation mask seed 17029.
+- Initialization seed 42; random initialization from the bert-base-uncased configuration.
+
+Both report exactly 27.90957 epochs at step 100,000. That means the same packed training set (917,209 rows) and the same global batch of 256, so four ranks in both runs.
+
+What differs:
+
+- **Attention kernel.** MHA used eager attention; LU used SDPA with fused base QKV.
+- **Data-loader workers.** 4 for MHA, 0 for LU.
+- **Dataset source.** MHA loaded `wikitext` from the hub; LU loaded a local copy of the same configuration.
+- **Logging.** MHA logged to W&B.
+
+The final MLM validation losses are 2.113 for MHA and 2.158 for LU.
+
+Wall-clock times are not comparable: 3.7 h for MHA versus 17.4 h for LU, on unrecorded or different nodes and loader settings.
+
+## Official GLUE test package (`official/`)
+
+`package_official.slurm` follows the baseline submission procedure:
+
+1. `resolve_lu_checkpoints.py` picks, per task, the best-validation run among fine-tuning seeds 42–46 at the selected rate (ties go to the smaller seed). WNLI uses the fixed run.
+2. `verify_validation.py` reloads each chosen checkpoint and requires its recomputed validation score to be within 0.005 of the trainer's.
+3. `generate_official_glue_submission.py` writes the 11 TSV files (MNLI's checkpoint also predicts AX) and the zip.
+
+`generate_official_glue_submission.py` is anayak2's `official_glue_identity_qk_20260909_v1` copy (sha256 af67caf9…). Only the method name and the WNLI provenance note are changed.
+
+The zip is uploaded to gluebenchmark.com by hand. The baselines' official scores in the paper are MHA 70.3, GQA 70.3, MQA 69.0 and Collaborative MHA 68.9.
