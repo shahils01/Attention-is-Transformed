@@ -17,6 +17,8 @@
 
 **Copying.** Each `checkpoint-100000` was copied to `$G2/models/<method>_s<seed>` without the optimizer, scheduler, RNG or `training_args.bin` files. The `model.safetensors` sha256 values match the DeltaAI originals (`encoders_sha256.txt` on Palmetto).
 
+**Collaborative manifest (fixed 2026-12-07).** `load_bert_sequence_classifier` takes the non-MHA path only when the model folder contains `bert_gt_mha_manifest.json`. That path builds the Collaborative module and loads the pretrained weights strictly; its audit says `initialization: random`. Without the file, the loader treats the folder as a plain BERT checkpoint. It then initialises Collaborative attention from freshly random query/key/value weights (audit: `mean_teacher_query_key_copy_value`), which discards the pretrained attention. For seeds 42 and 44 the manifest sits in the run root, not in `checkpoint-100000`, so the first copy lacked it and the first Collaborative smoke run fell back this way. Its RTE accuracy (0.563) is invalid and was moved to `$G2/runs_invalid/`. The run-root manifests are now in `models/collaborative_s42` and `models/collaborative_s44` (sha256 `7dc2d335…7c10` and `f33b3f8e…818c`, matching the DeltaAI files). The paper's Collaborative seed-43 sweep was not affected: its audit says `initialization: random`. MHA needs no manifest; the MHA smoke run's only newly initialised weights are the pooler and classifier.
+
 ## Protocol
 
 Same as `../bert_lu_glue_palmetto_20261206`: the same code (cohort source 8786bfa, which the baselines' trainer is byte-identical to), venv, offline GLUE data, grid, selection and finals. Only the attention flags differ, and they are the baselines' own, read from their runs' `bert_glue_manifest.json`:
@@ -36,7 +38,8 @@ Both use eager attention (no SDPA), as in the original sweeps.
 
 | Job | What | Result |
 |---|---|---|
-| 22180296 | smoke: RTE, lr 2e-5, seed 42, for MHA s42 and Collaborative s42 (two grid runs) | queued |
-| 22180297 | grid: MNLI, QQP, QNLI (108), after the smoke | queued |
-| 22180298 | grid: SST-2, CoLA, MRPC, STS-B, RTE, WNLI (184), after the smoke | queued |
+| 22180296 | smoke: RTE, lr 2e-5, seed 42, for MHA s42 and Collaborative s42 (two grid runs) | MHA 0.5307, loaded correctly. Collaborative invalid (random attention; see above) |
+| 22180297 | grid: MNLI, QQP, QNLI (108), after the smoke | running; Collaborative tasks (54–107) start after the manifest fix |
+| 22180298 | grid: SST-2, CoLA, MRPC, STS-B, RTE, WNLI (184), after the smoke | running; Collaborative tasks (92–183) start after the manifest fix |
 | 22180299 | selection, then final runs (seeds 45, 46) | queued |
+| 22182411 | smoke 2: the same Collaborative RTE grid run (index 128) with the manifest in place | queued |

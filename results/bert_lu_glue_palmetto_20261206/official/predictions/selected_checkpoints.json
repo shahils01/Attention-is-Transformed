@@ -1,0 +1,463 @@
+{
+  "gt_mha_lu": {
+    "mnli": {
+      "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_mnli_gt_mha_lu_s42_lr5em5_seed42_grid",
+      "learning_rate": "5e-5",
+      "seed": 42,
+      "stage": "grid",
+      "validation_loss": 0.6646767854690552,
+      "validation_metric": "eval_accuracy",
+      "validation_score": 0.7725929699439633
+    },
+    "qqp": {
+      "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_qqp_gt_mha_lu_s42_lr5em5_seed46_final",
+      "learning_rate": "5e-5",
+      "seed": 46,
+      "stage": "final",
+      "validation_loss": 0.31471970677375793,
+      "validation_metric": "eval_combined_score",
+      "validation_score": 0.8750991350477019
+    },
+    "qnli": {
+      "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_qnli_gt_mha_lu_s42_lr3em5_seed44_grid",
+      "learning_rate": "3e-5",
+      "seed": 44,
+      "stage": "grid",
+      "validation_loss": 0.3602786362171173,
+      "validation_metric": "eval_accuracy",
+      "validation_score": 0.8557569101226432
+    },
+    "sst2": {
+      "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_sst2_gt_mha_lu_s42_lr3em5_seed43_grid",
+      "learning_rate": "3e-5",
+      "seed": 43,
+      "stage": "grid",
+      "validation_loss": 0.4307059943675995,
+      "validation_metric": "eval_accuracy",
+      "validation_score": 0.8795871559633027
+    },
+    "cola": {
+      "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_cola_gt_mha_lu_s42_lr5em5_seed43_grid",
+      "learning_rate": "5e-5",
+      "seed": 43,
+      "stage": "grid",
+      "validation_loss": 0.7895296216011047,
+      "validation_metric": "eval_matthews_correlation",
+      "validation_score": 0.3390225828724414
+    },
+    "mrpc": {
+      "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_mrpc_gt_mha_lu_s42_lr3em5_seed43_grid",
+      "learning_rate": "3e-5",
+      "seed": 43,
+      "stage": "grid",
+      "validation_loss": 0.885759174823761,
+      "validation_metric": "eval_combined_score",
+      "validation_score": 0.8202731092436975
+    },
+    "stsb": {
+      "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_stsb_gt_mha_lu_s42_lr5em5_seed44_grid",
+      "learning_rate": "5e-5",
+      "seed": 44,
+      "stage": "grid",
+      "validation_loss": 0.676923930644989,
+      "validation_metric": "eval_combined_score",
+      "validation_score": 0.8415957124698393
+    },
+    "rte": {
+      "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_rte_gt_mha_lu_s42_lr5em5_seed44_grid",
+      "learning_rate": "5e-5",
+      "seed": 44,
+      "stage": "grid",
+      "validation_loss": 0.9873247146606445,
+      "validation_metric": "eval_accuracy",
+      "validation_score": 0.5956678700361011
+    },
+    "wnli": {
+      "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_wnli_gt_mha_lu_s42_lr2em5_seed42_fixed",
+      "learning_rate": "2e-5",
+      "seed": 42,
+      "stage": "fixed",
+      "validation_loss": 0.7491472959518433,
+      "validation_metric": "eval_accuracy",
+      "validation_score": 0.5633802816901409
+    }
+  },
+  "candidates": {
+    "mnli": [
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_mnli_gt_mha_lu_s42_lr5em5_seed42_grid",
+        "learning_rate": "5e-5",
+        "seed": 42,
+        "stage": "grid",
+        "validation_loss": 0.6646767854690552,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.7725929699439633
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_mnli_gt_mha_lu_s42_lr5em5_seed43_grid",
+        "learning_rate": "5e-5",
+        "seed": 43,
+        "stage": "grid",
+        "validation_loss": 0.5984533429145813,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.7685175751400917
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_mnli_gt_mha_lu_s42_lr5em5_seed44_grid",
+        "learning_rate": "5e-5",
+        "seed": 44,
+        "stage": "grid",
+        "validation_loss": 0.6066774129867554,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.7689251146204789
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_mnli_gt_mha_lu_s42_lr5em5_seed45_final",
+        "learning_rate": "5e-5",
+        "seed": 45,
+        "stage": "final",
+        "validation_loss": 0.6171740889549255,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.7707590422822211
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_mnli_gt_mha_lu_s42_lr5em5_seed46_final",
+        "learning_rate": "5e-5",
+        "seed": 46,
+        "stage": "final",
+        "validation_loss": 0.665567934513092,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.76984207845135
+      }
+    ],
+    "qqp": [
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_qqp_gt_mha_lu_s42_lr5em5_seed42_grid",
+        "learning_rate": "5e-5",
+        "seed": 42,
+        "stage": "grid",
+        "validation_loss": 0.31379029154777527,
+        "validation_metric": "eval_combined_score",
+        "validation_score": 0.8725685700781365
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_qqp_gt_mha_lu_s42_lr5em5_seed43_grid",
+        "learning_rate": "5e-5",
+        "seed": 43,
+        "stage": "grid",
+        "validation_loss": 0.3162385821342468,
+        "validation_metric": "eval_combined_score",
+        "validation_score": 0.8728191342892055
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_qqp_gt_mha_lu_s42_lr5em5_seed44_grid",
+        "learning_rate": "5e-5",
+        "seed": 44,
+        "stage": "grid",
+        "validation_loss": 0.3153619170188904,
+        "validation_metric": "eval_combined_score",
+        "validation_score": 0.8724817191671808
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_qqp_gt_mha_lu_s42_lr5em5_seed45_final",
+        "learning_rate": "5e-5",
+        "seed": 45,
+        "stage": "final",
+        "validation_loss": 0.31580522656440735,
+        "validation_metric": "eval_combined_score",
+        "validation_score": 0.8731582432660592
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_qqp_gt_mha_lu_s42_lr5em5_seed46_final",
+        "learning_rate": "5e-5",
+        "seed": 46,
+        "stage": "final",
+        "validation_loss": 0.31471970677375793,
+        "validation_metric": "eval_combined_score",
+        "validation_score": 0.8750991350477019
+      }
+    ],
+    "qnli": [
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_qnli_gt_mha_lu_s42_lr3em5_seed42_grid",
+        "learning_rate": "3e-5",
+        "seed": 42,
+        "stage": "grid",
+        "validation_loss": 0.3452552556991577,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.8520959179937763
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_qnli_gt_mha_lu_s42_lr3em5_seed43_grid",
+        "learning_rate": "3e-5",
+        "seed": 43,
+        "stage": "grid",
+        "validation_loss": 0.3687601387500763,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.8550247116968699
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_qnli_gt_mha_lu_s42_lr3em5_seed44_grid",
+        "learning_rate": "3e-5",
+        "seed": 44,
+        "stage": "grid",
+        "validation_loss": 0.3602786362171173,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.8557569101226432
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_qnli_gt_mha_lu_s42_lr3em5_seed45_final",
+        "learning_rate": "3e-5",
+        "seed": 45,
+        "stage": "final",
+        "validation_loss": 0.3447254002094269,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.8537433644517665
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_qnli_gt_mha_lu_s42_lr3em5_seed46_final",
+        "learning_rate": "3e-5",
+        "seed": 46,
+        "stage": "final",
+        "validation_loss": 0.4180160462856293,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.8517298187808896
+      }
+    ],
+    "sst2": [
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_sst2_gt_mha_lu_s42_lr3em5_seed42_grid",
+        "learning_rate": "3e-5",
+        "seed": 42,
+        "stage": "grid",
+        "validation_loss": 0.3951002359390259,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.8738532110091743
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_sst2_gt_mha_lu_s42_lr3em5_seed43_grid",
+        "learning_rate": "3e-5",
+        "seed": 43,
+        "stage": "grid",
+        "validation_loss": 0.4307059943675995,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.8795871559633027
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_sst2_gt_mha_lu_s42_lr3em5_seed44_grid",
+        "learning_rate": "3e-5",
+        "seed": 44,
+        "stage": "grid",
+        "validation_loss": 0.414355993270874,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.8784403669724771
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_sst2_gt_mha_lu_s42_lr3em5_seed45_final",
+        "learning_rate": "3e-5",
+        "seed": 45,
+        "stage": "final",
+        "validation_loss": 0.3790954351425171,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.8715596330275229
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_sst2_gt_mha_lu_s42_lr3em5_seed46_final",
+        "learning_rate": "3e-5",
+        "seed": 46,
+        "stage": "final",
+        "validation_loss": 0.4621848464012146,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.8692660550458715
+      }
+    ],
+    "cola": [
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_cola_gt_mha_lu_s42_lr5em5_seed42_grid",
+        "learning_rate": "5e-5",
+        "seed": 42,
+        "stage": "grid",
+        "validation_loss": 1.0172836780548096,
+        "validation_metric": "eval_matthews_correlation",
+        "validation_score": 0.29149823245901346
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_cola_gt_mha_lu_s42_lr5em5_seed43_grid",
+        "learning_rate": "5e-5",
+        "seed": 43,
+        "stage": "grid",
+        "validation_loss": 0.7895296216011047,
+        "validation_metric": "eval_matthews_correlation",
+        "validation_score": 0.3390225828724414
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_cola_gt_mha_lu_s42_lr5em5_seed44_grid",
+        "learning_rate": "5e-5",
+        "seed": 44,
+        "stage": "grid",
+        "validation_loss": 1.0369665622711182,
+        "validation_metric": "eval_matthews_correlation",
+        "validation_score": 0.294506020567356
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_cola_gt_mha_lu_s42_lr5em5_seed45_final",
+        "learning_rate": "5e-5",
+        "seed": 45,
+        "stage": "final",
+        "validation_loss": 1.068510890007019,
+        "validation_metric": "eval_matthews_correlation",
+        "validation_score": 0.28133108710648114
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_cola_gt_mha_lu_s42_lr5em5_seed46_final",
+        "learning_rate": "5e-5",
+        "seed": 46,
+        "stage": "final",
+        "validation_loss": 0.9536582231521606,
+        "validation_metric": "eval_matthews_correlation",
+        "validation_score": 0.33743245640799174
+      }
+    ],
+    "mrpc": [
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_mrpc_gt_mha_lu_s42_lr3em5_seed42_grid",
+        "learning_rate": "3e-5",
+        "seed": 42,
+        "stage": "grid",
+        "validation_loss": 0.939639687538147,
+        "validation_metric": "eval_combined_score",
+        "validation_score": 0.8178607649956534
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_mrpc_gt_mha_lu_s42_lr3em5_seed43_grid",
+        "learning_rate": "3e-5",
+        "seed": 43,
+        "stage": "grid",
+        "validation_loss": 0.885759174823761,
+        "validation_metric": "eval_combined_score",
+        "validation_score": 0.8202731092436975
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_mrpc_gt_mha_lu_s42_lr3em5_seed44_grid",
+        "learning_rate": "3e-5",
+        "seed": 44,
+        "stage": "grid",
+        "validation_loss": 1.01919424533844,
+        "validation_metric": "eval_combined_score",
+        "validation_score": 0.8132999180379548
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_mrpc_gt_mha_lu_s42_lr3em5_seed45_final",
+        "learning_rate": "3e-5",
+        "seed": 45,
+        "stage": "final",
+        "validation_loss": 0.9639795422554016,
+        "validation_metric": "eval_combined_score",
+        "validation_score": 0.801627200400927
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_mrpc_gt_mha_lu_s42_lr3em5_seed46_final",
+        "learning_rate": "3e-5",
+        "seed": 46,
+        "stage": "final",
+        "validation_loss": 1.0080727338790894,
+        "validation_metric": "eval_combined_score",
+        "validation_score": 0.8072461657930499
+      }
+    ],
+    "stsb": [
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_stsb_gt_mha_lu_s42_lr5em5_seed42_grid",
+        "learning_rate": "5e-5",
+        "seed": 42,
+        "stage": "grid",
+        "validation_loss": 0.7121307253837585,
+        "validation_metric": "eval_combined_score",
+        "validation_score": 0.8391482103885963
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_stsb_gt_mha_lu_s42_lr5em5_seed43_grid",
+        "learning_rate": "5e-5",
+        "seed": 43,
+        "stage": "grid",
+        "validation_loss": 0.7246137857437134,
+        "validation_metric": "eval_combined_score",
+        "validation_score": 0.8389084567284292
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_stsb_gt_mha_lu_s42_lr5em5_seed44_grid",
+        "learning_rate": "5e-5",
+        "seed": 44,
+        "stage": "grid",
+        "validation_loss": 0.676923930644989,
+        "validation_metric": "eval_combined_score",
+        "validation_score": 0.8415957124698393
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_stsb_gt_mha_lu_s42_lr5em5_seed45_final",
+        "learning_rate": "5e-5",
+        "seed": 45,
+        "stage": "final",
+        "validation_loss": 0.7420234084129333,
+        "validation_metric": "eval_combined_score",
+        "validation_score": 0.8370806333081376
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_stsb_gt_mha_lu_s42_lr5em5_seed46_final",
+        "learning_rate": "5e-5",
+        "seed": 46,
+        "stage": "final",
+        "validation_loss": 0.6969365477561951,
+        "validation_metric": "eval_combined_score",
+        "validation_score": 0.8379275476450228
+      }
+    ],
+    "rte": [
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_rte_gt_mha_lu_s42_lr5em5_seed42_grid",
+        "learning_rate": "5e-5",
+        "seed": 42,
+        "stage": "grid",
+        "validation_loss": 1.2058441638946533,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.5523465703971119
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_rte_gt_mha_lu_s42_lr5em5_seed43_grid",
+        "learning_rate": "5e-5",
+        "seed": 43,
+        "stage": "grid",
+        "validation_loss": 1.1923627853393555,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.5487364620938628
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_rte_gt_mha_lu_s42_lr5em5_seed44_grid",
+        "learning_rate": "5e-5",
+        "seed": 44,
+        "stage": "grid",
+        "validation_loss": 0.9873247146606445,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.5956678700361011
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_rte_gt_mha_lu_s42_lr5em5_seed45_final",
+        "learning_rate": "5e-5",
+        "seed": 45,
+        "stage": "final",
+        "validation_loss": 1.5251805782318115,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.5487364620938628
+      },
+      {
+        "checkpoint_dir": "/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_rte_gt_mha_lu_s42_lr5em5_seed46_final",
+        "learning_rate": "5e-5",
+        "seed": 46,
+        "stage": "final",
+        "validation_loss": 0.6897492408752441,
+        "validation_metric": "eval_accuracy",
+        "validation_score": 0.5631768953068592
+      }
+    ]
+  }
+}

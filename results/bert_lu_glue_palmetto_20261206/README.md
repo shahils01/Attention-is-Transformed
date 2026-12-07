@@ -31,7 +31,7 @@ The encoders are `bert_base_lu_wikitext103_seed{42,43,44}_v1` (anayak2, DeltaAI)
 | 22168605 | grid: SST-2, CoLA, MRPC, STS-B, RTE, WNLI (138 runs) | queued |
 | 22168606 | selection, then 48 final runs (seeds 45, 46) | 219 grid runs completed; final array 22174368: 48 completed |
 | 22176553 | official test package for encoder 42 (`official/`), after 22174368 | failed after 16 s. Selection worked; reloading stopped on the LU module's `_lu_lower_indices`/`_lu_upper_indices`. These are non-persistent buffers, so they stay on the meta device after loading. Fixed by rebuilding them exactly as `lgma/attention.py` does, in `materialize_transformers_meta_buffers` |
-| 22180340 | official test package, resubmitted with that fix | queued |
+| 22180340 | official test package, resubmitted with that fix | completed in 4 min 40 s on an A100. Every reloaded checkpoint reproduced its trainer validation score (STS-B within 4.5e-5, the rest exact; `VALIDATION_REPRODUCED`). All 11 TSV files have the expected line counts. Zip sha256 `dad9f331…97e0` |
 
 The outputs are in `/scratch/shahils/bert_lu_glue_palmetto_20261206/runs/glue_lu_papersweep_v1_<task>_gt_mha_lu_s<seed>_lr<lr>_seed<ft>_<grid|final|fixed>`. The official GLUE test submission (test predictions from the best checkpoint per task) is a later step.
 
@@ -70,7 +70,21 @@ Wall-clock times are not comparable: 3.7 h for MHA versus 17.4 h for LU, on unre
 
 `generate_official_glue_submission.py` is anayak2's `official_glue_identity_qk_20260909_v1` copy (sha256 af67caf9…). The changes are the method name, the WNLI provenance note, and rebuilding the LU index buffers in `materialize_transformers_meta_buffers`. Compared with the copy the baselines used (`arai3/lgma_jobs`, sha256 6e9821b4…), that version only adds checks: non-finite logits, the architecture and task in each checkpoint's manifest, and a parameter audit. Tokenization, BF16 inference and the label and STS-B formatting are identical.
 
-The zip is uploaded to gluebenchmark.com by hand. The baselines' official scores in the paper are MHA 70.3, GQA 70.3, MQA 69.0 and Collaborative MHA 68.9.
+**Output.** `official/predictions/` holds the zip (`GT-MHA_GLUE_official_gt_mha_lu.zip`, sha256 `dad9f3310ac5f7ac29d9fc3f4a8b34d3b4991840dea21eb35580e88c8e4497e0`), its provenance JSON and `selected_checkpoints.json`. The checkpoints chosen are listed below.
+
+| Task | lr | Fine-tuning seed | Validation |
+|---|---|---|---|
+| MNLI (also AX) | 5e-5 | 42 | 0.7726 |
+| QQP | 5e-5 | 46 | 0.8751 |
+| QNLI | 3e-5 | 44 | 0.8558 |
+| SST-2 | 3e-5 | 43 | 0.8796 |
+| CoLA | 5e-5 | 43 | 0.3390 |
+| MRPC | 3e-5 | 43 | 0.8203 |
+| STS-B | 5e-5 | 44 | 0.8416 |
+| RTE | 5e-5 | 44 | 0.5957 |
+| WNLI (fixed) | 2e-5 | 42 | 0.5634 |
+
+The zip is uploaded to gluebenchmark.com by hand; the test score is pending that upload. The baselines' official scores in the paper are MHA 70.3, GQA 70.3, MQA 69.0 and Collaborative MHA 68.9.
 
 ## Validation results (five fine-tuning seeds, 42–46, at the selected rate)
 
